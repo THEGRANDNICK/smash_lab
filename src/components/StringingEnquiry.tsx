@@ -11,7 +11,8 @@ interface StringingEnquiryProps {
   stringBrand: string
   stringName: string
   tensionKg: number
-  matchPercent: number
+  /** Absent when the string had nothing to be ranked against. */
+  matchPercent?: number
   dataSourceLabel: string
   /** The exact quiz answers + data-source choice that produced this result — encoded into the "Share result" link so opening it recomputes the identical recommendation client-side. Never written anywhere but the URL itself. */
   answers: QuizAnswers

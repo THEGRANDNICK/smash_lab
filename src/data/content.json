@@ -318,7 +318,7 @@
       "brand": "Yonex",
       "name": "AeroBite",
       "category": "control",
-      "gauge_mm": 0.67,
+      "gauge_mm": null,
       "repulsion": 10,
       "durability": 6,
       "hitting_sound": 9,
@@ -332,9 +332,13 @@
       "image_url": "string-images/yonex-aerobite/front-107adf932a93.webp",
       "colors": null,
       "updated_at": "2026-10-01T14:48:30.610478+00:00",
-      "is_hybrid": false,
-      "main_string_meta": null,
-      "cross_string_meta": null,
+      "is_hybrid": true,
+      "main_string_meta": {
+        "gauge": 0.67
+      },
+      "cross_string_meta": {
+        "gauge": 0.61
+      },
       "image_back_url": "string-images/yonex-aerobite/back-d357e453c416.webp",
       "image_meta": {
         "back": {
@@ -370,9 +374,13 @@
       "image_url": "string-images/yonex-aerobite-boost/front-7d0b36ea19cd.webp",
       "colors": null,
       "updated_at": "2026-10-01T14:48:31.189636+00:00",
-      "is_hybrid": false,
-      "main_string_meta": null,
-      "cross_string_meta": null,
+      "is_hybrid": true,
+      "main_string_meta": {
+        "gauge": 0.72
+      },
+      "cross_string_meta": {
+        "gauge": 0.61
+      },
       "image_back_url": "string-images/yonex-aerobite-boost/back-690d4a84479d.webp",
       "image_meta": {
         "back": {
@@ -739,7 +747,7 @@
       "name": "No.7",
       "category": "durability",
       "gauge_mm": 0.7,
-      "repulsion": 8,
+      "repulsion": 6,
       "durability": 10,
       "hitting_sound": 7,
       "shock_absorption": 8,

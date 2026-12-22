@@ -4,7 +4,7 @@
 // The rule is short enough to explain to a player:
 //   - they pick up to two wishes, each one a rating printed by the manufacturer;
 //   - a string's score is the average of those ratings, plus a small share for the average of all
-//     five, so that equal strings are separated by how good they are overall;
+//     its ratings, so that equal strings are separated by how good they are overall;
 //   - beginners: only strings of 0.68 mm or thicker (the only rule that isn't a rating).
 //
 // Each brand is ranked on its own: makers rate their own strings on their own scale, and nobody has
@@ -12,8 +12,8 @@
 // as "share of the maximum" Li-Ning wins 11 of the 16 wish combinations, read as plain numbers Yonex
 // wins 15 (Dec 2026, players who aren't beginners).
 //
-// Victor and Ashaway aren't ranked. No Victor page with numbers was found, and Ashaway rates power,
-// control and durability but not comfort or sound. They stay in the lineup.
+// Not every maker rates everything: Victor prints no comfort rating, Ashaway none for comfort or
+// sound. A wish they don't rate is ignored for them and the page says so; it is never filled in.
 
 import { DIMENSIONS, type Dimension } from '../config/recommendationWeights'
 import { getQuestion, type QuizQuestionDef } from '../data/quizQuestions'
@@ -21,10 +21,31 @@ import { strings as builtInStrings, type StringItem } from '../data/strings'
 import { BEGINNER_MIN_GAUGE, type ScoredString } from './recommendationEngine'
 import type { QuizAnswers } from './types'
 
-/** The highest rating each ranked maker gives. The first brand is shown first: it has the widest choice. */
-export const BRAND_SCALE: Record<string, number> = { Yonex: 11, 'Li-Ning': 10 }
-export const RANKED_BRANDS = Object.keys(BRAND_SCALE)
-/** How much the average of all five ratings counts next to the player's wishes. */
+export interface Maker {
+  /** The highest rating this maker gives. */
+  outOf: number
+  /** What this maker rates. Anything else in the catalogue is not the maker's number. */
+  rates: readonly Dimension[]
+}
+
+/** The first brand is shown first: it has the widest choice. Sources: docs/recommendation-engine.md. */
+export const MAKERS: Record<string, Maker> = {
+  Yonex: { outOf: 11, rates: DIMENSIONS },
+  'Li-Ning': { outOf: 10, rates: DIMENSIONS },
+  Victor: { outOf: 10, rates: ['repulsion', 'control', 'durability', 'hittingSound'] },
+  Ashaway: { outOf: 10, rates: ['repulsion', 'control', 'durability'] },
+}
+export const RANKED_BRANDS = Object.keys(MAKERS)
+
+export const RATING_LABEL: Record<Dimension, string> = {
+  repulsion: 'Power',
+  control: 'Control',
+  durability: 'Durability',
+  shockAbsorption: 'Comfort',
+  hittingSound: 'Sound',
+}
+
+/** How much the average of all ratings counts next to the player's wishes. */
 const OVERALL_SHARE = 0.2
 
 /** The wishes a manufacturer's ratings can answer, and the rating each one reads. */
@@ -51,9 +72,9 @@ export function wishedRatings(answers: QuizAnswers): Dimension[] {
   return (answers.priorities ?? []).filter((id) => id in WISHES).slice(0, MAX_WISHES).map((id) => WISHES[id])
 }
 
-/** Ranked only with all five ratings: a missing one must never help or hurt a string. */
+/** Ranked only with every rating its maker gives: a missing one must never help or hurt a string. */
 export function canBeRanked(item: StringItem): boolean {
-  return item.brand in BRAND_SCALE && DIMENSIONS.every((d) => typeof item[d] === 'number')
+  return item.brand in MAKERS && MAKERS[item.brand].rates.every((d) => typeof item[d] === 'number')
 }
 
 /** Hybrids count by their thinner side; an unknown thickness is not recommended to beginners. */
@@ -75,13 +96,15 @@ export interface MakerRanking {
 
 /** One brand's strings, best first. Null when the pool holds no string of that brand that can be ranked. */
 export function rankByMakerData(answers: QuizAnswers, pool: readonly StringItem[] = builtInStrings, brand = RANKED_BRANDS[0]): MakerRanking | null {
-  const wishes = wishedRatings(answers)
+  const maker = MAKERS[brand]
+  if (!maker) return null
+  const wishes = wishedRatings(answers).filter((d) => maker.rates.includes(d))
   const ranked = pool
     .filter((item) => item.brand === brand && canBeRanked(item) && (answers.level !== 'beginner' || thickEnoughForBeginners(item)))
     .map((item) => {
-      const overall = average(item, DIMENSIONS)
+      const overall = average(item, maker.rates)
       const rating = wishes.length ? average(item, wishes) * (1 - OVERALL_SHARE) + overall * OVERALL_SHARE : overall
-      const string: ScoredString = { string: item, matchPercent: Math.round((rating / BRAND_SCALE[brand]) * 100), topDimensions: wishes, topSpecialistDims: [], specialistInfluence: 0 }
+      const string: ScoredString = { string: item, matchPercent: Math.round((rating / maker.outOf) * 100), topDimensions: wishes, topSpecialistDims: [], specialistInfluence: 0 }
       return { string, rating }
     })
     .sort((a, b) => b.rating - a.rating || a.string.string.name.localeCompare(b.string.string.name))
@@ -100,4 +123,16 @@ export function rankByMakerData(answers: QuizAnswers, pool: readonly StringItem[
 /** Every ranked brand's own list. Their scores can't be compared with each other. */
 export function rankEachBrand(answers: QuizAnswers, pool?: readonly StringItem[]): MakerRanking[] {
   return RANKED_BRANDS.map((brand) => rankByMakerData(answers, pool, brand)).filter((r) => r !== null)
+}
+
+/** What the maker says about the player's wishes, for a brand with nothing to compare against. */
+export function makerRatingText(item: StringItem, wishes: readonly Dimension[]): string {
+  const { outOf, rates } = MAKERS[item.brand]
+  const name = (d: Dimension) => RATING_LABEL[d].toLowerCase()
+  const rated = wishes.filter((d) => rates.includes(d))
+  const unrated = wishes.filter((d) => !rates.includes(d))
+  return [
+    rated.length > 0 && `${item.brand} rates ${rated.map((d) => `${name(d)} ${item[d]}`).join(' and ')} out of ${outOf}.`,
+    unrated.length > 0 && `${item.brand} gives no rating for ${unrated.map(name).join(' or ')}.`,
+  ].filter(Boolean).join(' ')
 }

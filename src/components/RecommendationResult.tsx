@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { buildEnquiryWhatsAppUrl } from '../logic/contactMessage'
 import { encodeResultShareState } from '../logic/resultShareState'
 import { play } from '../logic/sound'
-import { BRAND_SCALE, RANKED_BRANDS, rankEachBrand, wishedRatings, type MakerRanking } from '../logic/makerFinder'
+import { makerRatingText, MAKERS, RANKED_BRANDS, rankEachBrand, wishedRatings, type MakerRanking } from '../logic/makerFinder'
 import { knowsTensionAndFeel, recommendTension, type TensionRecommendation } from '../logic/tensionRecommendation'
 import { formatKg, formatLbs } from '../logic/units'
 import { formatGauge } from '../logic/formatGauge'
@@ -66,7 +66,10 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, ranking
   const tension = useMemo(() => recommendTension(answers, featured.string), [answers, featured.string])
 
   const featuredGauge = formatGauge(featured.string)
-  const heroReason = isRecommended ? buildPodiumBestReason(rec.best) : buildPodiumAlternativeReason(featured, rec.best, undefined, undefined)
+  // A brand with one string has no ranking: say what its maker claims, not that it won.
+  const onlyOne = rec.ranked.length === 1
+  const matchPercent = onlyOne ? undefined : featured.matchPercent
+  const heroReason = onlyOne ? makerRatingText(featured.string, wishes) : isRecommended ? buildPodiumBestReason(rec.best) : buildPodiumAlternativeReason(featured, rec.best, undefined, undefined)
 
   function feature(id: string) {
     setFeaturedId(isDefault(id) ? null : id)
@@ -112,14 +115,16 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, ranking
     stringName: `${featured.string.brand} ${featured.string.name}`,
     tensionKg: tension.recommendedKg,
     racketMaxKg,
-    matchPercent: featured.matchPercent,
+    matchPercent,
     dataSourceLabel: DATA_SOURCE_NOTE[DATA_SOURCE],
-    rank: featuredRank,
+    rank: onlyOne ? undefined : featuredRank,
   })
 
   // Honest ranking language: an exact tie is called a tie, never settled silently.
   const lead = rec.ranked.length > 1 ? rec.ranked[0].matchPercent - rec.ranked[1].matchPercent : 99
-  const rankingLabel = wishes.length === 0
+  const rankingLabel = onlyOne
+    ? `Our only ${rec.brand} string`
+    : wishes.length === 0
     ? 'A general starting point'
     : lead === 0
       ? `Tied for best ${rec.brand} match`
@@ -127,6 +132,7 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, ranking
         ? `Best ${rec.brand} match, very close`
         : `Best ${rec.brand} match`
 
+  const missingBrands = RANKED_BRANDS.filter((b) => !rankings.some((r) => r.brand === b))
   const others = rec.topThree.filter((s) => s.string.id !== featured.string.id)
 
   return (
@@ -138,7 +144,7 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, ranking
             {isRecommended ? (
               <span
                 className="stamp rounded-md border-2 border-shuttle-700 dark:border-shuttle-400 px-2 py-0.5 text-xs font-bold uppercase tracking-widest text-shuttle-700 dark:text-shuttle-400"
-                title={`Model score ${featured.matchPercent} — a ranking score, not a probability`}
+                title={onlyOne ? undefined : `Model score ${featured.matchPercent} — a ranking score, not a probability`}
               >
                 {rankingLabel}
               </span>
@@ -162,9 +168,11 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, ranking
             <ImageSwiper front={featured.string.imageUrl} back={featured.string.imageBackUrl} label={`${featured.string.brand} ${featured.string.name}`} placeholderText={featured.string.name} />
           </div>
         </div>
-        <p className="mt-3 text-ink-700/90 dark:text-shuttle-100/90">{heroReason}</p>
+        {heroReason && <p className="mt-3 text-ink-700/90 dark:text-shuttle-100/90">{heroReason}</p>}
         <p className="mt-2 text-xs text-ink-700/80 dark:text-shuttle-100/80">
-          Ranked among {rec.brand} strings on {rec.brand}'s own published ratings, not on our testing.
+          {onlyOne
+            ? `We have no other ${rec.brand} string to compare it with. The numbers are ${rec.brand}'s own, not our testing.`
+            : `Ranked among ${rec.brand} strings on ${rec.brand}'s own published ratings, not on our testing.`}
         </p>
 
         <div className="mt-5 flex flex-wrap items-baseline gap-x-3 border-t border-dashed border-court-900/20 dark:border-white/20 pt-4">
@@ -231,7 +239,7 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, ranking
       </button>
 
       {/* 2 — the alternatives, one line each, one tap to show them at the top */}
-      <section aria-labelledby="alternatives-heading" className="mt-6">
+      {others.length > 0 && <section aria-labelledby="alternatives-heading" className="mt-6">
         <h2 id="alternatives-heading" className="px-1 text-xs font-semibold uppercase tracking-wide text-ink-700/70 dark:text-shuttle-100/70">
           {isRecommended ? 'Also a good fit' : 'Your other matches'}
         </h2>
@@ -246,7 +254,7 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, ranking
             )
           })}
         </ul>
-      </section>
+      </section>}
 
       {/* Other brands: each maker's own best match, without a score, because the scales can't be compared */}
       <section aria-labelledby="other-brands-heading" className="mt-6">
@@ -255,13 +263,13 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, ranking
         </h2>
         <ul className="mt-2 space-y-2.5">
           {otherBrands.map((r, i) => (
-            <MatchRow key={r.brand} string={r.best.string} why={`The best ${r.brand} match for your answers.`} index={others.length + i} onSelect={() => feature(r.best.string.id)}>
+            <MatchRow key={r.brand} string={r.best.string} why={r.ranked.length > 1 ? `The best ${r.brand} match for your answers.` : makerRatingText(r.best.string, wishes) || `Our only ${r.brand} string.`} index={others.length + i} onSelect={() => feature(r.best.string.id)}>
               {r.brand}
             </MatchRow>
           ))}
         </ul>
         <p className="mt-2 px-1 text-xs text-ink-700/80 dark:text-shuttle-100/80">
-          Each maker rates only its own strings, so we don't rank {RANKED_BRANDS.join(' and ')} against each other. Victor and Ashaway aren't ranked, because we found no complete ratings from them.
+          Each maker rates only its own strings, so we don't rank brands against each other.{missingBrands.length > 0 && answers.level === 'beginner' && ` ${missingBrands.join(' and ')} ${missingBrands.length > 1 ? 'are' : 'is'} missing because we only have thinner strings from them, and beginners get 0.68 mm or thicker.`}
         </p>
       </section>
 
@@ -273,7 +281,7 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, ranking
           </Fold>
         )}
         <Fold title={isRecommended ? `Why ${featured.string.name}?` : 'Details and comparison'}>
-          <MakerRatingsTable strings={rec.topThree} wishes={wishes} outOf={BRAND_SCALE[rec.brand]} />
+          <MakerRatingsTable strings={rec.topThree} wishes={wishes} maker={MAKERS[rec.brand]} />
           <div className="mt-4 text-center">
             <button type="button" onClick={handleCompareClick} className="btn btn-outline focus-ring">
               Compare in the Workshop
@@ -286,8 +294,8 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, ranking
             stringBrand={featured.string.brand}
             stringName={featured.string.name}
             tensionKg={tension.recommendedKg}
-            matchPercent={featured.matchPercent}
-            rank={featuredRank}
+            matchPercent={matchPercent}
+            rank={onlyOne ? undefined : featuredRank}
             dataSourceLabel={DATA_SOURCE_NOTE[DATA_SOURCE]}
             answers={answers}
             dataSource={DATA_SOURCE}
@@ -324,7 +332,7 @@ function MatchRow({ string, why, index, onSelect, children }: { string: StringIt
             <span className="font-display font-bold text-ink-900 dark:text-shuttle-50">{string.name}</span>
             <span className="text-xs tabular-nums text-ink-700/70 dark:text-shuttle-100/70">{children}</span>
           </span>
-          <span className="block text-sm text-ink-700/80 dark:text-shuttle-100/80 truncate">{why}</span>
+          <span className="block text-sm text-ink-700/80 dark:text-shuttle-100/80">{why}</span>
         </span>
       </button>
     </li>

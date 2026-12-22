@@ -3,10 +3,11 @@
 ## What the site uses now: manufacturer data only
 
 Since December 2026, Find my string uses `src/logic/makerFinder.ts`. It asks two questions (level
-and up to two wishes) and ranks Yonex and Li-Ning strings, each brand in its own list, on the maker's
-published ratings. Wishes count for 80%
-and the average of all five ratings for 20%. Beginners only get strings of 0.68 mm or
-thicker.
+and up to two wishes) and ranks strings, each brand in its own list, on the maker's published
+ratings. Wishes count for 80% and the average of all the maker's ratings for 20%. Beginners only get
+strings of 0.68 mm or thicker. `MAKERS` holds each maker's highest rating and what it rates: a wish it
+doesn't rate is ignored and the page says so. Victor and Ashaway have one string each, so the page
+shows the maker's numbers instead of a ranking.
 
 Hands-on ratings, web research, the detailed quiz, the feel map, the answer tree and the engine
 described below are kept in the code but don't decide the result. They can come back one at a time.
@@ -17,18 +18,25 @@ Known limits of the manufacturer data:
 - It has no rating for mishits, tension loss, shuttle grip, net play or suitability for beginners.
 - Brands can't be ranked against each other. Read as a share of the maximum (10 for Li-Ning, 11 for
   Yonex), Li-Ning wins 11 of 16 wish combinations. Read as plain numbers, Yonex wins 15 and one is a tie.
-- Only No.1 Boost and No.7 can come first for Li-Ning, because they are rated equal or higher than
-  No.1 and No.5 on every point.
+- No.1 can never come first for Li-Ning, because No.1 Boost has equal or higher ratings on all five points.
+  No.5 comes first only for beginners who want power.
+- Victor gives no comfort rating. Ashaway gives none for comfort or sound.
 
-Sources checked in December 2026:
+Sources checked in December 2026, against the packet photos in `public/string-images/` and on the web:
 
-- Li-Ning: the ratings in the catalogue match li-ning-europe.eu (No.1, No.5, No.7) and
-  sg.lining.studio (No.1 Boost). The Singapore page gives No.7 only 6 for power, the European page 8.
-  The catalogue uses the European one.
-- Ashaway: ashawayusa.com rates power, control and durability, but not comfort or sound. The sound rating
-  in the catalogue has no maker source. Not ranked.
-- Victor: no ratings found on the Victor pages that could be read. The numbers in the catalogue match a
-  shop page (yumo.ca). Not ranked.
+- Yonex: packets show the ratings as charts. Exbolt 63, 65, 68, BG65, BG65 Titanium, BG66 Force,
+  BG66 Ultimax, BG80, BG80 Power and Aerosonic match Yonex's 2026 catalogue as copied by
+  rallycourt.vercel.app and badmintonhouse.ca. The catalogue PDF itself could not be opened. Older
+  packets show lower numbers for BG65 (power 6, durability 8) and Nanogy 95 (durability 8), and the
+  photos here are of such packets. The newer numbers are used.
+- Yonex gauges follow the packets. Yonex's web pages give 0.86 mm for Exbolt 65 and 68 and 0.69 mm
+  for Nanogy 98, which the packets contradict. AeroBite is 0.67 mm main and 0.61 mm cross, AeroBite
+  Boost 0.72 and 0.61.
+- Li-Ning: all four match their packets. For No.7 the packet and sg.lining.studio give power 6, and
+  only li-ning-europe.eu gives 8. The packet's number is used.
+- Victor: the back of the packet prints power 9, durability 8, control 7 and sound 7 out of 10.
+- Ashaway: ashawayusa.com rates power 10, control 9.5 and durability 10. The sound rating of 9 in the
+  catalogue has no maker source, so the finder and the string page don't show it as Ashaway's.
 
 ## Tension
 

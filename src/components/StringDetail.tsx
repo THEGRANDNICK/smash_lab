@@ -10,6 +10,7 @@ import { SHELF_COLOR, SHELVES, shelfOf } from '../logic/setupStats'
 import { recommendTension } from '../logic/tensionRecommendation'
 import { formatKg, formatLbs } from '../logic/units'
 import { writeWorkshopPreset } from '../logic/workshopPreset'
+import { MAKERS } from '../logic/makerFinder'
 import { AXIS_EXPLANATION, PERFORMANCE_AXES, PERFORMANCE_MAX, getPerformanceValues } from './performanceAxes'
 import ImageSwiper from './ImageSwiper'
 import SpecialistPanel from './SpecialistPanel'
@@ -73,6 +74,7 @@ export default function StringDetail({ stringId, strings, specialistProfiles, on
   const shelf = shelfOf(item, profile)
   const shelfInfo = SHELVES.find((s) => s.id === shelf)
   const maker = getPerformanceValues(item)
+  const makerScale = MAKERS[item.brand]?.outOf ?? PERFORMANCE_MAX
   const text = item.notes ?? ''
   const short = firstSentence(text)
   const tensions = LEVELS.map((l) => ({ ...l, kg: recommendTension({ level: l.id }, item).recommendedKg }))
@@ -131,17 +133,18 @@ export default function StringDetail({ stringId, strings, specialistProfiles, on
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <section className="paper p-5" aria-labelledby="maker-ratings">
           <h2 id="maker-ratings" className="font-display font-bold text-ink-900 dark:text-shuttle-50">On the packet</h2>
-          <p className="text-xs text-ink-700/70 dark:text-shuttle-100/70">Manufacturer ratings, 0–{PERFORMANCE_MAX}</p>
+          <p className="text-xs text-ink-700/70 dark:text-shuttle-100/70">Manufacturer ratings, out of {makerScale}</p>
           <ul className="mt-3 space-y-2">
             {PERFORMANCE_AXES.map((a) => {
-              const v = maker[a.key]
+              // A number the maker doesn't give is not shown as the maker's.
+              const v = MAKERS[item.brand]?.rates.includes(a.key) === false ? null : maker[a.key]
               return (
                 <li key={a.key} className="grid grid-cols-[9rem_1fr_1.5rem] items-center gap-2 text-sm" title={AXIS_EXPLANATION[a.key]}>
                   <span className="flex items-center gap-1.5 text-ink-700/90 dark:text-shuttle-100/90">
                     <Icon name={a.icon} /> {a.label}
                   </span>
                   <span className="h-2 rounded-full bg-court-900/10 dark:bg-white/10 overflow-hidden">
-                    <span className="block h-full rounded-full bg-shuttle-500" style={{ width: `${v == null ? 0 : (v / PERFORMANCE_MAX) * 100}%` }} />
+                    <span className="block h-full rounded-full bg-shuttle-500" style={{ width: `${v == null ? 0 : (v / makerScale) * 100}%` }} />
                   </span>
                   <span className="text-right tabular-nums text-ink-700/80 dark:text-shuttle-100/80">{v ?? '–'}</span>
                 </li>
@@ -189,7 +192,7 @@ export default function StringDetail({ stringId, strings, specialistProfiles, on
           ))}
         </ul>
         <p className="mt-3 text-xs text-ink-700/80 dark:text-shuttle-100/80">
-          Starting points — always stay below your racket's maximum. Tournament players can go higher (up to about 13.6 kg / 30 lb) if their racket allows it; the Workshop checks that for you.
+          Starting points — always stay below your racket's maximum. You can go higher, up to 15.4 kg / 34 lb, if your racket allows it; the Workshop checks that for you.
         </p>
       </section>
 
