@@ -26,7 +26,7 @@ function packageLabel(listing: RetailerListing): string {
  *
  * Ordering: orderRetailerListings() (preferred first, then availability,
  * then price) — re-applied here defensively even though
- * fetchRetailerPricesFromSupabase() already orders its output, so this
+ * publicListings() already orders its output, so this
  * component is correct regardless of caller.
  */
 export default function PurchaseOptions({ listings }: PurchaseOptionsProps) {

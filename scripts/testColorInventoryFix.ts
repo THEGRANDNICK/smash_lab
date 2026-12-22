@@ -23,7 +23,8 @@
 // covered here.
 
 import assert from 'node:assert/strict'
-import { strings as localCatalog, type StringItem } from '../src/data/strings.js'
+import type { StringItem } from '../src/data/strings.js'
+import { strings as localCatalog } from './fixtures/catalog.js'
 import { STRING_SPECIALIST_PROFILES } from '../src/data/stringSpecialistProfiles.js'
 import { recommendStrings } from '../src/logic/recommendationEngine.js'
 import { recommendTension } from '../src/logic/tensionRecommendation.js'
@@ -394,8 +395,8 @@ console.log('\n=== Real catalog smoke test ===')
 
 test('mergeInventoryIntoCatalog + buildColorPreview never throws for any real string, including AeroBite/AeroBite Boost with a legacy combined color', () => {
   const inventory: InventoryMap = {
-    'yonex-aerobite': { stockStatus: 'in-stock', quantity: 5, packageType: 'set', color: 'White/Red' },
-    'yonex-aerobite-boost': { stockStatus: 'in-stock', quantity: 2, packageType: 'set', color: 'Black/Yellow' },
+    'yonex-aerobite': { stockStatus: 'in-stock', packageType: 'set', color: 'White/Red' },
+    'yonex-aerobite-boost': { stockStatus: 'in-stock', packageType: 'set', color: 'Black/Yellow' },
   }
   const merged = mergeInventoryIntoCatalog(localCatalog, inventory)
   for (const item of merged) {

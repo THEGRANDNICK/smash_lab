@@ -14,7 +14,7 @@
 // simulated here, since this repo has no DOM/component-testing library.
 
 import assert from 'node:assert/strict'
-import { strings as localCatalog } from '../src/data/strings.js'
+import { strings as localCatalog } from './fixtures/catalog.js'
 import { STRING_SPECIALIST_PROFILES } from '../src/data/stringSpecialistProfiles.js'
 import { recommendStrings } from '../src/logic/recommendationEngine.js'
 import { recommendTension } from '../src/logic/tensionRecommendation.js'

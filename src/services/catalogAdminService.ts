@@ -1,28 +1,19 @@
-// Admin-only catalog CRUD (Phase 5). This is the ONLY place admin catalog
-// UI components query or mutate public.strings — they never call
-// getSupabaseClient() directly. Every call runs through the caller's normal
-// authenticated Supabase session (same shared client as adminInventoryService.ts);
-// there is no service-role key anywhere in this file. RLS is the only thing
-// that decides whether a write actually succeeds — a non-admin caller gets a
-// rejected write surfaced as a normal error result here, never a crash.
+// Catalog editing in the admin area. Reads and saves through lib/githubStore.ts.
 //
 // Validation reuses the exact same rules services/catalogService.ts applies
-// to live-fetched rows (VALID_CATEGORIES, RATING_MIN/MAX, SAFE_URL_PATTERN)
+// to the public site (VALID_CATEGORIES, RATING_MIN/MAX, SAFE_URL_PATTERN)
 // so an admin can never save something the public read-path would then
 // reject as invalid.
 
-import { getSupabaseClient } from '../lib/supabase.js'
-import type { Database } from '../types/database.js'
+import { changeContent, readContent } from '../lib/githubStore.js'
+import type { StringInsert, StringRow, StringUpdate } from '../types/content.js'
+import { attempt, type AdminResult } from './adminResult.js'
 import type { StringCategory } from '../data/strings.js'
-import { VALID_CATEGORIES, RATING_MIN, RATING_MAX, SAFE_URL_PATTERN, isFiniteNumber, inRange, hasDecimalPrecision } from './catalogService.js'
+import { VALID_CATEGORIES, RATING_MIN, RATING_MAX, SAFE_URL_PATTERN, isImageAddress, isFiniteNumber, inRange, hasDecimalPrecision } from './catalogService.js'
 import { splitColorList } from '../logic/colorParsing.js'
 import { normalizeDecimalInput } from '../logic/decimalInput.js'
 
-type StringsRow = Database['public']['Tables']['strings']['Row']
-type StringsInsert = Database['public']['Tables']['strings']['Insert']
-type StringsUpdate = Database['public']['Tables']['strings']['Update']
-
-export type AdminResult<T> = { ok: true; data: T } | { ok: false; error: string }
+export type { AdminResult }
 
 export const CATEGORY_OPTIONS: StringCategory[] = [...VALID_CATEGORIES]
 
@@ -59,7 +50,7 @@ interface HybridMeta {
   color?: string
 }
 
-function fromRow(row: StringsRow): AdminCatalogRow {
+function fromRow(row: StringRow): AdminCatalogRow {
   return {
     id: row.id,
     brand: row.brand,
@@ -86,16 +77,8 @@ function fromRow(row: StringsRow): AdminCatalogRow {
 }
 
 /** Fetches every catalog row for the admin list, sorted by brand then name (matches the inventory admin page's convention). */
-export async function fetchAdminCatalog(): Promise<AdminResult<AdminCatalogRow[]>> {
-  try {
-    const { data, error } = await getSupabaseClient().from('strings').select('*')
-    if (error) return { ok: false, error: error.message }
-    const rows = (data ?? []).map(fromRow)
-    rows.sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name))
-    return { ok: true, data: rows }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
-  }
+export function fetchAdminCatalog(): Promise<AdminResult<AdminCatalogRow[]>> {
+  return attempt(async () => (await readContent()).strings.map(fromRow).sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name)))
 }
 
 // ---------------------------------------------------------------------------
@@ -311,8 +294,8 @@ function parseColors(raw: string): string[] | null {
 }
 
 export interface ValidatedCatalogPayload {
-  insert?: StringsInsert
-  update: StringsUpdate
+  insert?: StringInsert
+  update: StringUpdate
 }
 
 export type CatalogValidationResult = { ok: true; payload: ValidatedCatalogPayload; warnings: string[] } | { ok: false; errors: CatalogFormErrors }
@@ -370,7 +353,8 @@ export function validateCatalogInput(input: CatalogFormInput, context: Validatio
   const popularityRankResult = parseNullablePositiveInt(input.popularityRank, 'Popularity rank')
   if (!popularityRankResult.ok) errors.popularityRank = popularityRankResult.error
 
-  const imageUrlResult = parseNullableUrl(input.imageUrl, 'Image URL')
+  const imageUrlText = input.imageUrl.trim()
+  const imageUrlResult = isImageAddress(imageUrlText) ? { ok: true as const, value: imageUrlText } : parseNullableUrl(input.imageUrl, 'Image URL')
   if (!imageUrlResult.ok) errors.imageUrl = imageUrlResult.error
 
   const productUrlResult = parseNullableUrl(input.productUrl, 'Product URL')
@@ -461,67 +445,55 @@ export function validateCatalogInput(input: CatalogFormInput, context: Validatio
 // Writes
 // ---------------------------------------------------------------------------
 
-/**
- * Creates a new catalog row, then a default inventory row for it (stock
- * unavailable, quantity unknown, package unknown) so it immediately appears
- * in the inventory admin page rather than requiring a manual insert. If the
- * inventory insert fails after the string insert succeeds, the string is
- * deleted again as a best-effort compensating rollback — PostgREST/Supabase
- * doesn't expose a real cross-table client transaction, so this is the
- * closest equivalent: the operation either fully succeeds or leaves nothing
- * behind, never a catalog row with no matching inventory row.
- */
-export async function createString(insert: StringsInsert): Promise<AdminResult<AdminCatalogRow>> {
-  try {
-    const client = getSupabaseClient()
-    const { data, error } = await client.from('strings').insert(insert).select('*').single()
-    if (error) return { ok: false, error: error.message }
-
-    const { error: inventoryError } = await client.from('inventory').insert({
-      string_id: insert.id,
-      stock_status: 'unavailable',
-      quantity: null,
-      package_type: 'unknown',
-    })
-
-    if (inventoryError) {
-      await client.from('strings').delete().eq('id', insert.id)
-      return { ok: false, error: `Created the string but failed to create its inventory row, so the string was rolled back: ${inventoryError.message}` }
-    }
-
-    return { ok: true, data: fromRow(data) }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
-  }
+/** Adds a string together with an empty stock row, so it shows up in the inventory page at once. */
+export function createString(insert: StringInsert): Promise<AdminResult<AdminCatalogRow>> {
+  return attempt(() =>
+    changeContent(`Add string: ${insert.brand} ${insert.name}`, (content) => {
+      if (content.strings.some((s) => s.id === insert.id)) throw new Error(`"${insert.id}" already exists.`)
+      const now = new Date().toISOString()
+      const row: StringRow = {
+        gauge_mm: null,
+        shock_absorption: null,
+        string_cost_eur: null,
+        description: null,
+        tension_meta: null,
+        popularity_rank: null,
+        product_url: null,
+        image_url: null,
+        colors: null,
+        is_hybrid: false,
+        main_string_meta: null,
+        cross_string_meta: null,
+        ...insert,
+        updated_at: now,
+      }
+      content.strings.push(row)
+      content.inventory.push({ string_id: insert.id, stock_status: 'unavailable', package_type: 'unknown', color: null, updated_at: now })
+      return fromRow(row)
+    }),
+  )
 }
 
 /** Updates an existing catalog row. Does not touch inventory. */
-export async function updateString(id: string, update: StringsUpdate): Promise<AdminResult<AdminCatalogRow>> {
-  try {
-    const { data, error } = await getSupabaseClient().from('strings').update(update).eq('id', id).select('*').single()
-    if (error) return { ok: false, error: error.message }
-    return { ok: true, data: fromRow(data) }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
-  }
+export function updateString(id: string, update: StringUpdate): Promise<AdminResult<AdminCatalogRow>> {
+  return attempt(() =>
+    changeContent(`Edit string: ${id}`, (content) => {
+      const row = content.strings.find((s) => s.id === id)
+      if (!row) throw new Error(`"${id}" is not in the catalog.`)
+      Object.assign(row, update, { updated_at: new Date().toISOString() })
+      return fromRow(row)
+    }),
+  )
 }
 
-/**
- * Deletes a catalog row. `inventory`, `specialist_profiles`, and
- * `retailer_prices` all have `references public.strings(id) on delete
- * cascade`, so this single statement atomically removes the matching
- * inventory row too (a real Postgres transaction, not a client-side
- * simulation). Note: `stringSpecialistProfiles.ts`'s LOCAL specialist data
- * is a separate file, not the (currently unused) `specialist_profiles`
- * table — deleting a string here does not remove a local specialist
- * profile entry for it; the dev debug page flags that mismatch afterward.
- */
-export async function deleteString(id: string): Promise<AdminResult<void>> {
-  try {
-    const { error } = await getSupabaseClient().from('strings').delete().eq('id', id)
-    if (error) return { ok: false, error: error.message }
-    return { ok: true, data: undefined }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
-  }
+/** Deletes a string and everything that belongs to it: stock, ratings and shop prices. Can be undone from the GitHub history. */
+export function deleteString(id: string): Promise<AdminResult<void>> {
+  return attempt(() =>
+    changeContent(`Delete string: ${id}`, (content) => {
+      content.strings = content.strings.filter((s) => s.id !== id)
+      content.inventory = content.inventory.filter((r) => r.string_id !== id)
+      content.specialist_profiles = content.specialist_profiles.filter((r) => r.string_id !== id)
+      content.retailer_prices = content.retailer_prices.filter((r) => r.string_id !== id)
+    }),
+  )
 }

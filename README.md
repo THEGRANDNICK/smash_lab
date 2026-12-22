@@ -10,35 +10,18 @@ like — professional stringing is available as a local service in
 Heidelberg, Germany.
 
 Stack: **Vite + React + TypeScript + Tailwind CSS v4 + Framer Motion**,
-deployed as a static site to GitHub Pages, with an optional Supabase
-backend (public read-only catalog/inventory/pricing data, admin-only
-writes via Supabase Auth). The site works correctly with Supabase
-entirely unconfigured — it falls back to local data.
+deployed as a static site to GitHub Pages. There is no server and no
+database: all data is one file in this repository,
+`src/data/content.json`, and the admin area edits it through GitHub.
 
 ## Getting started
 
 ```bash
 npm install
-cp .env.example .env.local   # optional — see "Environment variables" below
-npm run dev                  # start local dev server
+npm run dev   # start local dev server
 ```
 
-The site works with zero configuration: without `.env.local`, it reads
-`src/data/strings.ts` and `src/data/stringSpecialistProfiles.ts` directly
-and the admin area shows a "not configured" state instead of a login
-form.
-
-### Environment variables
-
-| Variable | Required? | Notes |
-|---|---|---|
-| `VITE_SUPABASE_URL` | Optional | Your Supabase project URL. Without it, the site uses local fallback data everywhere. |
-| `VITE_SUPABASE_ANON_KEY` | Optional | The public anon key — safe to expose in frontend code by design; Row Level Security decides what it can do. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Optional, local-only | **Never** `VITE_`-prefixed, **never** imported from `src/`. Used only by one-off Node scripts (`scripts/migrateInventory.ts`, `scripts/migrateSpecialists.ts`). |
-
-See `.env.example` and `docs/deployment.md` for the full Supabase setup
-walkthrough (creating a project, applying the migration, creating an
-admin user).
+No configuration or environment variables are needed.
 
 ### Development commands
 
@@ -57,15 +40,15 @@ See `docs/architecture.md` for the full breakdown. In short:
 
 ```
 src/
-  data/          Local fallback data (strings, quiz questions, contact/legal/site config)
+  data/          The site's data (content.json) and texts (quiz questions, contact/legal/site config)
   config/        Tunable constants (recommendation weights, tension rules)
   logic/         Pure functions — recommendation engine, tension math, result sharing, etc.
-  services/      Supabase read/write functions (catalog, inventory, specialist, retailer)
-  hooks/         React hooks wrapping services with local-fallback behavior
+  services/      Turns the data into what the site shows, and saves edits (catalog, inventory, specialist, retailer)
+  hooks/         React hooks that hand the data to the components
   components/    UI, including components/admin/ and components/legal/
-  lib/           Supabase client, auth helpers
-supabase/migrations/   Database schema + RLS policies
-scripts/         Test suites (scripts/testX.ts) and one-off admin/migration scripts
+  lib/           Loading and checking the data, saving to GitHub
+public/string-images/  Packet pictures
+scripts/         Test suites (scripts/testX.ts) and reports
 docs/            Topic-specific reference docs (this README links to all of them)
 ```
 
@@ -76,10 +59,9 @@ docs/            Topic-specific reference docs (this README links to all of them
 - **Manufacturer vs. specialist data-source toggle** — the quiz lets a player choose manufacturer-only data or manufacturer + Smash Lab specialist calibration.
 - **Shareable results** — a `#result/<encoded>` link reproduces a recommendation deterministically client-side, and "Save this setup" remembers it locally for a return visit (`src/logic/resultShareState.ts`, `src/logic/savedSetup.ts`).
 
-The engine (`src/logic/recommendationEngine.ts`) is pure — it never calls
-Supabase directly. Every data source (catalog pool, specialist profiles)
-is passed in as an optional parameter, defaulting to the local fallback
-data; the live UI passes Supabase-backed values via `src/hooks/*`. See
+The engine (`src/logic/recommendationEngine.ts`) is pure. The catalog
+and the specialist profiles are passed in as optional parameters; the UI
+passes the ones from `content.json` via `src/hooks/*`. See
 `docs/recommendation-engine.md` for the full scoring/tension/data-source
 breakdown.
 
@@ -89,15 +71,9 @@ breakdown.
 - **Result-to-enquiry conversion** — the recommendation page's closing step ("Ready to try this setup?") sends the recommended string/tension/match/data-source straight to WhatsApp or email, or copies a summary — no account required (`src/components/StringingEnquiry.tsx`).
 - Retailer pricing (price-per-metre, availability) is layered onto catalog entries where a matching retailer listing exists.
 
-Optional Supabase backend: public tables (`strings`, `inventory`,
-`specialist_profiles`, `retailer_prices`) are readable by anyone via Row
-Level Security, writable only by accounts listed in `admin_users`. No
-service-role key exists anywhere reachable from the browser. See
-`docs/architecture.md` for the data-flow detail.
-
 ## Admin
 
-`#admin`, Supabase Auth-gated — CRUD for the catalog, inventory,
+`#admin`, opened with a GitHub token (see `docs/deployment.md`) — CRUD for the catalog, inventory,
 specialist profiles, retailers, and retailer listings, plus a dashboard
 summarizing catalog completeness and recent activity. Catalog ratings
 (Repulsion, Control, Durability, Feel) use sliders for fast entry; less
@@ -122,16 +98,14 @@ the ongoing incremental migration off the older plain-assert
 Deployed to GitHub Pages via `.github/workflows/deploy.yml` on every push
 to `main`. `.github/workflows/ci.yml` runs type-check/lint/test/build on
 every pull request and push to `main`. See `docs/deployment.md` for the
-full walkthrough, including how to set `VITE_SUPABASE_URL`/
-`VITE_SUPABASE_ANON_KEY` as repository variables so the deployed build
-uses live data.
+full walkthrough.
 
 ### Security model
 
 See `docs/security.md` for the full audit: dangerous-pattern scan
 (none found), external-link/image hardening, Content-Security-Policy
-design and its documented `<meta>`-delivery limitations, Supabase key
-handling, and database RLS verification.
+design and its documented `<meta>`-delivery limitations, and how the
+admin token is handled.
 
 ## Legal
 
@@ -153,7 +127,7 @@ service: the site makes no turnaround, pricing or service promises.
 
 ## Roadmap
 
-- No image upload for catalog/retailer logos — URL only.
+- No image upload for retailer logos — URL only (packet pictures have an importer).
 - No bulk edit or CSV import anywhere in the admin area.
 - No per-string dedicated pages yet (`/strings/<slug>`) — see `docs/string-pages-architecture.md` for the planned approach.
 - Editing a single quiz answer without restarting isn't built yet, though the state model already supports adding it later — see the comment in `src/components/StringFinder.tsx`.
@@ -164,11 +138,11 @@ service: the site makes no turnaround, pricing or service promises.
 
 | Doc | Covers |
 |---|---|
-| [`docs/architecture.md`](docs/architecture.md) | Directory layout, data flow, local-fallback pattern |
+| [`docs/architecture.md`](docs/architecture.md) | Directory layout, data flow, how saving works |
 | [`docs/recommendation-engine.md`](docs/recommendation-engine.md) | How scoring, tension, and the data-source toggle work |
 | [`docs/testing.md`](docs/testing.md) | Full test-suite inventory and Vitest migration status |
-| [`docs/security.md`](docs/security.md) | Security audit, CSP design, RLS/key verification |
-| [`docs/deployment.md`](docs/deployment.md) | GitHub Pages deployment, CI, Supabase project setup |
+| [`docs/security.md`](docs/security.md) | Security audit, CSP design, the admin token |
+| [`docs/deployment.md`](docs/deployment.md) | GitHub Pages deployment, CI, setting up the admin token |
 | [`docs/legal-setup.md`](docs/legal-setup.md) | Impressum/Datenschutz — what's configured, what's covered |
 | [`docs/string-pages-architecture.md`](docs/string-pages-architecture.md) | Planned per-string page architecture (not yet built) |
 | [`docs/retail-sync-architecture.md`](docs/retail-sync-architecture.md) | The paused Retail Sync initiative |

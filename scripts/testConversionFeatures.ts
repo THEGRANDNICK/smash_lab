@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict'
 import { recommendStrings } from '../src/logic/recommendationEngine.js'
-import { strings } from '../src/data/strings.js'
+import { strings } from './fixtures/catalog.js'
 import { getMatchLabel } from '../src/logic/matchLabel.js'
 import { readSavedSetup, writeSavedSetup, clearSavedSetup, type SavedSetup } from '../src/logic/savedSetup.js'
 import { resolveSpecialistProfiles, DEFAULT_DATA_SOURCE } from '../src/logic/dataSourcePreference.js'

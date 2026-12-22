@@ -1,4 +1,4 @@
-// Phase 9 fix: real Supabase testing showed the single free-text inventory
+// Phase 9 fix: testing with real data showed the single free-text inventory
 // `color` field sometimes holds more than one color (e.g. "White, Red",
 // "White; Red", or "Black/Yellow" for a hybrid's main/cross pair), and the
 // catalog's comma-only color-list parsing missed semicolon-separated

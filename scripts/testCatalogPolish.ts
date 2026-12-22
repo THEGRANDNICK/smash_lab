@@ -18,7 +18,8 @@
 // conditions) is fully covered here.
 
 import assert from 'node:assert/strict'
-import { strings as localCatalog, type StringItem } from '../src/data/strings.js'
+import type { StringItem } from '../src/data/strings.js'
+import { strings as localCatalog } from './fixtures/catalog.js'
 import { STRING_SPECIALIST_PROFILES } from '../src/data/stringSpecialistProfiles.js'
 import { recommendStrings } from '../src/logic/recommendationEngine.js'
 import { recommendTension } from '../src/logic/tensionRecommendation.js'
@@ -108,13 +109,12 @@ for (const [i, answers] of SAMPLE_ANSWERS.entries()) {
   })
 }
 
-test('mergeInventoryIntoCatalog only ever changes stock/setsAvailable/inventoryColor, never scoring-relevant fields', () => {
-  const inventory: InventoryMap = { 'yonex-bg80': { stockStatus: 'low-stock', quantity: 3, packageType: 'set', color: 'White' } }
+test('mergeInventoryIntoCatalog only ever changes stock/inventoryColor, never scoring-relevant fields', () => {
+  const inventory: InventoryMap = { 'yonex-bg80': { stockStatus: 'low-stock', packageType: 'set', color: 'White' } }
   const merged = mergeInventoryIntoCatalog(localCatalog, inventory)
   const original = localCatalog.find((s) => s.id === 'yonex-bg80')!
   const updated = merged.find((s) => s.id === 'yonex-bg80')!
   assert.equal(updated.stock, 'low-stock')
-  assert.equal(updated.setsAvailable, 3)
   assert.equal(updated.inventoryColor, 'White')
   assert.equal(updated.repulsion, original.repulsion)
   assert.equal(updated.control, original.control)
@@ -389,7 +389,7 @@ test('a hybrid never falls back to its own top-level `colors` list (that would m
 
 test('real catalog data: mergeInventoryIntoCatalog + buildColorPreview never throws for any real string', () => {
   const inventory: InventoryMap = {}
-  for (const item of localCatalog) inventory[item.id] = { stockStatus: item.stock, quantity: null, packageType: 'unknown' }
+  for (const item of localCatalog) inventory[item.id] = { stockStatus: item.stock, packageType: 'unknown' }
   const merged = mergeInventoryIntoCatalog(localCatalog, inventory)
   for (const item of merged) {
     const preview = buildColorPreview(item)

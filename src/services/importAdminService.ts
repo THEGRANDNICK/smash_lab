@@ -1,31 +1,22 @@
 // I/O for the two admin importers (Admin → Imports). All decisions (what is valid, what changes,
 // what gets merged) live in the pure modules logic/imagePack.ts and logic/researchPack.ts; this
-// file only reads zips, hashes and resizes images, and talks to Supabase.
+// file only reads zips, hashes and resizes images, and saves through lib/githubStore.ts.
 
 import { unzip } from 'fflate'
-import { getSupabaseClient } from '../lib/supabase.js'
+import { changeContent, readContent, type NewFile } from '../lib/githubStore.js'
+import { attempt, type AdminResult } from './adminResult.js'
+import { upsertProfileRow, type SpecialistUpsertFields } from './specialistAdminService.js'
 import type { Confidence, ExperienceSource, SpecialistDimensionKey, SpecialistFeel } from '../data/stringSpecialistProfiles.js'
-import type { StringImageMetaJson } from '../types/database.js'
+import type { StringImageMetaJson } from '../types/content.js'
 import { fitWithin, sniffImageType, storagePath, type ImageSide } from '../logic/imagePack.js'
 import type { ExistingProfile } from '../logic/researchPack.js'
-import { stringItemToInsert } from '../logic/catalogSync.js'
-import type { StringItem } from '../data/strings.js'
 
-export type AdminResult<T> = { ok: true; data: T } | { ok: false; error: string }
+export type { AdminResult }
 
-const BUCKET = 'string-images'
 const MAX_ZIP_BYTES = 80 * 1024 * 1024
 const MAX_ENTRY_BYTES = 15 * 1024 * 1024
 /** Long side of stored images. Plenty for a card or a detail page, a fraction of the original size. */
 export const IMAGE_MAX_SIDE = 900
-
-const wrap = async <T>(fn: () => Promise<T>): Promise<AdminResult<T>> => {
-  try {
-    return { ok: true, data: await fn() }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
-  }
-}
 
 /**
  * Reads a zip in the browser. Only flat entries (no folders) are returned; anything with a path,
@@ -96,52 +87,42 @@ export interface CatalogImageState {
 
 /** Every catalog string with its current images — the importer only ever writes to these ids. */
 export function fetchCatalogImageState(): Promise<AdminResult<CatalogImageState[]>> {
-  return wrap(async () => {
-    const { data, error } = await getSupabaseClient().from('strings').select('*')
-    if (error) throw new Error(error.message)
-    return (data ?? []).map((row) => ({
-      id: row.id,
-      imageUrl: row.image_url ?? null,
-      imageBackUrl: row.image_back_url ?? null,
-      meta: (row.image_meta as StringImageMetaJson | null | undefined) ?? null,
-    }))
-  })
+  return attempt(async () =>
+    (await readContent()).strings.map((row) => ({ id: row.id, imageUrl: row.image_url, imageBackUrl: row.image_back_url ?? null, meta: row.image_meta ?? null })),
+  )
 }
 
-/** Uploads one prepared image under a content-addressed path and returns its public URL. */
-export function uploadStringImage(stringId: string, side: ImageSide, sha256: string, image: { blob: Blob; extension: string }): Promise<AdminResult<string>> {
-  return wrap(async () => {
-    const path = storagePath(stringId, side, sha256, image.extension)
-    const storage = getSupabaseClient().storage.from(BUCKET)
-    // No upsert: paths contain the image's checksum, so a file that already exists IS this image.
-    // (Upsert would also need an extra SELECT permission on storage — the cause of the first failed imports.)
-    const { error } = await storage.upload(path, image.blob, { upsert: false, contentType: image.blob.type, cacheControl: '31536000' })
-    if (error && !isAlreadyExists(error)) throw new Error(explainStorageError(error.message))
-    return storage.getPublicUrl(path).data.publicUrl
-  })
+/** The file one prepared picture is saved as. Its address in the data is the path without "public/". */
+export function imageFile(stringId: string, side: ImageSide, sha256: string, image: { blob: Blob; extension: string }): { address: string; file: NewFile } {
+  const address = `string-images/${storagePath(stringId, side, sha256, image.extension)}`
+  return { address, file: { path: `public/${address}`, blob: image.blob } }
 }
 
-/** Points a catalog string at its new images. Fails clearly if the string isn't in the database. */
-export function saveStringImages(stringId: string, update: { image_url?: string; image_back_url?: string; image_meta: StringImageMetaJson }): Promise<AdminResult<void>> {
-  return wrap(async () => {
-    const { data, error } = await getSupabaseClient().from('strings').update(update).eq('id', stringId).select('id')
-    if (error) throw new Error(error.message)
-    if (!data || data.length === 0) throw new Error(`"${stringId}" is not in the database catalog (add it in Catalog first).`)
-  })
+/** Saves a string's new pictures and points the string at them, in one commit. */
+export function saveStringImages(stringId: string, update: { image_url?: string; image_back_url?: string; image_meta: StringImageMetaJson }, files: NewFile[]): Promise<AdminResult<void>> {
+  return attempt(() =>
+    changeContent(
+      `Pictures: ${stringId}`,
+      (content) => {
+        const row = content.strings.find((s) => s.id === stringId)
+        if (!row) throw new Error(`"${stringId}" is not in the catalog (add it in Catalog first).`)
+        Object.assign(row, update, { updated_at: new Date().toISOString() })
+      },
+      files,
+    ),
+  )
 }
 
-/** Current specialist profiles in the database, in the shape the research merge needs. */
+/** Current ratings, in the shape the research merge needs. */
 export function fetchExistingProfiles(): Promise<AdminResult<Record<string, ExistingProfile>>> {
-  return wrap(async () => {
-    const { data, error } = await getSupabaseClient().from('specialist_profiles').select('*')
-    if (error) throw new Error(error.message)
+  return attempt(async () => {
     const out: Record<string, ExistingProfile> = {}
-    for (const row of data ?? []) {
+    for (const row of (await readContent()).specialist_profiles) {
       out[row.string_id] = {
         experienceSource: row.experience_source as ExperienceSource,
         confidence: row.confidence as Confidence,
         feel: (row.feel as SpecialistFeel | null) ?? null,
-        dimensions: (row.dimensions ?? {}) as Partial<Record<SpecialistDimensionKey, number>>,
+        dimensions: row.dimensions as Partial<Record<SpecialistDimensionKey, number>>,
         dimensionConfidence: (row.dimension_confidence ?? {}) as Partial<Record<SpecialistDimensionKey, Confidence>>,
         strengths: row.strengths ?? [],
         weaknesses: row.weaknesses ?? [],
@@ -153,63 +134,12 @@ export function fetchExistingProfiles(): Promise<AdminResult<Record<string, Exis
   })
 }
 
-/** Writes one merged profile: a new row for strings without a profile, a partial update otherwise. */
-export function writeProfileRow(row: Record<string, unknown>, isNew: boolean): Promise<AdminResult<void>> {
-  return wrap(async () => {
-    const client = getSupabaseClient()
-    const { string_id: stringId, ...rest } = row
-    const query = isNew
-      ? client.from('specialist_profiles').insert(row as never)
-      : client.from('specialist_profiles').update(rest as never).eq('string_id', String(stringId))
-    const { error } = await query
-    if (error) throw new Error(error.message)
-  })
-}
-
-/** Adds built-in strings that are missing from the database catalog (see logic/catalogSync.ts). */
-export function insertCatalogStrings(items: StringItem[]): Promise<AdminResult<number>> {
-  return wrap(async () => {
-    if (items.length === 0) return 0
-    const { error } = await getSupabaseClient().from('strings').insert(items.map(stringItemToInsert))
-    if (error) throw new Error(error.message)
-    return items.length
-  })
-}
-
-const isAlreadyExists = (error: { message: string; statusCode?: string }) => error.statusCode === '409' || /already exists|duplicate/i.test(error.message)
-
-const MIGRATION_HINT = 'Run supabase/migrations/20261002120000_string_images_fix_storage_policies.sql in the Supabase SQL editor.'
-
-function explainStorageError(message: string): string {
-  if (/bucket not found/i.test(message)) return `The image storage doesn't exist yet. ${MIGRATION_HINT}`
-  if (/row-level security|unauthorized|not allowed|permission/i.test(message)) return `Upload refused by storage permissions (${message}). ${MIGRATION_HINT}`
-  return message
-}
-
-/** A valid 1×1 transparent PNG — used only to prove that uploading works. */
-const TEST_PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='), (c) => c.charCodeAt(0))
-
-/**
- * Checks, before anything is imported, that the database is actually ready: the new columns
- * exist and an admin can really upload to (and remove from) the image storage. Returns a list
- * of problems in plain words — empty when everything is fine.
- */
-export async function checkImportReadiness(): Promise<string[]> {
-  const problems: string[] = []
-  const client = getSupabaseClient()
-  try {
-    const cols = await client.from('strings').select('id, image_back_url, image_meta').limit(1)
-    if (cols.error) problems.push(`The strings table is missing the image columns (${cols.error.message}). ${MIGRATION_HINT}`)
-    const research = await client.from('specialist_profiles').select('string_id, research_import').limit(1)
-    if (research.error) problems.push(`The specialist profiles table is missing the research column (${research.error.message}). ${MIGRATION_HINT}`)
-
-    const storage = client.storage.from(BUCKET)
-    const path = `_selftest/check-${Date.now()}.png`
-    const upload = await storage.upload(path, new Blob([TEST_PNG], { type: 'image/png' }), { upsert: false, contentType: 'image/png' })
-    if (upload.error) problems.push(explainStorageError(upload.error.message))
-    else await storage.remove([path])
-  } catch (err) {
-    problems.push(err instanceof Error ? err.message : String(err))
-  }
-  return problems
+/** Writes merged ratings: a new row for strings without ratings, only the given fields otherwise. */
+export function writeProfileRow(row: Record<string, unknown>): Promise<AdminResult<void>> {
+  const { string_id: stringId, ...fields } = row
+  return attempt(() =>
+    changeContent(`Research ratings: ${String(stringId)}`, (content) => {
+      upsertProfileRow(content, String(stringId), fields as Partial<SpecialistUpsertFields>)
+    }),
+  )
 }

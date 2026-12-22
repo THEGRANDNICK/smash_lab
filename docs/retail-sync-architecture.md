@@ -36,9 +36,9 @@ rather than a rewrite.
   everywhere in the public UI.
 - **Package type / availability**: fixed unions (`RetailerPackageType` =
   `set | reel | hybrid | other`, `RetailerAvailabilityStatus` = six
-  values) defined in `src/types/database.ts`, enforced by CHECK
-  constraints in `supabase/migrations/20260728150000_phase7_retailer_price_admin.sql`.
-- **Catalog identity**: `public.strings` rows are identified by a free-text
+  values) defined in `src/types/content.ts`, enforced by
+  `src/lib/contentCheck.ts`.
+- **Catalog identity**: catalog rows are identified by a free-text
   `id` (e.g. `yonex-bg80`), with separate `brand`/`name` columns. No
   brand/product-name normalization existed anywhere in the codebase before
   this phase — Phase 13A's `normalization.ts` is the first.
@@ -65,10 +65,9 @@ buildImportCandidateDraft(...)
 ```
 
 Everything from `search()` through `buildImportCandidateDraft()` is pure,
-synchronous-or-Promise-only TypeScript with **zero Supabase calls**. The
+synchronous-or-Promise-only TypeScript with **nothing saved**. The
 whole chain (except the network call a real adapter's `search()` would
-eventually make) can be exercised with no live Supabase connection at
-all — see `scripts/testRetailSyncFoundation.ts` and
+eventually make) can be exercised offline — see `scripts/testRetailSyncFoundation.ts` and
 `scripts/reportRetailSyncFoundation.ts`.
 
 ## Where each stage lives
@@ -236,7 +235,7 @@ product, its package-detection result, its ranked catalog matches, and
 its confidence result into one plain, in-memory `ImportCandidateDraft`
 object. It:
 
-- does **not** save anything to Supabase,
+- does **not** save anything,
 - does **not** create a retailer listing,
 - does **not** require (or use) a database table,
 - does **not** survive a page reload,
@@ -303,9 +302,9 @@ Almost nothing in this architecture assumes "badminton string":
 - No arbitrary URL fetching, and therefore no SSRF-capable endpoint —
   there is no fetch call anywhere in this phase's code.
 - No database writes of any kind — verified by test
-  (`scripts/testRetailSyncFoundation.ts`'s "the pipeline never writes to
-  Supabase" check, and simply by the fact that no file under
-  `src/logic/retailImport/` imports `getSupabaseClient`).
+  (`scripts/testRetailSyncFoundation.ts`'s "the pipeline never saves
+  anything" check, and simply by the fact that no file under
+  `src/logic/retailImport/` imports `githubStore.ts`).
 - No public exposure of importer internals — none of this code is
   imported by any component, admin page, or route.
 - Fixture data lives only in `src/logic/retailImport/fixtures/` and is

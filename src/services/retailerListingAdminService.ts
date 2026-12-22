@@ -1,39 +1,16 @@
-// Phase 7: admin-only retailer-LISTING CRUD (one row per retailer selling
-// one string in one package). This is the ONLY place the Retailer
-// Listings admin UI touches Supabase — components never call
-// getSupabaseClient() directly. Every call runs through the caller's
-// normal authenticated Supabase session (same shared client as
-// adminInventoryService.ts / catalogAdminService.ts / specialistAdminService.ts);
-// there is no service-role key anywhere in this file. RLS is the only
-// thing that decides whether a write actually succeeds.
-//
-// Retailer ENTITY admin (create/edit/deactivate/delete a retailer) lives
-// in retailerAdminService.ts, kept deliberately separate — this file only
-// ever selects an existing retailer by id, never creates one implicitly.
-//
-// Validation reuses retailerPriceService.ts's constants/rules (RETAILER_*
-// arrays, price/URL helpers from catalogService.ts) so an admin can never
-// save something the public read path would then reject.
-//
-// The list is built from every catalog string and every retailer
-// LEFT-JOINed (client-side, via three plain queries merged in memory —
-// same pattern as specialistAdminService.ts) onto each listing — a string
-// can have zero, one, or many listings, unlike the 1:1 specialist_profiles
-// relationship, and a retailer can appear on many listings across many
-// strings.
+// Shop listings in the admin area: one row per shop selling one string in one package.
+// Reads and saves through lib/githubStore.ts. A listing always points at an existing shop.
 
-import { getSupabaseClient } from '../lib/supabase.js'
-import type { Database, RetailerAvailabilityStatus, RetailerCurrency, RetailerPackageType } from '../types/database.js'
+import { changeContent, readContent } from '../lib/githubStore.js'
+import type { Content, RetailerAvailabilityStatus, RetailerCurrency, RetailerPackageType, RetailerPriceInsert, RetailerPriceRow, RetailerPriceUpdate } from '../types/content.js'
+import { attempt, type AdminResult } from './adminResult.js'
+import { nextId } from './retailerAdminService.js'
 import { isFiniteNumber, hasDecimalPrecision } from './catalogService.js'
 import { parseNullableUrl, value } from './catalogAdminService.js'
 import { RETAILER_CURRENCIES, RETAILER_AVAILABILITY_STATUSES, RETAILER_PACKAGE_TYPES } from './retailerPriceService.js'
 import { normalizeDecimalInput } from '../logic/decimalInput.js'
 
-type RetailerListingRow = Database['public']['Tables']['retailer_prices']['Row']
-type RetailerListingInsert = Database['public']['Tables']['retailer_prices']['Insert']
-type RetailerListingUpdate = Database['public']['Tables']['retailer_prices']['Update']
-
-export type AdminResult<T> = { ok: true; data: T } | { ok: false; error: string }
+export type { AdminResult }
 
 export const CURRENCY_OPTIONS: RetailerCurrency[] = [...RETAILER_CURRENCIES]
 export const AVAILABILITY_OPTIONS: RetailerAvailabilityStatus[] = [...RETAILER_AVAILABILITY_STATUSES]
@@ -69,7 +46,7 @@ export interface AdminRetailerListingRow {
 }
 
 function fromRow(
-  row: RetailerListingRow,
+  row: RetailerPriceRow,
   catalogRow: { brand: string; name: string },
   retailer: { name: string; logo_url: string | null; active: boolean },
 ): AdminRetailerListingRow {
@@ -95,43 +72,27 @@ function fromRow(
   }
 }
 
-/** Every catalog string (for the form's string picker) and every retailer (for the form's retailer picker — including inactive ones, so an existing listing's assigned retailer never disappears from view) alongside every retailer listing (joined client-side). A listing whose string_id or retailer_id has no matching row is skipped defensively — the database's own foreign keys mean this should never happen in practice. */
-export async function fetchAdminRetailerListings(): Promise<
+/** Every listing with its string and shop, plus all strings and shops (inactive ones too) for the form's pickers. */
+export function fetchAdminRetailerListings(): Promise<
   AdminResult<{ rows: AdminRetailerListingRow[]; catalog: { id: string; brand: string; name: string }[]; retailers: RetailerOption[] }>
 > {
-  try {
-    const client = getSupabaseClient()
-    const [catalogResult, listingResult, retailerResult] = await Promise.all([
-      client.from('strings').select('id, brand, name'),
-      client.from('retailer_prices').select('*'),
-      client.from('retailers').select('*'),
-    ])
-
-    if (catalogResult.error) return { ok: false, error: catalogResult.error.message }
-    if (listingResult.error) return { ok: false, error: listingResult.error.message }
-    if (retailerResult.error) return { ok: false, error: retailerResult.error.message }
-
-    const catalog = catalogResult.data ?? []
-    const catalogById = new Map(catalog.map((c) => [c.id, c]))
-    const retailerRows = retailerResult.data ?? []
-    const retailersById = new Map(retailerRows.map((r) => [r.id, r]))
-    const retailers: RetailerOption[] = retailerRows
-      .map((r) => ({ id: r.id, name: r.name, active: r.active }))
-      .sort((a, b) => a.name.localeCompare(b.name))
-
-    const rows: AdminRetailerListingRow[] = []
-    for (const listingRow of listingResult.data ?? []) {
-      const catalogRow = catalogById.get(listingRow.string_id)
-      const retailerRow = retailersById.get(listingRow.retailer_id)
-      if (!catalogRow || !retailerRow) continue
-      rows.push(fromRow(listingRow, catalogRow, retailerRow))
+  return attempt(async () => {
+    const content = await readContent()
+    return {
+      rows: content.retailer_prices
+        .map((row) => joined(content, row))
+        .sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name) || a.retailerName.localeCompare(b.retailerName)),
+      catalog: content.strings.map(({ id, brand, name }) => ({ id, brand, name })),
+      retailers: content.retailers.map(({ id, name, active }) => ({ id, name, active })).sort((a, b) => a.name.localeCompare(b.name)),
     }
-    rows.sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name) || a.retailerName.localeCompare(b.retailerName))
+  })
+}
 
-    return { ok: true, data: { rows, catalog, retailers } }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
-  }
+function joined(content: Content, row: RetailerPriceRow): AdminRetailerListingRow {
+  const string = content.strings.find((s) => s.id === row.string_id)
+  const retailer = content.retailers.find((r) => r.id === row.retailer_id)
+  if (!string || !retailer) throw new Error(`Listing ${row.id} points at a string or shop that doesn't exist.`)
+  return fromRow(row, string, retailer)
 }
 
 // ---------------------------------------------------------------------------
@@ -210,8 +171,8 @@ export interface RetailerListingValidationContext {
 }
 
 export interface ValidatedRetailerListingPayload {
-  insert?: RetailerListingInsert
-  update: RetailerListingUpdate
+  insert?: RetailerPriceInsert
+  update: RetailerPriceUpdate
 }
 
 export type RetailerListingValidationResult =
@@ -311,7 +272,7 @@ export function validateRetailerListingInput(
     if (otherPreferred) warnings.push('Another listing for this string is already marked preferred — saving this one as preferred too will create a conflict shown on the debug page.')
   }
 
-  const shared: RetailerListingUpdate = {
+  const shared: RetailerPriceUpdate = {
     string_id: stringId,
     retailer_id: resolvedRetailerId,
     product_url: value(urlResult),
@@ -327,7 +288,7 @@ export function validateRetailerListingInput(
 
   return {
     ok: true,
-    payload: { insert: { ...shared, string_id: stringId, retailer_id: resolvedRetailerId } as RetailerListingInsert, update: shared },
+    payload: { insert: { ...shared, string_id: stringId, retailer_id: resolvedRetailerId } as RetailerPriceInsert, update: shared },
     warnings,
   }
 }
@@ -336,45 +297,45 @@ export function validateRetailerListingInput(
 // Writes
 // ---------------------------------------------------------------------------
 
-async function loadJoinedRow(client: ReturnType<typeof getSupabaseClient>, row: RetailerListingRow): Promise<AdminResult<AdminRetailerListingRow>> {
-  const [catalogResult, retailerResult] = await Promise.all([
-    client.from('strings').select('brand, name').eq('id', row.string_id).single(),
-    client.from('retailers').select('*').eq('id', row.retailer_id).single(),
-  ])
-  if (catalogResult.error || !catalogResult.data) return { ok: false, error: catalogResult.error?.message ?? 'string not found after write' }
-  if (retailerResult.error || !retailerResult.data) return { ok: false, error: retailerResult.error?.message ?? 'retailer not found after write' }
-  return { ok: true, data: fromRow(row, catalogResult.data, retailerResult.data) }
+export function createRetailerListing(insert: RetailerPriceInsert): Promise<AdminResult<AdminRetailerListingRow>> {
+  return attempt(() =>
+    changeContent(`Add shop price: ${insert.string_id}`, (content) => {
+      const row: RetailerPriceRow = {
+        product_url: null,
+        price: null,
+        currency: 'EUR',
+        availability_status: 'unknown',
+        package_type: 'set',
+        package_length_m: null,
+        is_preferred: false,
+        notes: null,
+        last_checked_at: null,
+        ...insert,
+        id: nextId(content.retailer_prices),
+        updated_at: new Date().toISOString(),
+      }
+      content.retailer_prices.push(row)
+      return joined(content, row)
+    }),
+  )
 }
 
-export async function createRetailerListing(insert: RetailerListingInsert): Promise<AdminResult<AdminRetailerListingRow>> {
-  try {
-    const client = getSupabaseClient()
-    const { data, error } = await client.from('retailer_prices').insert(insert).select('*').single()
-    if (error) return { ok: false, error: error.message }
-    return await loadJoinedRow(client, data)
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
-  }
+export function updateRetailerListing(id: number, update: RetailerPriceUpdate): Promise<AdminResult<AdminRetailerListingRow>> {
+  return attempt(() =>
+    changeContent(`Edit shop price: ${id}`, (content) => {
+      const row = content.retailer_prices.find((r) => r.id === id)
+      if (!row) throw new Error('This listing no longer exists.')
+      Object.assign(row, update, { updated_at: new Date().toISOString() })
+      return joined(content, row)
+    }),
+  )
 }
 
-export async function updateRetailerListing(id: number, update: RetailerListingUpdate): Promise<AdminResult<AdminRetailerListingRow>> {
-  try {
-    const client = getSupabaseClient()
-    const { data, error } = await client.from('retailer_prices').update(update).eq('id', id).select('*').single()
-    if (error) return { ok: false, error: error.message }
-    return await loadJoinedRow(client, data)
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
-  }
-}
-
-/** Deletes only this one listing — never the string, its inventory row, its specialist profile, or the retailer entity (there is no cascade wired from retailer_prices to any of those). */
-export async function deleteRetailerListing(id: number): Promise<AdminResult<void>> {
-  try {
-    const { error } = await getSupabaseClient().from('retailer_prices').delete().eq('id', id)
-    if (error) return { ok: false, error: error.message }
-    return { ok: true, data: undefined }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
-  }
+/** Deletes only this one listing, never the string or the shop. */
+export function deleteRetailerListing(id: number): Promise<AdminResult<void>> {
+  return attempt(() =>
+    changeContent(`Delete shop price: ${id}`, (content) => {
+      content.retailer_prices = content.retailer_prices.filter((r) => r.id !== id)
+    }),
+  )
 }

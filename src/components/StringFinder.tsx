@@ -32,9 +32,9 @@ interface StringFinderProps {
   initialMode?: QuizMode
   onExit: () => void
   onCompare: () => void
-  /** Defaults to the full static catalog when omitted — pass the live, Supabase-merged array from useStringPool() to reflect current stock. */
+  /** Defaults to the full static catalog when omitted — pass the array from useStringPool() to reflect current stock. */
   pool?: StringItem[]
-  /** Defaults to the local stringSpecialistProfiles.ts lookup when omitted — pass the live, Supabase-merged map from useSpecialistProfiles(). */
+  /** Defaults to the local stringSpecialistProfiles.ts lookup when omitted — pass the map from useSpecialistProfiles(). */
   specialistProfiles?: Record<string, StringSpecialistProfile>
   /** Purchase options, keyed by string id, from useRetailerPrices(). Omitted or empty renders no purchase options. */
   retailerListingsByStringId?: Record<string, RetailerListing[]>

@@ -30,7 +30,7 @@ interface StringCardProps {
   onToggleCompare?: (id: string) => void
   /** 'h2' on the string's own page, where the card is the main content. */
   headingLevel?: 'h2' | 'h3'
-  /** Defaults to the local stringSpecialistProfiles.ts lookup when omitted — pass the live, Supabase-merged map from useSpecialistProfiles() to reflect current data. Display only; never affects recommendation scoring. */
+  /** Defaults to the local stringSpecialistProfiles.ts lookup when omitted — pass the map from useSpecialistProfiles() to reflect current data. Display only; never affects recommendation scoring. */
   specialistProfiles?: Record<string, StringSpecialistProfile>
   /** Purchase options for this string, from useRetailerPrices() — omitted or empty renders nothing. Secondary, display-only information; never affects recommendation scoring. */
   retailerListings?: RetailerListing[]

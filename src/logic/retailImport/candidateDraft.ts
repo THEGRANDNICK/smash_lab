@@ -3,7 +3,7 @@
 // matches, and its confidence result into one in-memory
 // ImportCandidateDraft.
 //
-// This function — and everything it calls — never touches Supabase, never
+// This function — and everything it calls — never saves anything, never
 // creates a retailer listing, and never requires a database table. The
 // draft it returns does not survive a page reload and is not surfaced in
 // any admin or public UI in this phase. See

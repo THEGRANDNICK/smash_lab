@@ -1,6 +1,6 @@
 // Validation and planning for the string-image pack (smash_lab_string_images_*.zip).
 //
-// Pure functions: no zip, no browser, no Supabase — so every rule (exact id matching, safe file
+// Pure functions: no zip, no browser, no GitHub — so every rule (exact id matching, safe file
 // names, hash checks, "identical re-import is a no-op") is unit-testable. The admin page does the
 // I/O and calls these.
 

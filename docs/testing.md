@@ -20,11 +20,6 @@ npm run test:unit  # only the Vitest suites
 npm run verify     # test + lint + build
 ```
 
-Excluded from `npm test` on purpose: `verify:supabase` and
-`verify:catalog` are diagnostics against a **real** Supabase project —
-they need live credentials and can't run in a fresh checkout or CI
-without secrets, so they stay separate, manually-run commands.
-
 ## Suite inventory
 
 Two conventions coexist right now, deliberately — see "Migration status"
@@ -34,6 +29,8 @@ below for why.
 
 | Suite | Covers |
 |---|---|
+| `src/lib/content.test.ts` | The real `content.json`: valid, complete, pictures exist, works in the finder and comparison |
+| `src/lib/githubStore.test.ts` | Saving, publishing and discarding against an in-memory GitHub (`fakeGithub.testing.ts`) |
 | `src/data/faqContent.test.ts` | FAQ content — required questions, length/tone rules, structure |
 
 ### Legacy plain-`assert` scripts (`scripts/testX.ts`, run via `npm run test:x`)
@@ -44,7 +41,7 @@ runnable individually (`npm run test:catalog`) or as part of `npm test`.
 
 | npm script | File | Covers |
 |---|---|---|
-| `test:catalog` | `testCatalog.ts` | Catalog data integrity, recommendation-engine isolation from Supabase-shaped rows |
+| `test:catalog` | `testCatalog.ts` | Catalog data integrity, recommendation-engine results from mapped rows |
 | `test:catalog-admin` | `testCatalogAdmin.ts` | Admin catalog CRUD validation (hybrid strings, gauge, color fields) |
 | `test:specialist-admin` | `testSpecialistAdmin.ts` | Admin specialist-profile CRUD validation |
 | `test:retailers` | `testRetailers.ts` | Retailer/retailer-listing validation, recommendation isolation from retailer modules |
@@ -60,6 +57,10 @@ runnable individually (`npm run test:catalog`) or as part of `npm test`.
 | `test:price-per-metre` | `testPricePerMetre.ts` | Price-per-metre calculation and retailer-listing ordering |
 | `test:retail-sync-foundation` | `testRetailSyncFoundation.ts` | Retail-import module regression (Phase 1-12 behavior unaffected) |
 | `test:conversion` | `testConversionFeatures.ts` | This phase's new logic: podium `topThree`, data-source toggle, String Map derivation, match labels, saved-setup storage, enquiry message format, shareable result-state encode/decode |
+
+Tests that pin exact results use `scripts/fixtures/catalog.json`, a frozen
+copy of the catalog, so an edit in the admin area can't fail them. Don't
+update it when the real data changes.
 
 ## Migration status (Part 9)
 

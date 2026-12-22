@@ -16,10 +16,6 @@
 // since they're npm.cmd/npx.cmd there. See testRunnerCore.ts for the pure
 // resolution/interpretation logic and testRunAllTestsRunner.ts for its
 // regression tests.
-//
-// Intentionally excluded: verify:supabase / verify:catalog (need real
-// Supabase credentials to run at all — see their own scripts) are
-// diagnostics, not part of the no-setup-required test suite.
 
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'

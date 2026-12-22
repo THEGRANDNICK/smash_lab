@@ -1,0 +1,2479 @@
+{
+  "version": 1,
+  "strings": [
+    {
+      "id": "yonex-aerosonic",
+      "brand": "Yonex",
+      "name": "Aerosonic",
+      "category": "repulsion",
+      "gauge_mm": 0.61,
+      "repulsion": 11,
+      "durability": 5,
+      "hitting_sound": 11,
+      "shock_absorption": 7,
+      "control": 9,
+      "string_cost_eur": null,
+      "description": "One of Yonex's thinnest, most explosive repulsion strings — extremely crisp and lively, but fragile. Best suited to players chasing maximum feel over lifespan, not durability.",
+      "tension_meta": {
+        "tensionNotes": "Very thin & lively — feels tight even at moderate tension.",
+        "tensionAdjustment": 0.5
+      },
+      "popularity_rank": null,
+      "product_url": "https://www.yonex.com/badminton/strings/bgas",
+      "image_url": "string-images/yonex-aerosonic/front-7bcfdd0d81a5.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:31.796505+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/yonex-aerosonic/back-d212bbb46841.webp",
+      "image_meta": {
+        "back": {
+          "sha256": "d212bbb46841ad7a281e90589677943a937e69c686b169bf88da08d4772325b8",
+          "source": "https://ollsport.com/products/yonex-aerosonic-badminton-string"
+        },
+        "front": {
+          "sha256": "7bcfdd0d81a562d84388a48d0ee7668086aa6ea1067e8bcdef0718d844cd3c87",
+          "source": "https://us.yonex.com/products/aerosonic-set"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:31.350Z"
+      }
+    },
+    {
+      "id": "yonex-bg66-force",
+      "brand": "Yonex",
+      "name": "BG66 Force",
+      "category": "repulsion",
+      "gauge_mm": 0.65,
+      "repulsion": 10,
+      "durability": 6,
+      "hitting_sound": 9,
+      "shock_absorption": 9,
+      "control": 10,
+      "string_cost_eur": 7.9,
+      "description": "Yonex positions this as a thin, repulsion-focused string with unusually good control for its category — built for heavy, attacking smashes without giving up much precision.",
+      "tension_meta": {
+        "tensionAdjustment": 0.25
+      },
+      "popularity_rank": null,
+      "product_url": "https://www.yonex.com/badminton/strings/bg66f",
+      "image_url": "string-images/yonex-bg66-force/front-e5cae9674612.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:33.626129+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/yonex-bg66-force/back-b2a6dcd3a907.webp",
+      "image_meta": {
+        "back": {
+          "note": "Front/back string colours may differ; representative model photos. Back uses Japanese-market packaging; front may use another market.",
+          "sha256": "b2a6dcd3a907e6f5dad550332d0a1fdece969fbb6667953f8e15ff9921650448",
+          "source": "https://vsmash.com/product/yonex-japan-string-bg66-force-cyan/"
+        },
+        "front": {
+          "note": "Front/back string colours may differ; representative model photos. Back uses Japanese-market packaging; front may use another market.",
+          "sha256": "e5cae9674612a3fea7ffd54148bde242ead374d0300c99c765ef37901b4fa742",
+          "source": "https://us.yonex.com/products/bg66-force-set"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:33.196Z"
+      }
+    },
+    {
+      "id": "yonex-bg66-ultimax",
+      "brand": "Yonex",
+      "name": "BG66 Ultimax",
+      "category": "repulsion",
+      "gauge_mm": 0.65,
+      "repulsion": 10,
+      "durability": 6,
+      "hitting_sound": 10,
+      "shock_absorption": 8,
+      "control": 10,
+      "string_cost_eur": 6,
+      "description": "Yonex's ultra-thin, all-round repulsion string — a clear, crisp hitting sound with a lively, connected feel that still holds up reasonably well for how thin it is.",
+      "tension_meta": {
+        "tensionNotes": "Crisp hitting sound with a lively, all-round response.",
+        "tensionAdjustment": 0.25
+      },
+      "popularity_rank": null,
+      "product_url": "https://www.yonex.com/badminton/strings/bg66um",
+      "image_url": "string-images/yonex-bg66-ultimax/front-aed9274f68f0.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:34.150527+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/yonex-bg66-ultimax/back-7dbab7ba0334.webp",
+      "image_meta": {
+        "back": {
+          "note": "Front/back string colours may differ; representative model photos. Back uses Japanese-market packaging; front may use another market.",
+          "sha256": "7dbab7ba03340362f31de391194baa1c4f8589e480c8ea67efacf5484deb57f1",
+          "source": "https://store.shopping.yahoo.co.jp/shz-yah/yy-bg66um-756.html"
+        },
+        "front": {
+          "note": "Front/back string colours may differ; representative model photos. Back uses Japanese-market packaging; front may use another market.",
+          "sha256": "aed9274f68f0235a3ccdc25ba0a34c8e831418169af3ff06adbc5c80fa869104",
+          "source": "https://us.yonex.com/products/bg66-ultimax-set"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:33.789Z"
+      }
+    },
+    {
+      "id": "yonex-nanogy-98",
+      "brand": "Yonex",
+      "name": "Nanogy 98",
+      "category": "repulsion",
+      "gauge_mm": 0.66,
+      "repulsion": 10,
+      "durability": 7,
+      "hitting_sound": 8,
+      "shock_absorption": 8,
+      "control": 8,
+      "string_cost_eur": null,
+      "description": "An older Yonex repulsion string with a balanced mix of power and durability — largely superseded in the current lineup by the Exbolt series.",
+      "tension_meta": null,
+      "popularity_rank": null,
+      "product_url": null,
+      "image_url": "string-images/yonex-nanogy-98/front-4454a80c65b5.webp",
+      "colors": null,
+      "updated_at": "2026-10-03T10:04:04.140864+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/yonex-nanogy-98/back-1c015fe11479.webp",
+      "image_meta": {
+        "back": {
+          "note": "Back uses Japanese-market packaging; front may use another market.",
+          "sha256": "1c015fe114799f9bb00e65193fb05ae2574feda9887f894d757462f7e1d68c37",
+          "source": "https://store.shopping.yahoo.co.jp/netintm/stock/ynx-nbg98.html"
+        },
+        "front": {
+          "note": "Back uses Japanese-market packaging; front may use another market.",
+          "sha256": "4454a80c65b5a642e59658bc57908eedf49b0a096cf93ebba2e03df8060af3a2",
+          "source": "https://us.yonex.com/products/nanogy-98-set"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:38.014Z"
+      }
+    },
+    {
+      "id": "yonex-bg80-power",
+      "brand": "Yonex",
+      "name": "BG80 Power",
+      "category": "repulsion",
+      "gauge_mm": 0.68,
+      "repulsion": 9,
+      "durability": 7,
+      "hitting_sound": 7,
+      "shock_absorption": 6,
+      "control": 6,
+      "string_cost_eur": null,
+      "description": "A power-oriented sibling to BG80 with a similarly crisp, direct feel — like BG80, it suits players who generate their own pace rather than relying on the string for easy power.",
+      "tension_meta": null,
+      "popularity_rank": null,
+      "product_url": "https://www.yonex.com/badminton/strings/bg80p",
+      "image_url": "string-images/yonex-bg80-power/front-363f5f5a5c12.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:35.307398+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/yonex-bg80-power/back-91f19563a4b9.webp",
+      "image_meta": {
+        "back": {
+          "note": "Front/back packaging generations differ.",
+          "sha256": "91f19563a4b9148a5d2e4270063078cbbbf8446b3961fddb37bf70fc2092ae11",
+          "source": "https://www.etoilebad.fr/accessoires/834-yonex-bg80-power-cordage"
+        },
+        "front": {
+          "note": "Front/back packaging generations differ.",
+          "sha256": "363f5f5a5c12cf842c60df358c8dbda2fc3e88a33b3adebb1d85d48106a52e37",
+          "source": "https://www.racket-world.de/Yonex-BG80-Power-10-Meter-Set-weiss"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:34.863Z"
+      }
+    },
+    {
+      "id": "yonex-bg80",
+      "brand": "Yonex",
+      "name": "BG80",
+      "category": "repulsion",
+      "gauge_mm": 0.68,
+      "repulsion": 8,
+      "durability": 6,
+      "hitting_sound": 7,
+      "shock_absorption": 6,
+      "control": 6,
+      "string_cost_eur": 5.75,
+      "description": "One of Yonex's longest-standing performance strings — a 0.68mm Vectran-braided construction that Yonex positions around quick repulsion, a crisp hitting sound, and strong tension retention. Its five-axis ratings look modest next to newer, thinner Exbolt-series strings, but it remains a go-to choice for players who generate their own power: the direct, connected feel rewards a strong swing rather than doing the work for you. In practice, many hard-hitting attacking players still prefer it over thinner modern strings for the extra control and feedback, even if it's not the easiest string for generating power from scratch.",
+      "tension_meta": null,
+      "popularity_rank": 1,
+      "product_url": "https://www.yonex.com/badminton/strings/bg80",
+      "image_url": "string-images/yonex-bg80/front-66f1194184e1.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:34.701298+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/yonex-bg80/back-3e837de3358e.webp",
+      "image_meta": {
+        "back": {
+          "note": "Front/back string colours may differ; representative model photos.",
+          "sha256": "3e837de3358e5a742a443bdaa47e362d9f1bac8a9423f3daf2236d1eeade464a",
+          "source": "https://vsmash.com/product/yonex-string-bg80-black"
+        },
+        "front": {
+          "note": "Front/back string colours may differ; representative model photos.",
+          "sha256": "66f1194184e1662aa2072769334df41b3cc3ee06fb126f1e8489a4504146edb3",
+          "source": "https://us.yonex.com/products/bg80-set"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:34.312Z"
+      }
+    },
+    {
+      "id": "yonex-exbolt-65",
+      "brand": "Yonex",
+      "name": "Exbolt 65",
+      "category": "repulsion",
+      "gauge_mm": 0.65,
+      "repulsion": 10,
+      "durability": 8,
+      "hitting_sound": 9,
+      "shock_absorption": 8,
+      "control": 10,
+      "string_cost_eur": 6,
+      "description": "A well-rounded performance string: fast, controlled, and holds up better than most thin repulsion strings. Yonex adds an extra outer layer over the Exbolt 63's core construction specifically for more shuttle hold and control.",
+      "tension_meta": {
+        "recommendedMax": 12,
+        "recommendedMin": 9,
+        "tensionAdjustment": 0.25
+      },
+      "popularity_rank": null,
+      "product_url": "https://www.yonex.com/badminton/strings/bgxb65",
+      "image_url": "string-images/yonex-exbolt-65/front-5578c0b0e4e8.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:36.602327+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/yonex-exbolt-65/back-15908ad8f300.webp",
+      "image_meta": {
+        "back": {
+          "sha256": "15908ad8f30045f1bf7f3797eb2cc609ecdf11d127bef3c6a109809b1d79b132",
+          "source": "https://www.decathlon.ch/en/p/badminton-stringing-bg-exbolt-65/_/R-p-X8880457"
+        },
+        "front": {
+          "sha256": "5578c0b0e4e82f2169436112d3151cb230b3aa667ffa59a064e624e3f59ec0d6",
+          "source": "https://us.yonex.com/products/exbolt-65-set"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:36.046Z"
+      }
+    },
+    {
+      "id": "yonex-exbolt-63",
+      "brand": "Yonex",
+      "name": "Exbolt 63",
+      "category": "repulsion",
+      "gauge_mm": 0.63,
+      "repulsion": 11,
+      "durability": 7,
+      "hitting_sound": 10,
+      "shock_absorption": 7,
+      "control": 10,
+      "string_cost_eur": 6,
+      "description": "Thinner gauge than Exbolt 65 for even more explosive repulsion and crisper feedback, at some cost to durability — Yonex's liveliest string in the Exbolt lineup.",
+      "tension_meta": {
+        "recommendedMax": 12,
+        "recommendedMin": 9,
+        "tensionAdjustment": 0.5
+      },
+      "popularity_rank": null,
+      "product_url": "https://www.yonex.com/badminton/strings/bgxb63",
+      "image_url": "string-images/yonex-exbolt-63/front-51424629507e.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:35.875346+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/yonex-exbolt-63/back-1ebb293627c5.webp",
+      "image_meta": {
+        "back": {
+          "sha256": "1ebb293627c5093817ef9e656a9319d84533b5d191a0d8e98e25a7ca95cc4917",
+          "source": "https://olympicvillageunited.com/products/yonex-bg63exb-bg-63-exbolt-strings"
+        },
+        "front": {
+          "sha256": "51424629507e7c4a83b6b8c652000fd729b4df0e047b0911d6ffbf254d697d15",
+          "source": "https://us.yonex.com/products/exbolt-63-set"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:35.467Z"
+      }
+    },
+    {
+      "id": "yonex-aerobite",
+      "brand": "Yonex",
+      "name": "AeroBite",
+      "category": "control",
+      "gauge_mm": 0.67,
+      "repulsion": 10,
+      "durability": 6,
+      "hitting_sound": 9,
+      "shock_absorption": 8,
+      "control": 10,
+      "string_cost_eur": 6.5,
+      "description": "Yonex's hybrid string — thinner cross strings tuned for spin and shuttle grip on net play and flat exchanges, paired with a slightly thicker main string for power and durability.",
+      "tension_meta": null,
+      "popularity_rank": 2,
+      "product_url": "https://www.yonex.com/badminton/strings/bgab",
+      "image_url": "string-images/yonex-aerobite/front-107adf932a93.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:30.610478+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/yonex-aerobite/back-d357e453c416.webp",
+      "image_meta": {
+        "back": {
+          "note": "Hybrid retail set: main 5.5m + cross 5.0m; commonly sold as a 10m/single-racket set. Front/back string colours may differ; representative model photos. Back uses Japanese-market packaging; front may use another market.",
+          "sha256": "d357e453c41639cf6976662e2c0001e72308fe75ae1907d6694d9ec67ae5e2c2",
+          "source": "https://www.supersports.com/ja-jp/xebio/products/A-10622896401/"
+        },
+        "front": {
+          "note": "Hybrid retail set: main 5.5m + cross 5.0m; commonly sold as a 10m/single-racket set. Front/back string colours may differ; representative model photos. Back uses Japanese-market packaging; front may use another market.",
+          "sha256": "107adf932a935a559868ddce0f92540bf01ab28e119687d1ae00aed5aa8c3d89",
+          "source": "https://us.yonex.com/products/aerobite-set"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:30.180Z"
+      }
+    },
+    {
+      "id": "yonex-aerobite-boost",
+      "brand": "Yonex",
+      "name": "AeroBite Boost",
+      "category": "control",
+      "gauge_mm": null,
+      "repulsion": 8,
+      "durability": 7,
+      "hitting_sound": 7,
+      "shock_absorption": 6,
+      "control": 10,
+      "string_cost_eur": 10.9,
+      "description": "A control-leaning variant of AeroBite's hybrid concept — the same spin-friendly thinner cross strings, tuned further toward control over outright repulsion.",
+      "tension_meta": null,
+      "popularity_rank": null,
+      "product_url": "https://www.yonex.com/badminton/strings/bgabbt",
+      "image_url": "string-images/yonex-aerobite-boost/front-7d0b36ea19cd.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:31.189636+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/yonex-aerobite-boost/back-690d4a84479d.webp",
+      "image_meta": {
+        "back": {
+          "note": "Hybrid retail set: main 5.5m + cross 5.0m; commonly sold as a 10m/single-racket set. Front/back packaging generations differ. Back uses Japanese-market packaging; front may use another market.",
+          "sha256": "690d4a84479d4940ea075e0e658b300209de92514f70e03071b4bae12aa06950",
+          "source": "https://www.supersports.com/ja-jp/xebio/products/A-10695106001/"
+        },
+        "front": {
+          "note": "Hybrid retail set: main 5.5m + cross 5.0m; commonly sold as a 10m/single-racket set. Front/back packaging generations differ. Back uses Japanese-market packaging; front may use another market.",
+          "sha256": "7d0b36ea19cd6574a89a4a55fd50f98f6b4043d65c3c1392170d8650238c42de",
+          "source": "https://atrsports.com/en-eu/products/yonex-aerobite-boost-badminton-string"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:30.772Z"
+      }
+    },
+    {
+      "id": "yonex-skyarc",
+      "brand": "Yonex",
+      "name": "SkyArc",
+      "category": "control",
+      "gauge_mm": 0.69,
+      "repulsion": 8,
+      "durability": 7,
+      "hitting_sound": 6,
+      "shock_absorption": 11,
+      "control": 10,
+      "string_cost_eur": 10.9,
+      "description": "The most arm-friendly string in the lineup — exceptional shock absorption without sacrificing control.",
+      "tension_meta": {
+        "tensionNotes": "Soft, cushioned feel — often paired with slightly lower tension for maximum comfort.",
+        "tensionAdjustment": -0.25
+      },
+      "popularity_rank": null,
+      "product_url": "https://www.yonex.com/badminton/strings/bgsky",
+      "image_url": "string-images/yonex-skyarc/front-14b3d58f8905.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:39.863766+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/yonex-skyarc/back-b88da6879c81.webp",
+      "image_meta": {
+        "back": {
+          "sha256": "b88da6879c816c32940155b7a7f4ed09d5e1c6862cefd7e3f24c760de79991a7",
+          "source": "https://www.supersports.com/ja-jp/xebio/products/A-10714517201/"
+        },
+        "front": {
+          "sha256": "14b3d58f8905e519bf9bd9565e31fe7acb8d814d86cdd23a56ebd761b9040c5e",
+          "source": "https://www.supersports.com/ja-jp/xebio/products/A-10714517201/"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:39.196Z"
+      }
+    },
+    {
+      "id": "yonex-nanogy-99",
+      "brand": "Yonex",
+      "name": "Nanogy 99",
+      "category": "control",
+      "gauge_mm": 0.69,
+      "repulsion": 9,
+      "durability": 7,
+      "hitting_sound": 8,
+      "shock_absorption": 8,
+      "control": 10,
+      "string_cost_eur": 5.75,
+      "description": "A control-first classic with a soft, dependable feel. Its slightly textured coating helps grip the shuttle for precise net play, slices and deceptive drops, at some cost to outright repulsion. And quite durable due to it's thickness.",
+      "tension_meta": null,
+      "popularity_rank": 3,
+      "product_url": null,
+      "image_url": "string-images/yonex-nanogy-99/front-16b7a8b6c51c.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:39.034001+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/yonex-nanogy-99/back-567c2d8852bf.webp",
+      "image_meta": {
+        "back": {
+          "note": "Front/back packaging generations differ.",
+          "sha256": "567c2d8852bf9a7740254041639224d4c2ea14d9112803c32042257573ebceeb",
+          "source": "https://ollsport.com/products/yonex-nanogy-99"
+        },
+        "front": {
+          "note": "Front/back packaging generations differ.",
+          "sha256": "16b7a8b6c51cc468b07d88dec9dc071a95acc34f7062174ba42a7d1f6843d3bb",
+          "source": "https://yonex.ua/produkt/struna-dlya-badmintona-yonex-ng99-10m/"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:38.596Z"
+      }
+    },
+    {
+      "id": "yonex-exbolt-68",
+      "brand": "Yonex",
+      "name": "Exbolt 68",
+      "category": "durability",
+      "gauge_mm": 0.68,
+      "repulsion": 9,
+      "durability": 11,
+      "hitting_sound": 8,
+      "shock_absorption": 6,
+      "control": 10,
+      "string_cost_eur": 6,
+      "description": "Yonex's most durable Exbolt, built for hard hitters and high-tension setups without losing the performance-string feel — strong repulsion and control alongside long-term durability. In practice, that's wear durability: like other thin, high-performance strings it can still snap suddenly from a severe off-centre mishit, which is a different thing from how well it holds up over normal play.",
+      "tension_meta": {
+        "recommendedMax": 12,
+        "recommendedMin": 9,
+        "tensionAdjustment": -0.25
+      },
+      "popularity_rank": null,
+      "product_url": null,
+      "image_url": "string-images/yonex-exbolt-68/front-337ad982ac6a.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:37.161309+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/yonex-exbolt-68/back-421c59f94582.webp",
+      "image_meta": {
+        "back": {
+          "note": "Back uses Japanese-market packaging; front may use another market.",
+          "sha256": "421c59f9458282073ec122d28de547621476306896f18e202d0f7272f1661182",
+          "source": "https://store.shopping.yahoo.co.jp/netintm/yonex-bgxb68.html"
+        },
+        "front": {
+          "note": "Back uses Japanese-market packaging; front may use another market.",
+          "sha256": "337ad982ac6ac161b0e9345c428e8d97500ccc0c20e12b7bdb9aa1f044be0d0a",
+          "source": "https://us.yonex.com/products/exbolt-68-set"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:36.765Z"
+      }
+    },
+    {
+      "id": "yonex-nanogy-95",
+      "brand": "Yonex",
+      "name": "Nanogy 95",
+      "category": "durability",
+      "gauge_mm": 0.69,
+      "repulsion": 8,
+      "durability": 10,
+      "hitting_sound": 7,
+      "shock_absorption": 6,
+      "control": 6,
+      "string_cost_eur": null,
+      "description": "An older durability-focused Nanogy — tougher and more forgiving of mishits than the control-oriented Nanogy 99, at the cost of some control and repulsion.",
+      "tension_meta": null,
+      "popularity_rank": null,
+      "product_url": null,
+      "image_url": "string-images/yonex-nanogy-95/front-f77f966d473f.webp",
+      "colors": null,
+      "updated_at": "2026-10-03T10:04:16.852711+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/yonex-nanogy-95/back-8661546eef4a.webp",
+      "image_meta": {
+        "back": {
+          "note": "Front/back packaging generations differ. Front/back string colours may differ; representative model photos.",
+          "sha256": "8661546eef4a9acb97594ee487fc2a37dcae8f188f1df4c2f8bc836d16c821c8",
+          "source": "https://www.decathlon.ch/en/p/nanogy-95-badminton-string-amber/_/R-p-X8051430"
+        },
+        "front": {
+          "note": "Front/back packaging generations differ. Front/back string colours may differ; representative model photos.",
+          "sha256": "f77f966d473f61026df8e75843cd8722649f246832eea44f1724f3f29cdbd7a5",
+          "source": "https://us.yonex.com/products/nanogy-95-set"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:37.326Z"
+      }
+    },
+    {
+      "id": "yonex-bg65-titanium",
+      "brand": "Yonex",
+      "name": "BG65 Titanium",
+      "category": "durability",
+      "gauge_mm": 0.7,
+      "repulsion": 7,
+      "durability": 7,
+      "hitting_sound": 7,
+      "shock_absorption": 6,
+      "control": 6,
+      "string_cost_eur": null,
+      "description": "A titanium-coated variant of BG65 aimed at extra durability and a slightly firmer feel — largely phased out of the current lineup.",
+      "tension_meta": null,
+      "popularity_rank": null,
+      "product_url": "https://www.yonex.com/badminton/strings/bg65ti",
+      "image_url": "string-images/yonex-bg65-titanium/front-d264c363d0c2.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:33.033855+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/yonex-bg65-titanium/back-0fe83f488941.webp",
+      "image_meta": {
+        "back": {
+          "note": "Front/back string colours may differ; representative model photos.",
+          "sha256": "0fe83f488941fab36a82bfb6de8006df19723cf94f7a597cdee45b8a914d30fa",
+          "source": "https://vsmash.com/product/yonex-string-bg65-titanium-red"
+        },
+        "front": {
+          "note": "Front/back string colours may differ; representative model photos.",
+          "sha256": "d264c363d0c244f53f67fd8a5febf4d0b59e825fc18476482671422f7908f19a",
+          "source": "https://us.yonex.com/products/bg65-titanium-set"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:32.679Z"
+      }
+    },
+    {
+      "id": "yonex-bg65",
+      "brand": "Yonex",
+      "name": "BG65",
+      "category": "durability",
+      "gauge_mm": 0.7,
+      "repulsion": 7,
+      "durability": 10,
+      "hitting_sound": 6,
+      "shock_absorption": 6,
+      "control": 6,
+      "string_cost_eur": 5.9,
+      "description": "A tough, no-frills workhorse string built to survive frequent play.",
+      "tension_meta": {
+        "tensionAdjustment": -0.25
+      },
+      "popularity_rank": 4,
+      "product_url": "https://www.yonex.com/badminton/strings/bg65",
+      "image_url": "string-images/yonex-bg65/front-2374096415c5.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:32.517717+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/yonex-bg65/back-7543b4ee9bb2.webp",
+      "image_meta": {
+        "back": {
+          "note": "Front/back packaging generations differ. Front/back string colours may differ; representative model photos.",
+          "sha256": "7543b4ee9bb232e544a2a731fab80331c1d67b96f6a52e81d531649d7284931c",
+          "source": "https://shop.sportsbasement.com/products/bg-65-string-1"
+        },
+        "front": {
+          "note": "Front/back packaging generations differ. Front/back string colours may differ; representative model photos.",
+          "sha256": "2374096415c5846b59c8b6f2e636df697781e4d302a7501ea11581a7f4ec127f",
+          "source": "https://us.yonex.com/products/bg65-set"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:31.956Z"
+      }
+    },
+    {
+      "id": "lining-no1",
+      "brand": "Li-Ning",
+      "name": "No.1",
+      "category": "repulsion",
+      "gauge_mm": 0.65,
+      "repulsion": 10,
+      "durability": 7,
+      "hitting_sound": 9,
+      "shock_absorption": 7,
+      "control": 8,
+      "string_cost_eur": 5,
+      "description": "Excellent performance-per-euro — strong repulsion and a crisp sound at a very friendly price. Li-Ning's braided construction gives it a bit more durability than its gauge alone would suggest.",
+      "tension_meta": null,
+      "popularity_rank": null,
+      "product_url": "https://li-ning-europe.eu/products/badmintonsaite-no-1-im-10m-set-verschiedene-farben-axjj018",
+      "image_url": "string-images/lining-no1/front-90c2f6ca3abe.webp",
+      "colors": [
+        "Pink"
+      ],
+      "updated_at": "2026-10-01T14:48:27.908735+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/lining-no1/back-1394641f05cf.webp",
+      "image_meta": {
+        "back": {
+          "sha256": "1394641f05cf428aba797fab74ec9861fe69dc415c82f73495b92baff917f9cd",
+          "source": "https://www.jjsports.ca/products/li-ning-no-1-badminton-string"
+        },
+        "front": {
+          "sha256": "90c2f6ca3abe98aeef999d889d9a3414c0662fc792cb6a5c0018bf2f195239df",
+          "source": "https://amsport.ca/products/li-ning-no-1-badminton-string"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:27.527Z"
+      }
+    },
+    {
+      "id": "lining-no1-boost",
+      "brand": "Li-Ning",
+      "name": "No.1 Boost",
+      "category": "repulsion",
+      "gauge_mm": 0.66,
+      "repulsion": 10,
+      "durability": 8,
+      "hitting_sound": 10,
+      "shock_absorption": 8,
+      "control": 8,
+      "string_cost_eur": null,
+      "description": "A higher-performance sibling to Li-Ning's No.1, with a livelier repulsion and hitting sound — currently out of stock.",
+      "tension_meta": null,
+      "popularity_rank": null,
+      "product_url": "https://li-ning-europe.eu/products/badmintonsaite-no-5-10m-set-verschiedene-farben-axjj006",
+      "image_url": "string-images/lining-no1-boost/front-98337b8876a6.webp",
+      "colors": null,
+      "updated_at": "2026-10-03T10:04:34.592849+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/lining-no1-boost/back-dc47f329cf6b.webp",
+      "image_meta": {
+        "back": {
+          "sha256": "dc47f329cf6b5d9f94c6d158420c60b380cc5f4b16b6ab25259ba6159995ffbc",
+          "source": "https://sg.lining.studio/products/no-1-boost"
+        },
+        "front": {
+          "sha256": "98337b8876a6c293a2c12d65ace065afde079a01d514bcb943eb4ce7b0a79e16",
+          "source": "https://sg.lining.studio/products/no-1-boost"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:28.090Z"
+      }
+    },
+    {
+      "id": "lining-no5",
+      "brand": "Li-Ning",
+      "name": "No.5",
+      "category": "durability",
+      "gauge_mm": 0.69,
+      "repulsion": 8,
+      "durability": 8,
+      "hitting_sound": 7,
+      "shock_absorption": 7,
+      "control": 8,
+      "string_cost_eur": null,
+      "description": "This all-round string with a titanium hybrid casing impresses with its excellent durability and rebound.",
+      "tension_meta": null,
+      "popularity_rank": null,
+      "product_url": "https://li-ning-europe.eu/products/badmintonsaite-no-5-10m-set-verschiedene-farben-axjj006",
+      "image_url": "string-images/lining-no5/front-153c6d394580.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:28.962323+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/lining-no5/back-0db3f1e2009a.webp",
+      "image_meta": {
+        "back": {
+          "sha256": "0db3f1e2009a90a5d3147bd58d9ce4aef719ec0f7632bf908824e94c0efb6385",
+          "source": "https://www.racquetsproshop.ca/product-page/li-ning-no-5-0-69mm-badminton-string"
+        },
+        "front": {
+          "sha256": "153c6d394580c62aaf05a9a3ab84f036f16c5c2d0f5c87027fbcd59115bc8860",
+          "source": "https://www.racquetsproshop.ca/product-page/li-ning-no-5-0-69mm-badminton-string"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:28.662Z"
+      }
+    },
+    {
+      "id": "lining-no7",
+      "brand": "Li-Ning",
+      "name": "No.7",
+      "category": "durability",
+      "gauge_mm": 0.7,
+      "repulsion": 8,
+      "durability": 10,
+      "hitting_sound": 7,
+      "shock_absorption": 8,
+      "control": 8,
+      "string_cost_eur": null,
+      "description": "The most durable string in the Li-Ning range.",
+      "tension_meta": null,
+      "popularity_rank": null,
+      "product_url": "https://li-ning-europe.eu/products/badmintonsaite-no-7-10m-set-verschiedene-farben-axjj014",
+      "image_url": "string-images/lining-no7/front-dc0b2f5c5189.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:29.54007+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/lining-no7/back-304572c9f946.webp",
+      "image_meta": {
+        "back": {
+          "sha256": "304572c9f946d9aaf3f0374be6504da29308295f56ef15d70b612aaa908f320a",
+          "source": "https://sg.lining.studio/products/no-7"
+        },
+        "front": {
+          "sha256": "dc0b2f5c518995ee6ccce187b47ce7fb50b69f20737b26a0c802f8da12aa4318",
+          "source": "https://maxsportsstore.com/products/li-ning-no-7-badminton-string"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:29.124Z"
+      }
+    },
+    {
+      "id": "victor-vbs66-nano",
+      "brand": "Victor",
+      "name": "VBS-66 Nano",
+      "category": "repulsion",
+      "gauge_mm": 0.66,
+      "repulsion": 9,
+      "durability": 8,
+      "hitting_sound": 7,
+      "shock_absorption": null,
+      "control": 7,
+      "string_cost_eur": 7.9,
+      "description": "Victor's nanotechnology-core string — a lively, medium-feel all-rounder with solid repulsion and durability for its gauge.",
+      "tension_meta": null,
+      "popularity_rank": null,
+      "product_url": "https://www.victor-europe.eu/en/product-page/victor-vbs-66n",
+      "image_url": "string-images/victor-vbs66-nano/front-12d8cde1afd9.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T14:48:30.01906+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/victor-vbs66-nano/back-87c6933bd463.webp",
+      "image_meta": {
+        "back": {
+          "note": "Back is a retailer photo with visible watermark; retained intact.",
+          "sha256": "87c6933bd463226e0fc137067a3b753455d744d6bccfe070bccc6cc345320372",
+          "source": "https://errbadmintonrestring.my/vbs-66-badminton-restring/"
+        },
+        "front": {
+          "note": "Back is a retailer photo with visible watermark; retained intact.",
+          "sha256": "12d8cde1afd95acaab3377552d75f5789c84a242e282db16ea17297aff3beae1",
+          "source": "https://tsportshop.com/products/victor-vbs-66-nano-badminton-string-0-66mm-x-10m"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T14:48:29.705Z"
+      }
+    },
+    {
+      "id": "ashaway-zymax-66-fire-power",
+      "brand": "Ashaway",
+      "name": "ZyMax 66 Fire Power",
+      "category": "repulsion",
+      "gauge_mm": 0.66,
+      "repulsion": 10,
+      "durability": 10,
+      "hitting_sound": 9,
+      "shock_absorption": null,
+      "control": 9.5,
+      "string_cost_eur": null,
+      "description": null,
+      "tension_meta": null,
+      "popularity_rank": null,
+      "product_url": null,
+      "image_url": "string-images/ashaway-zymax-66-fire-power/front-b14292a6429e.webp",
+      "colors": null,
+      "updated_at": "2026-10-01T16:25:48.782229+00:00",
+      "is_hybrid": false,
+      "main_string_meta": null,
+      "cross_string_meta": null,
+      "image_back_url": "string-images/ashaway-zymax-66-fire-power/back-4d4e3f679583.webp",
+      "image_meta": {
+        "back": {
+          "note": "Orange 10m retail set; older black/red packaging. Proposed string ID; map to your actual catalogue ID before import.",
+          "sha256": "4d4e3f6795833abce92d5f89fc35294d7471097deab9b6fe43e68beb32950438",
+          "source": "https://www.tennistown.de/product_info.php?products_id=20223"
+        },
+        "front": {
+          "note": "Orange 10m retail set; older black/red packaging. Proposed string ID; map to your actual catalogue ID before import.",
+          "sha256": "b14292a6429e2e4aeaaa1a41bd5d2ae9425ff72f0ec1f27bc2161caf4e797be3",
+          "source": "https://www.tennistown.de/product_info.php?products_id=20223"
+        },
+        "packId": "smash-lab-string-images-2026-10-01",
+        "importedAt": "2026-10-01T16:25:48.496Z"
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "string_id": "yonex-aerosonic",
+      "stock_status": "unavailable",
+      "package_type": "unknown",
+      "color": "white",
+      "updated_at": "2026-08-03T09:06:53.09831+00:00"
+    },
+    {
+      "string_id": "yonex-bg66-force",
+      "stock_status": "low-stock",
+      "package_type": "set",
+      "color": "White",
+      "updated_at": "2026-07-27T15:39:31.801045+00:00"
+    },
+    {
+      "string_id": "yonex-bg66-ultimax",
+      "stock_status": "in-stock",
+      "package_type": "reel",
+      "color": "Green",
+      "updated_at": "2026-12-02T14:46:26.601918+00:00"
+    },
+    {
+      "string_id": "yonex-nanogy-98",
+      "stock_status": "unavailable",
+      "package_type": "unknown",
+      "color": null,
+      "updated_at": "2026-08-03T09:07:30.35106+00:00"
+    },
+    {
+      "string_id": "yonex-bg80-power",
+      "stock_status": "unavailable",
+      "package_type": "unknown",
+      "color": null,
+      "updated_at": "2026-08-03T09:07:24.691194+00:00"
+    },
+    {
+      "string_id": "yonex-bg80",
+      "stock_status": "in-stock",
+      "package_type": "reel",
+      "color": "Sky Blue",
+      "updated_at": "2026-12-02T14:46:32.020454+00:00"
+    },
+    {
+      "string_id": "yonex-exbolt-65",
+      "stock_status": "in-stock",
+      "package_type": "reel",
+      "color": "Purple",
+      "updated_at": "2026-12-02T14:46:41.19075+00:00"
+    },
+    {
+      "string_id": "yonex-exbolt-63",
+      "stock_status": "in-stock",
+      "package_type": "reel",
+      "color": "White",
+      "updated_at": "2026-09-08T09:09:59.110594+00:00"
+    },
+    {
+      "string_id": "yonex-aerobite",
+      "stock_status": "in-stock",
+      "package_type": "reel",
+      "color": "White/ Red",
+      "updated_at": "2026-10-15T07:37:38.185632+00:00"
+    },
+    {
+      "string_id": "yonex-aerobite-boost",
+      "stock_status": "unavailable",
+      "package_type": "set",
+      "color": "Black / Yellow",
+      "updated_at": "2026-12-02T14:46:08.854047+00:00"
+    },
+    {
+      "string_id": "yonex-skyarc",
+      "stock_status": "low-stock",
+      "package_type": "set",
+      "color": "White",
+      "updated_at": "2026-07-27T15:40:42.287342+00:00"
+    },
+    {
+      "string_id": "yonex-nanogy-99",
+      "stock_status": "in-stock",
+      "package_type": "reel",
+      "color": "White",
+      "updated_at": "2026-08-28T15:05:55.113971+00:00"
+    },
+    {
+      "string_id": "yonex-exbolt-68",
+      "stock_status": "in-stock",
+      "package_type": "reel",
+      "color": "Turquois",
+      "updated_at": "2026-07-27T15:40:23.454821+00:00"
+    },
+    {
+      "string_id": "yonex-nanogy-95",
+      "stock_status": "in-stock",
+      "package_type": "set",
+      "color": "Cosmic Gold",
+      "updated_at": "2026-08-23T12:30:44.401185+00:00"
+    },
+    {
+      "string_id": "yonex-bg65-titanium",
+      "stock_status": "unavailable",
+      "package_type": "unknown",
+      "color": null,
+      "updated_at": "2026-08-03T09:07:19.994495+00:00"
+    },
+    {
+      "string_id": "yonex-bg65",
+      "stock_status": "in-stock",
+      "package_type": "reel",
+      "color": "yellow",
+      "updated_at": "2026-12-02T14:46:18.812427+00:00"
+    },
+    {
+      "string_id": "lining-no1",
+      "stock_status": "in-stock",
+      "package_type": "reel",
+      "color": "Pink",
+      "updated_at": "2026-07-31T10:37:38.008902+00:00"
+    },
+    {
+      "string_id": "victor-vbs66-nano",
+      "stock_status": "low-stock",
+      "package_type": "set",
+      "color": "White",
+      "updated_at": "2026-07-27T15:38:37.328226+00:00"
+    },
+    {
+      "string_id": "ashaway-zymax-66-fire-power",
+      "stock_status": "in-stock",
+      "package_type": "reel",
+      "color": "Orange",
+      "updated_at": "2026-12-02T14:45:53.017898+00:00"
+    }
+  ],
+  "specialist_profiles": [
+    {
+      "string_id": "yonex-aerosonic",
+      "feel": "medium",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "comfort": 4,
+        "softness": 3,
+        "easyPower": 4.5,
+        "directness": 4,
+        "attackSmash": 4,
+        "netTechnical": 4.5,
+        "controlPrecision": 4.5,
+        "tensionRetention": 3.5
+      },
+      "dimension_confidence": {
+        "comfort": "medium",
+        "softness": "medium",
+        "easyPower": "medium",
+        "directness": "medium",
+        "attackSmash": "medium",
+        "netTechnical": "medium",
+        "controlPrecision": "medium",
+        "tensionRetention": "low"
+      },
+      "strengths": [
+        "High rebound and sensitive touch"
+      ],
+      "weaknesses": [
+        "Durability rank insufficiently settled"
+      ],
+      "specialist_tags": [
+        "repulsion",
+        "touch",
+        "durability-uncertain"
+      ],
+      "subjective_notes": "Do not infer ordinary wear life or mishit resistance from gauge or tensile-break results alone. External research synthesis; ordinal estimates, not measurements. Evidence: SG-AERO, BL-2020.",
+      "updated_at": "2026-10-05T21:50:01.593214+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.attackSmash",
+          "dimensions.controlPrecision",
+          "dimensions.netTechnical",
+          "dimensions.comfort",
+          "dimensions.directness",
+          "dimensions.softness",
+          "dimensions.tensionRetention",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "yonex-bg66-force",
+      "feel": "medium",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "comfort": 4,
+        "softness": 3,
+        "easyPower": 4.5,
+        "directness": 3.5,
+        "attackSmash": 4,
+        "shuttleGripHold": 2,
+        "tensionRetention": 3,
+        "normalWearDurability": 3
+      },
+      "dimension_confidence": {
+        "comfort": "medium",
+        "softness": "medium",
+        "easyPower": "medium",
+        "directness": "medium",
+        "attackSmash": "medium",
+        "shuttleGripHold": "medium",
+        "tensionRetention": "low",
+        "normalWearDurability": "low"
+      },
+      "strengths": [
+        "Repulsion with cushioning"
+      ],
+      "weaknesses": [
+        "Retention advantage over Ultimax is modest evidence"
+      ],
+      "specialist_tags": [
+        "repulsion",
+        "cushioned-attack"
+      ],
+      "subjective_notes": "External research synthesis; ordinal estimates, not measurements. Evidence: SG-FORCE, ERR-FORCE, CK-YONEX.",
+      "updated_at": "2026-10-05T21:50:01.762585+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.attackSmash",
+          "dimensions.shuttleGripHold",
+          "dimensions.comfort",
+          "dimensions.directness",
+          "dimensions.softness",
+          "dimensions.tensionRetention",
+          "dimensions.normalWearDurability",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "yonex-bg66-ultimax",
+      "feel": "medium",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "comfort": 4,
+        "softness": 3.5,
+        "easyPower": 4.5,
+        "directness": 3.5,
+        "netTechnical": 4,
+        "shuttleGripHold": 2.5,
+        "controlPrecision": 4,
+        "tensionRetention": 2.5,
+        "normalWearDurability": 2
+      },
+      "dimension_confidence": {
+        "comfort": "medium",
+        "softness": "medium",
+        "easyPower": "medium",
+        "directness": "medium",
+        "netTechnical": "medium",
+        "shuttleGripHold": "medium",
+        "controlPrecision": "medium",
+        "tensionRetention": "medium",
+        "normalWearDurability": "medium"
+      },
+      "strengths": [
+        "Easy rebound with useful touch"
+      ],
+      "weaknesses": [
+        "Fragile; fresh feel may fade"
+      ],
+      "specialist_tags": [
+        "repulsion",
+        "fresh-performance"
+      ],
+      "subjective_notes": "External research synthesis; ordinal estimates, not measurements. Evidence: SS-YONEX, SG-FORCE, ERR-FORCE, CK-YONEX.",
+      "updated_at": "2026-10-05T21:50:01.826491+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.controlPrecision",
+          "dimensions.shuttleGripHold",
+          "dimensions.netTechnical",
+          "dimensions.comfort",
+          "dimensions.directness",
+          "dimensions.softness",
+          "dimensions.tensionRetention",
+          "dimensions.normalWearDurability",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "yonex-nanogy-98",
+      "feel": "medium",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "low",
+      "dimensions": {
+        "softness": 3,
+        "directness": 3.5,
+        "netTechnical": 3.5,
+        "shuttleGripHold": 2,
+        "controlPrecision": 3.5
+      },
+      "dimension_confidence": {
+        "softness": "medium",
+        "directness": "medium",
+        "netTechnical": "low",
+        "shuttleGripHold": "medium",
+        "controlPrecision": "low"
+      },
+      "strengths": [
+        "Crisp feedback"
+      ],
+      "weaknesses": [
+        "Power and longevity reports disagree"
+      ],
+      "specialist_tags": [
+        "crisp",
+        "evidence-conflicted"
+      ],
+      "subjective_notes": "Power, wear and mishit scores left unscored rather than average incompatible anecdotes. External research synthesis; ordinal estimates, not measurements. Evidence: CK-YONEX, GG-N98.",
+      "updated_at": "2026-10-05T21:50:02.227242+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.controlPrecision",
+          "dimensions.shuttleGripHold",
+          "dimensions.netTechnical",
+          "dimensions.directness",
+          "dimensions.softness",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "yonex-bg80-power",
+      "feel": "medium",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "softness": 3,
+        "easyPower": 4,
+        "directness": 3.5,
+        "attackSmash": 4.5,
+        "hardHitterFit": 4,
+        "tensionRetention": 3.5,
+        "normalWearDurability": 3.5
+      },
+      "dimension_confidence": {
+        "softness": "low",
+        "easyPower": "medium",
+        "directness": "low",
+        "attackSmash": "medium",
+        "hardHitterFit": "medium",
+        "tensionRetention": "low",
+        "normalWearDurability": "medium"
+      },
+      "strengths": [
+        "Substantial attacking response"
+      ],
+      "weaknesses": [
+        "Hard-label versus softer-playing reports"
+      ],
+      "specialist_tags": [
+        "attack",
+        "feel-disputed"
+      ],
+      "subjective_notes": "Medium is a provisional coarse feel label; do not silently overwrite a hard personal label. External research synthesis; ordinal estimates, not measurements. Evidence: ERR-80P, SS-YONEX.",
+      "updated_at": "2026-10-05T21:50:01.949519+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.hardHitterFit",
+          "dimensions.easyPower",
+          "dimensions.attackSmash",
+          "dimensions.directness",
+          "dimensions.softness",
+          "dimensions.tensionRetention",
+          "dimensions.normalWearDurability",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "yonex-bg80",
+      "feel": "hard",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "softness": 1.5,
+        "easyPower": 3.5,
+        "directness": 4.5,
+        "attackSmash": 4.5,
+        "netTechnical": 4.5,
+        "hardHitterFit": 4.5,
+        "shuttleGripHold": 4.5,
+        "controlPrecision": 4.5,
+        "tensionRetention": 4,
+        "normalWearDurability": 3.5
+      },
+      "dimension_confidence": {
+        "softness": "medium",
+        "easyPower": "medium",
+        "directness": "medium",
+        "attackSmash": "medium",
+        "netTechnical": "medium",
+        "hardHitterFit": "medium",
+        "shuttleGripHold": "medium",
+        "controlPrecision": "medium",
+        "tensionRetention": "medium",
+        "normalWearDurability": "low"
+      },
+      "strengths": [
+        "Grippy, direct attacking control"
+      ],
+      "weaknesses": [
+        "Less automatic rebound than Exbolt 65"
+      ],
+      "specialist_tags": [
+        "attacking-control",
+        "shuttle-grip",
+        "direct-feedback"
+      ],
+      "subjective_notes": "External research synthesis; ordinal estimates, not measurements. Evidence: CK-YONEX, BL-2020, BEAST-E65.",
+      "updated_at": "2026-10-05T21:50:01.884922+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.hardHitterFit",
+          "dimensions.easyPower",
+          "dimensions.attackSmash",
+          "dimensions.controlPrecision",
+          "dimensions.shuttleGripHold",
+          "dimensions.netTechnical",
+          "dimensions.directness",
+          "dimensions.softness",
+          "dimensions.tensionRetention",
+          "dimensions.normalWearDurability",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "yonex-exbolt-65",
+      "feel": "medium",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "comfort": 3.5,
+        "softness": 3.5,
+        "easyPower": 4.5,
+        "directness": 3.5,
+        "fastDoubles": 4.5,
+        "netTechnical": 3.5,
+        "flatDriveGame": 4.5,
+        "shuttleGripHold": 2.5,
+        "controlPrecision": 3.5,
+        "tensionRetention": 3.5,
+        "allRoundSuitability": 4.5,
+        "beginnerFriendliness": 2.5,
+        "normalWearDurability": 3.5
+      },
+      "dimension_confidence": {
+        "comfort": "medium",
+        "softness": "medium",
+        "easyPower": "medium",
+        "directness": "medium",
+        "fastDoubles": "medium",
+        "netTechnical": "medium",
+        "flatDriveGame": "medium",
+        "shuttleGripHold": "medium",
+        "controlPrecision": "medium",
+        "tensionRetention": "low",
+        "allRoundSuitability": "medium",
+        "beginnerFriendliness": "medium",
+        "normalWearDurability": "low"
+      },
+      "strengths": [
+        "Quick all-round response"
+      ],
+      "weaknesses": [
+        "Needs clean contact; touch can feel bouncy"
+      ],
+      "specialist_tags": [
+        "fast-doubles",
+        "all-round",
+        "repulsion"
+      ],
+      "subjective_notes": "External research synthesis; ordinal estimates, not measurements. Evidence: CK-E65, BL-E65, RD-E65, BEAST-E65.",
+      "updated_at": "2026-10-05T21:50:02.059625+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.fastDoubles",
+          "dimensions.flatDriveGame",
+          "dimensions.controlPrecision",
+          "dimensions.shuttleGripHold",
+          "dimensions.netTechnical",
+          "dimensions.comfort",
+          "dimensions.directness",
+          "dimensions.softness",
+          "dimensions.tensionRetention",
+          "dimensions.normalWearDurability",
+          "dimensions.beginnerFriendliness",
+          "dimensions.allRoundSuitability",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "yonex-exbolt-63",
+      "feel": "medium",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "softness": 2.5,
+        "easyPower": 4.5,
+        "directness": 4,
+        "fastDoubles": 4.5,
+        "netTechnical": 3.5,
+        "flatDriveGame": 4.5,
+        "shuttleGripHold": 2,
+        "controlPrecision": 3.5,
+        "tensionRetention": 3.5,
+        "beginnerFriendliness": 2.5,
+        "normalWearDurability": 3
+      },
+      "dimension_confidence": {
+        "softness": "medium",
+        "easyPower": "medium",
+        "directness": "medium",
+        "fastDoubles": "medium",
+        "netTechnical": "low",
+        "flatDriveGame": "medium",
+        "shuttleGripHold": "medium",
+        "controlPrecision": "low",
+        "tensionRetention": "low",
+        "beginnerFriendliness": "medium",
+        "normalWearDurability": "low"
+      },
+      "strengths": [
+        "Fast rebound and crisp response"
+      ],
+      "weaknesses": [
+        "Off-centre shots lose quality"
+      ],
+      "specialist_tags": [
+        "fast-doubles",
+        "repulsion",
+        "contact-sensitive"
+      ],
+      "subjective_notes": "Medium label includes medium-hard. External control/retention reports differ from local notes; review before merging. External research synthesis; ordinal estimates, not measurements. Evidence: CK-E63, CK-E65, BL-E63.",
+      "updated_at": "2026-10-05T21:50:02.005411+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.fastDoubles",
+          "dimensions.flatDriveGame",
+          "dimensions.controlPrecision",
+          "dimensions.shuttleGripHold",
+          "dimensions.netTechnical",
+          "dimensions.directness",
+          "dimensions.softness",
+          "dimensions.tensionRetention",
+          "dimensions.normalWearDurability",
+          "dimensions.beginnerFriendliness",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "yonex-aerobite",
+      "feel": "medium",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "softness": 2.5,
+        "easyPower": 4,
+        "directness": 4,
+        "attackSmash": 4.5,
+        "netTechnical": 4.5,
+        "shuttleGripHold": 4.5,
+        "controlPrecision": 4.5,
+        "allRoundSuitability": 4.5,
+        "normalWearDurability": 2.5
+      },
+      "dimension_confidence": {
+        "softness": "medium",
+        "easyPower": "medium",
+        "directness": "medium",
+        "attackSmash": "medium",
+        "netTechnical": "medium",
+        "shuttleGripHold": "medium",
+        "controlPrecision": "medium",
+        "allRoundSuitability": "medium",
+        "normalWearDurability": "low"
+      },
+      "strengths": [
+        "Grip and rebound together"
+      ],
+      "weaknesses": [
+        "Durability is a compromise"
+      ],
+      "specialist_tags": [
+        "technical-control",
+        "hybrid",
+        "attacking-control"
+      ],
+      "subjective_notes": "External research synthesis; ordinal estimates, not measurements. Evidence: CK-YONEX, CK-E65, BL-2020, CK-E68.",
+      "updated_at": "2026-10-05T21:50:01.397557+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.attackSmash",
+          "dimensions.controlPrecision",
+          "dimensions.shuttleGripHold",
+          "dimensions.netTechnical",
+          "dimensions.directness",
+          "dimensions.softness",
+          "dimensions.normalWearDurability",
+          "dimensions.allRoundSuitability",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "yonex-aerobite-boost",
+      "feel": "hard",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "softness": 2,
+        "easyPower": 3.5,
+        "directness": 4,
+        "attackSmash": 4,
+        "netTechnical": 4,
+        "shuttleGripHold": 4.5,
+        "normalWearDurability": 3
+      },
+      "dimension_confidence": {
+        "softness": "medium",
+        "easyPower": "medium",
+        "directness": "medium",
+        "attackSmash": "medium",
+        "netTechnical": "medium",
+        "shuttleGripHold": "medium",
+        "normalWearDurability": "low"
+      },
+      "strengths": [
+        "Firm hybrid with shuttle bite"
+      ],
+      "weaknesses": [
+        "Not a universal upgrade over Aerobite"
+      ],
+      "specialist_tags": [
+        "hybrid",
+        "firm-control"
+      ],
+      "subjective_notes": "External research synthesis; ordinal estimates, not measurements. Evidence: CK-YONEX, ERR-ABBOOST, BL-2020.",
+      "updated_at": "2026-10-05T21:50:01.465601+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.attackSmash",
+          "dimensions.shuttleGripHold",
+          "dimensions.netTechnical",
+          "dimensions.directness",
+          "dimensions.softness",
+          "dimensions.normalWearDurability",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "yonex-skyarc",
+      "feel": "soft",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "comfort": 4.5,
+        "softness": 4.5,
+        "easyPower": 3.5,
+        "attackSmash": 3.5,
+        "netTechnical": 3,
+        "beginnerFriendliness": 4
+      },
+      "dimension_confidence": {
+        "comfort": "medium",
+        "softness": "medium",
+        "easyPower": "low",
+        "attackSmash": "low",
+        "netTechnical": "low",
+        "beginnerFriendliness": "medium"
+      },
+      "strengths": [
+        "Soft, cushioned character"
+      ],
+      "weaknesses": [
+        "Easy-power benefit is setup-dependent"
+      ],
+      "specialist_tags": [
+        "soft-feel",
+        "comfort",
+        "easy-power-disputed"
+      ],
+      "subjective_notes": "Direct conflict with Smash Lab easyPower=1.5. Do not use CK Yew as a second playtest: he explicitly had not played SkyArc. External research synthesis; ordinal estimates, not measurements. Evidence: BL-SKY.",
+      "updated_at": "2026-10-05T21:50:02.341798+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.attackSmash",
+          "dimensions.netTechnical",
+          "dimensions.comfort",
+          "dimensions.softness",
+          "dimensions.beginnerFriendliness",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "yonex-nanogy-99",
+      "feel": "medium",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "softness": 3.5,
+        "easyPower": 3.5,
+        "attackSmash": 4,
+        "netTechnical": 4.5,
+        "shuttleGripHold": 4,
+        "controlPrecision": 4,
+        "tensionRetention": 3.5,
+        "normalWearDurability": 4
+      },
+      "dimension_confidence": {
+        "softness": "medium",
+        "easyPower": "medium",
+        "attackSmash": "medium",
+        "netTechnical": "medium",
+        "shuttleGripHold": "medium",
+        "controlPrecision": "medium",
+        "tensionRetention": "low",
+        "normalWearDurability": "low"
+      },
+      "strengths": [
+        "Steady technical control"
+      ],
+      "weaknesses": [
+        "Retention and top-end durability need more evidence"
+      ],
+      "specialist_tags": [
+        "technical-control",
+        "balanced-attack"
+      ],
+      "subjective_notes": "External evidence does not establish maximum 5/5 wear, tension retention or mishit scores; retain your own findings as separate evidence. External research synthesis; ordinal estimates, not measurements. Evidence: CK-YONEX, ERR-N99.",
+      "updated_at": "2026-10-05T21:50:02.284442+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.attackSmash",
+          "dimensions.controlPrecision",
+          "dimensions.shuttleGripHold",
+          "dimensions.netTechnical",
+          "dimensions.softness",
+          "dimensions.tensionRetention",
+          "dimensions.normalWearDurability",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "yonex-exbolt-68",
+      "feel": "medium",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "softness": 2.5,
+        "easyPower": 3.5,
+        "directness": 3.5,
+        "attackSmash": 4.5,
+        "shuttleGripHold": 3.5,
+        "controlPrecision": 4,
+        "tensionRetention": 4,
+        "allRoundSuitability": 4,
+        "normalWearDurability": 4
+      },
+      "dimension_confidence": {
+        "softness": "medium",
+        "easyPower": "medium",
+        "directness": "medium",
+        "attackSmash": "medium",
+        "shuttleGripHold": "medium",
+        "controlPrecision": "medium",
+        "tensionRetention": "medium",
+        "allRoundSuitability": "medium",
+        "normalWearDurability": "medium"
+      },
+      "strengths": [
+        "Controlled attack with good reported wear life"
+      ],
+      "weaknesses": [
+        "Mishit breakage evidence conflicts strongly"
+      ],
+      "specialist_tags": [
+        "controlled-attack",
+        "durability",
+        "mishit-disputed"
+      ],
+      "subjective_notes": "mishitTolerance deliberately omitted: CK Yew survival versus Reddit early failures and local 1.75/5. No defensible universal score. External research synthesis; ordinal estimates, not measurements. Evidence: CK-E68, BL-E68.",
+      "updated_at": "2026-10-05T21:50:02.117609+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.attackSmash",
+          "dimensions.controlPrecision",
+          "dimensions.shuttleGripHold",
+          "dimensions.directness",
+          "dimensions.softness",
+          "dimensions.tensionRetention",
+          "dimensions.normalWearDurability",
+          "dimensions.allRoundSuitability",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "yonex-nanogy-95",
+      "feel": "medium",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "comfort": 3.5,
+        "easyPower": 3.5,
+        "attackSmash": 3.5,
+        "shuttleGripHold": 1.5,
+        "tensionRetention": 3,
+        "normalWearDurability": 4.5
+      },
+      "dimension_confidence": {
+        "comfort": "low",
+        "easyPower": "medium",
+        "attackSmash": "low",
+        "shuttleGripHold": "medium",
+        "tensionRetention": "low",
+        "normalWearDurability": "medium"
+      },
+      "strengths": [
+        "Durability with useful rebound"
+      ],
+      "weaknesses": [
+        "Little bite on slices"
+      ],
+      "specialist_tags": [
+        "durability",
+        "smooth-surface"
+      ],
+      "subjective_notes": "External research synthesis; ordinal estimates, not measurements. Evidence: CK-YONEX, SS-YONEX, BL-2020.",
+      "updated_at": "2026-10-05T21:50:02.171971+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.attackSmash",
+          "dimensions.shuttleGripHold",
+          "dimensions.comfort",
+          "dimensions.tensionRetention",
+          "dimensions.normalWearDurability",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "yonex-bg65-titanium",
+      "feel": "medium",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "softness": 2.5,
+        "easyPower": 3,
+        "directness": 3.5,
+        "attackSmash": 4,
+        "hardHitterFit": 4,
+        "shuttleGripHold": 2,
+        "tensionRetention": 2.5,
+        "beginnerFriendliness": 4,
+        "normalWearDurability": 4.5
+      },
+      "dimension_confidence": {
+        "softness": "medium",
+        "easyPower": "medium",
+        "directness": "medium",
+        "attackSmash": "medium",
+        "hardHitterFit": "medium",
+        "shuttleGripHold": "medium",
+        "tensionRetention": "medium",
+        "beginnerFriendliness": "medium",
+        "normalWearDurability": "medium"
+      },
+      "strengths": [
+        "Durability with firmer feedback than BG65"
+      ],
+      "weaknesses": [
+        "Slippery response; tension settling"
+      ],
+      "specialist_tags": [
+        "durability",
+        "firm-feedback"
+      ],
+      "subjective_notes": "External research synthesis; ordinal estimates, not measurements. Evidence: SS-YONEX, CK-YONEX, BL-2020.",
+      "updated_at": "2026-10-05T21:50:01.707302+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.hardHitterFit",
+          "dimensions.easyPower",
+          "dimensions.attackSmash",
+          "dimensions.shuttleGripHold",
+          "dimensions.directness",
+          "dimensions.softness",
+          "dimensions.tensionRetention",
+          "dimensions.normalWearDurability",
+          "dimensions.beginnerFriendliness",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "yonex-bg65",
+      "feel": "soft",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "softness": 4,
+        "easyPower": 2.5,
+        "directness": 2,
+        "shuttleGripHold": 2,
+        "tensionRetention": 2.5,
+        "beginnerFriendliness": 4.5,
+        "normalWearDurability": 4.5
+      },
+      "dimension_confidence": {
+        "softness": "medium",
+        "easyPower": "medium",
+        "directness": "medium",
+        "shuttleGripHold": "medium",
+        "tensionRetention": "medium",
+        "beginnerFriendliness": "medium",
+        "normalWearDurability": "medium"
+      },
+      "strengths": [
+        "Strong durability-oriented baseline"
+      ],
+      "weaknesses": [
+        "Less lively and less crisp"
+      ],
+      "specialist_tags": [
+        "durability-first",
+        "beginner-friendly"
+      ],
+      "subjective_notes": "External research synthesis; ordinal estimates, not measurements. Evidence: SS-YONEX, CK-YONEX.",
+      "updated_at": "2026-10-05T21:50:01.652711+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.shuttleGripHold",
+          "dimensions.directness",
+          "dimensions.softness",
+          "dimensions.tensionRetention",
+          "dimensions.normalWearDurability",
+          "dimensions.beginnerFriendliness",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "lining-no1",
+      "feel": "medium",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "softness": 2.5,
+        "easyPower": 4.5,
+        "directness": 4,
+        "attackSmash": 4,
+        "netTechnical": 3.5,
+        "shuttleGripHold": 3,
+        "controlPrecision": 4,
+        "tensionRetention": 3.5,
+        "normalWearDurability": 3.5
+      },
+      "dimension_confidence": {
+        "softness": "medium",
+        "easyPower": "medium",
+        "directness": "medium",
+        "attackSmash": "low",
+        "netTechnical": "low",
+        "shuttleGripHold": "low",
+        "controlPrecision": "medium",
+        "tensionRetention": "low",
+        "normalWearDurability": "low"
+      },
+      "strengths": [
+        "High rebound with direct feedback"
+      ],
+      "weaknesses": [
+        "Initial settling; retention reports vary"
+      ],
+      "specialist_tags": [
+        "repulsion",
+        "settling-phase"
+      ],
+      "subjective_notes": "Coarse medium-hard external label differs from local hard label; value requires current local installed prices. External research synthesis; ordinal estimates, not measurements. Evidence: SG-NO1, BC-NO1-13, BC-NO1, CN-NO157.",
+      "updated_at": "2026-10-05T21:50:00.882108+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.attackSmash",
+          "dimensions.controlPrecision",
+          "dimensions.shuttleGripHold",
+          "dimensions.netTechnical",
+          "dimensions.directness",
+          "dimensions.softness",
+          "dimensions.tensionRetention",
+          "dimensions.normalWearDurability",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "lining-no1-boost",
+      "feel": "medium",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "low",
+      "dimensions": {
+        "softness": 3,
+        "easyPower": 4,
+        "directness": 3.5,
+        "normalWearDurability": 3.5
+      },
+      "dimension_confidence": {
+        "softness": "low",
+        "easyPower": "low",
+        "directness": "low",
+        "normalWearDurability": "low"
+      },
+      "strengths": [
+        "Potentially more forgiving No.1 variant"
+      ],
+      "weaknesses": [
+        "Only one usable detailed playtest in this pack"
+      ],
+      "specialist_tags": [
+        "repulsion",
+        "limited-evidence"
+      ],
+      "subjective_notes": "External research synthesis; ordinal estimates, not measurements. Evidence: ERR-BOOST1.",
+      "updated_at": "2026-10-05T21:50:00.957595+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.directness",
+          "dimensions.softness",
+          "dimensions.normalWearDurability",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "lining-no5",
+      "feel": "hard",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "low",
+      "dimensions": {
+        "softness": 2,
+        "easyPower": 3,
+        "directness": 4,
+        "hardHitterFit": 4,
+        "controlPrecision": 3.5,
+        "normalWearDurability": 4
+      },
+      "dimension_confidence": {
+        "softness": "low",
+        "easyPower": "low",
+        "directness": "low",
+        "hardHitterFit": "low",
+        "controlPrecision": "low",
+        "normalWearDurability": "low"
+      },
+      "strengths": [
+        "Firm, durability-leaning all-round option"
+      ],
+      "weaknesses": [
+        "May demand more effort for length"
+      ],
+      "specialist_tags": [
+        "firm-feel",
+        "durability",
+        "own-power"
+      ],
+      "subjective_notes": "External research synthesis; ordinal estimates, not measurements. Evidence: ERR-NO5, CN-NO157.",
+      "updated_at": "2026-10-05T21:50:01.091329+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.hardHitterFit",
+          "dimensions.easyPower",
+          "dimensions.controlPrecision",
+          "dimensions.directness",
+          "dimensions.softness",
+          "dimensions.normalWearDurability",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "lining-no7",
+      "feel": null,
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "low",
+      "dimensions": {
+        "easyPower": 2.5,
+        "normalWearDurability": 4.5
+      },
+      "dimension_confidence": {
+        "easyPower": "low",
+        "normalWearDurability": "low"
+      },
+      "strengths": [
+        "Durability-first workhorse"
+      ],
+      "weaknesses": [
+        "Feel evidence inconsistent; low automatic rebound"
+      ],
+      "specialist_tags": [
+        "durability-first",
+        "feel-disputed"
+      ],
+      "subjective_notes": "External research synthesis; ordinal estimates, not measurements. Evidence: ERR-NO7, CN-NO157.",
+      "updated_at": "2026-10-05T21:50:01.177813+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.normalWearDurability",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "victor-vbs66-nano",
+      "feel": "medium",
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "medium",
+      "dimensions": {
+        "comfort": 4,
+        "softness": 3,
+        "easyPower": 4,
+        "directness": 3.5,
+        "attackSmash": 4,
+        "netTechnical": 4,
+        "shuttleGripHold": 2.5,
+        "controlPrecision": 4,
+        "tensionRetention": 3,
+        "normalWearDurability": 3.5
+      },
+      "dimension_confidence": {
+        "comfort": "medium",
+        "softness": "medium",
+        "easyPower": "medium",
+        "directness": "medium",
+        "attackSmash": "medium",
+        "netTechnical": "medium",
+        "shuttleGripHold": "medium",
+        "controlPrecision": "medium",
+        "tensionRetention": "low",
+        "normalWearDurability": "medium"
+      },
+      "strengths": [
+        "Balanced rebound and feedback"
+      ],
+      "weaknesses": [
+        "Limited bite; ageing response varies"
+      ],
+      "specialist_tags": [
+        "all-round",
+        "medium-feel"
+      ],
+      "subjective_notes": "External research synthesis; ordinal estimates, not measurements. Evidence: BL-V66, SG-V66, CK-V66.",
+      "updated_at": "2026-10-05T21:50:01.255801+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.attackSmash",
+          "dimensions.controlPrecision",
+          "dimensions.shuttleGripHold",
+          "dimensions.netTechnical",
+          "dimensions.comfort",
+          "dimensions.directness",
+          "dimensions.softness",
+          "dimensions.tensionRetention",
+          "dimensions.normalWearDurability",
+          "feel",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    },
+    {
+      "string_id": "ashaway-zymax-66-fire-power",
+      "feel": null,
+      "personal_tension_min_kg": null,
+      "personal_tension_max_kg": null,
+      "experience_source": "community",
+      "confidence": "low",
+      "dimensions": {
+        "easyPower": 4.5,
+        "netTechnical": 4,
+        "shuttleGripHold": 3.5,
+        "normalWearDurability": 2.5
+      },
+      "dimension_confidence": {
+        "easyPower": "low",
+        "netTechnical": "low",
+        "shuttleGripHold": "low",
+        "normalWearDurability": "low"
+      },
+      "strengths": [
+        "Easy rebound and backhand clears",
+        "Responsive net exchanges"
+      ],
+      "weaknesses": [
+        "Limited longevity evidence; follow-up reported disappointing durability",
+        "Tension retention evidence conflicts"
+      ],
+      "specialist_tags": [
+        "easy-repulsion",
+        "responsive-net-play",
+        "limited-evidence"
+      ],
+      "subjective_notes": "Tentative research profile based mainly on one comparative review and its follow-up. Strong rebound and responsive net play; grip below Aerobite in the reviewer comparison. Longevity disappointing in follow-up. Tension retention reports conflict, so it is unscored. Numeric values are analyst estimates, not reviewer ratings. Sources: RD-ASH66FP, RD-ASH66FP-RET. Proposed catalogue ID: verify against your database.",
+      "updated_at": "2026-10-05T21:50:00.731906+00:00",
+      "reviewer": "External-source synthesis — Codex, 2026-10-01; not a hands-on tester",
+      "map_placement": null,
+      "research_import": {
+        "fields": [
+          "dimensions.easyPower",
+          "dimensions.shuttleGripHold",
+          "dimensions.netTechnical",
+          "dimensions.normalWearDurability",
+          "texts"
+        ],
+        "datasetId": "smash-lab-external-research-2026-10-01-v2",
+        "importedAt": "2026-10-05T21:50:01.182Z"
+      }
+    }
+  ],
+  "retailers": [
+    {
+      "id": 1,
+      "name": "Racket Company",
+      "logo_url": "https://www.racket-company.de/static/version1784624311/frontend/racket-company/theme/de_DE/images/racket-company-logo.svg",
+      "website_url": "https://www.racket-company.de/",
+      "country": "DE",
+      "active": true,
+      "updated_at": "2026-07-28T14:49:29.305894+00:00"
+    },
+    {
+      "id": 2,
+      "name": "Der Badminton Shop",
+      "logo_url": "https://s3-eu-west-1.amazonaws.com/tpd/logos/5f1ea9580c681e0001d5d293/0x0.png",
+      "website_url": "https://badminton-shop.de/",
+      "country": "DK",
+      "active": true,
+      "updated_at": "2026-07-28T18:19:56.116655+00:00"
+    }
+  ],
+  "retailer_prices": [
+    {
+      "id": 1,
+      "string_id": "yonex-aerobite-boost",
+      "product_url": "https://www.racket-company.de/yonex-aerobite-boost.html",
+      "last_checked_at": "2026-07-28T00:00:00+00:00",
+      "updated_at": "2026-07-28T17:24:16.98365+00:00",
+      "price": 10.9,
+      "currency": "EUR",
+      "availability_status": "in_stock",
+      "package_type": "hybrid",
+      "package_length_m": 10,
+      "is_preferred": false,
+      "notes": null,
+      "retailer_id": 1
+    },
+    {
+      "id": 2,
+      "string_id": "yonex-aerobite",
+      "product_url": "https://www.racket-company.de/yonex-aerobite-set.html",
+      "last_checked_at": "2026-07-28T00:00:00+00:00",
+      "updated_at": "2026-07-28T17:24:07.860671+00:00",
+      "price": 10.9,
+      "currency": "EUR",
+      "availability_status": "in_stock",
+      "package_type": "hybrid",
+      "package_length_m": 10,
+      "is_preferred": false,
+      "notes": null,
+      "retailer_id": 1
+    },
+    {
+      "id": 4,
+      "string_id": "yonex-aerosonic",
+      "product_url": "https://www.racket-company.de/yonex-aerosonic-set.html",
+      "last_checked_at": "2026-07-28T00:00:00+00:00",
+      "updated_at": "2026-07-28T17:13:09.472405+00:00",
+      "price": 10.9,
+      "currency": "EUR",
+      "availability_status": "in_stock",
+      "package_type": "set",
+      "package_length_m": 10,
+      "is_preferred": false,
+      "notes": null,
+      "retailer_id": 1
+    },
+    {
+      "id": 5,
+      "string_id": "yonex-bg66-force",
+      "product_url": "https://www.racket-company.de/yonex-bg-66-force-200-meter.html",
+      "last_checked_at": "2026-07-28T00:00:00+00:00",
+      "updated_at": "2026-07-28T17:14:01.879365+00:00",
+      "price": 124.9,
+      "currency": "EUR",
+      "availability_status": "in_stock",
+      "package_type": "reel",
+      "package_length_m": 200,
+      "is_preferred": false,
+      "notes": null,
+      "retailer_id": 1
+    },
+    {
+      "id": 6,
+      "string_id": "yonex-bg66-ultimax",
+      "product_url": "https://www.racket-company.de/yonex-bg-66-ultimax-set.html",
+      "last_checked_at": "2026-07-28T00:00:00+00:00",
+      "updated_at": "2026-07-28T17:14:38.639046+00:00",
+      "price": 8.9,
+      "currency": "EUR",
+      "availability_status": "in_stock",
+      "package_type": "set",
+      "package_length_m": 10,
+      "is_preferred": false,
+      "notes": null,
+      "retailer_id": 1
+    },
+    {
+      "id": 7,
+      "string_id": "yonex-bg80-power",
+      "product_url": "https://www.racket-company.de/yonex-bg-80-power-set.html",
+      "last_checked_at": "2026-07-28T00:00:00+00:00",
+      "updated_at": "2026-07-28T17:15:09.792306+00:00",
+      "price": 8.9,
+      "currency": "EUR",
+      "availability_status": "in_stock",
+      "package_type": "set",
+      "package_length_m": 10,
+      "is_preferred": false,
+      "notes": null,
+      "retailer_id": 1
+    },
+    {
+      "id": 8,
+      "string_id": "yonex-bg80",
+      "product_url": "https://www.racket-company.de/yonex-bg-80-set.html",
+      "last_checked_at": "2026-07-28T00:00:00+00:00",
+      "updated_at": "2026-07-28T17:15:43.382557+00:00",
+      "price": 9.9,
+      "currency": "EUR",
+      "availability_status": "in_stock",
+      "package_type": "set",
+      "package_length_m": 10,
+      "is_preferred": false,
+      "notes": null,
+      "retailer_id": 1
+    },
+    {
+      "id": 9,
+      "string_id": "yonex-exbolt-63",
+      "product_url": "https://www.racket-company.de/yonex-exbolt-63-set.html",
+      "last_checked_at": "2026-07-28T00:00:00+00:00",
+      "updated_at": "2026-07-28T17:17:49.254428+00:00",
+      "price": 10.9,
+      "currency": "EUR",
+      "availability_status": "in_stock",
+      "package_type": "set",
+      "package_length_m": 10,
+      "is_preferred": false,
+      "notes": null,
+      "retailer_id": 1
+    },
+    {
+      "id": 10,
+      "string_id": "yonex-exbolt-65",
+      "product_url": "https://www.racket-company.de/yonex-exbolt-65-set.html",
+      "last_checked_at": "2026-07-28T00:00:00+00:00",
+      "updated_at": "2026-07-28T17:17:31.994684+00:00",
+      "price": 10.9,
+      "currency": "EUR",
+      "availability_status": "in_stock",
+      "package_type": "set",
+      "package_length_m": 10,
+      "is_preferred": false,
+      "notes": null,
+      "retailer_id": 1
+    },
+    {
+      "id": 11,
+      "string_id": "yonex-exbolt-68",
+      "product_url": "https://www.racket-company.de/yonex-exbolt-68-set.html",
+      "last_checked_at": "2026-07-28T00:00:00+00:00",
+      "updated_at": "2026-07-28T17:18:20.832335+00:00",
+      "price": 10.9,
+      "currency": "EUR",
+      "availability_status": "in_stock",
+      "package_type": "set",
+      "package_length_m": 10,
+      "is_preferred": false,
+      "notes": null,
+      "retailer_id": 1
+    },
+    {
+      "id": 12,
+      "string_id": "yonex-skyarc",
+      "product_url": "https://www.racket-company.de/yonex-skyarc-set.html",
+      "last_checked_at": "2026-07-28T00:00:00+00:00",
+      "updated_at": "2026-07-28T17:18:52.772125+00:00",
+      "price": 10.9,
+      "currency": "EUR",
+      "availability_status": "in_stock",
+      "package_type": "set",
+      "package_length_m": 10,
+      "is_preferred": false,
+      "notes": null,
+      "retailer_id": 1
+    },
+    {
+      "id": 13,
+      "string_id": "yonex-bg65",
+      "product_url": "https://www.racket-company.de/yonex-bg-65-set.html",
+      "last_checked_at": "2026-07-28T00:00:00+00:00",
+      "updated_at": "2026-07-28T17:20:25.100459+00:00",
+      "price": 5.9,
+      "currency": "EUR",
+      "availability_status": "in_stock",
+      "package_type": "set",
+      "package_length_m": 10,
+      "is_preferred": false,
+      "notes": null,
+      "retailer_id": 1
+    },
+    {
+      "id": 14,
+      "string_id": "victor-vbs66-nano",
+      "product_url": "https://www.racket-company.de/victor-vbs-66n-set.html",
+      "last_checked_at": "2026-07-28T00:00:00+00:00",
+      "updated_at": "2026-07-28T17:22:29.75084+00:00",
+      "price": 7.9,
+      "currency": "EUR",
+      "availability_status": "in_stock",
+      "package_type": "set",
+      "package_length_m": 10,
+      "is_preferred": false,
+      "notes": null,
+      "retailer_id": 1
+    },
+    {
+      "id": 16,
+      "string_id": "lining-no1",
+      "product_url": "https://www.racket-company.de/li-ning-no-1-200-meter.html",
+      "last_checked_at": "2026-07-28T00:00:00+00:00",
+      "updated_at": "2026-07-28T17:23:55.775128+00:00",
+      "price": 129.9,
+      "currency": "EUR",
+      "availability_status": "in_stock",
+      "package_type": "reel",
+      "package_length_m": 200,
+      "is_preferred": false,
+      "notes": null,
+      "retailer_id": 1
+    }
+  ]
+}

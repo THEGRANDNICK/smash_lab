@@ -4,22 +4,19 @@ import { buildProfileRow, buildRestoreRow, parseResearchPack, planResearchMerge,
 import {
   fetchCatalogImageState,
   fetchExistingProfiles,
-  insertCatalogStrings,
-  checkImportReadiness,
+  imageFile,
   prepareImage,
   readJson,
   readZip,
   saveStringImages,
   sha256Hex,
-  uploadStringImage,
   writeProfileRow,
   IMAGE_MAX_SIDE,
   type CatalogImageState,
 } from '../../services/importAdminService'
 import { DIMENSION_OPTIONS } from '../../services/specialistAdminService'
-import type { StringImageMetaJson } from '../../types/database'
-import { strings as builtInStrings, type StringItem } from '../../data/strings'
-import { missingFromDatabase } from '../../logic/catalogSync'
+import type { StringImageMetaJson } from '../../types/content'
+import type { NewFile } from '../../lib/githubStore'
 
 /**
  * Admin → Imports. Two importers for the packs prepared outside the app:
@@ -29,20 +26,8 @@ import { missingFromDatabase } from '../../logic/catalogSync'
  */
 export default function ImportsAdminPage() {
   const [tab, setTab] = useState<'images' | 'research'>('images')
-  // Bumped after missing strings are added, so the importers re-read the catalog from scratch.
-  const [refreshKey, setRefreshKey] = useState(0)
-  // null = still checking. Imports stay locked until the database has proven it can store them.
-  const [problems, setProblems] = useState<string[] | null>(null)
-  const runCheck = () => {
-    setProblems(null)
-    void checkImportReadiness().then(setProblems)
-  }
-  useEffect(runCheck, [])
-  const blocked = problems == null || problems.length > 0
   return (
     <div className="space-y-6">
-      <ReadinessBanner problems={problems} onRecheck={runCheck} />
-      <MissingCatalogBanner onAdded={() => setRefreshKey((k) => k + 1)} />
       <div className="flex gap-2" role="tablist" aria-label="Importer">
         {(
           [
@@ -62,79 +47,7 @@ export default function ImportsAdminPage() {
           </button>
         ))}
       </div>
-      {tab === 'images' ? <ImageImportPanel key={`img-${refreshKey}`} blocked={blocked} /> : <ResearchImportPanel key={`res-${refreshKey}`} blocked={blocked} />}
-    </div>
-  )
-}
-
-function ReadinessBanner({ problems, onRecheck }: { problems: string[] | null; onRecheck: () => void }) {
-  if (problems == null) return <p className="text-sm text-ink-700/80 dark:text-shuttle-100/80">Checking that the database is ready for imports…</p>
-  if (problems.length === 0) return <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">✓ Database ready for imports (test upload succeeded).</p>
-  return (
-    <div role="alert" className="rounded-xl border-2 border-red-500/60 bg-red-500/10 p-4 text-sm">
-      <p className="font-semibold">The database isn't ready for imports yet — nothing can be saved until this is fixed:</p>
-      <ul className="list-disc pl-5 mt-2 space-y-1">
-        {problems.map((p) => (
-          <li key={p}>{p}</li>
-        ))}
-      </ul>
-      <button type="button" onClick={onRecheck} className="focus-ring mt-3 rounded-full border-2 border-court-900/20 dark:border-white/30 px-4 py-1.5 font-semibold cursor-pointer">
-        Check again
-      </button>
-    </div>
-  )
-}
-
-/**
- * Strings that exist in the built-in data but not in the database. While any are missing, the
- * public site ignores the whole live catalog (and with it every imported image) and shows the
- * built-in data — so this is shown above both importers with a one-click fix.
- */
-function MissingCatalogBanner({ onAdded }: { onAdded: () => void }) {
-  const [missing, setMissing] = useState<StringItem[] | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<string | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    void fetchCatalogImageState().then((r) => {
-      if (!cancelled && r.ok) setMissing(missingFromDatabase(builtInStrings, new Set(r.data.map((c) => c.id))))
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [message])
-
-  if (!missing || missing.length === 0) return message ? <p className="text-sm text-emerald-700 dark:text-emerald-400">{message}</p> : null
-
-  async function add() {
-    setBusy(true)
-    const result = await insertCatalogStrings(missing ?? [])
-    setBusy(false)
-    if (result.ok) {
-      setMessage(`✓ Added ${result.data} string(s) to the database. The public site now uses your live catalog (reload it to see).`)
-      onAdded()
-    } else setMessage(`Could not add them: ${result.error}`)
-  }
-
-  return (
-    <div role="alert" className="rounded-xl border-2 border-red-500/60 bg-red-500/10 p-4 text-sm">
-      <p className="font-semibold">
-        {missing.length} string{missing.length === 1 ? ' is' : 's are'} missing from your database: {missing.map((s) => `${s.brand} ${s.name}`).join(', ')}.
-      </p>
-      <p className="mt-1">
-        While any built-in string is missing, the public site ignores your whole live catalog — including imported images, prices and stock — and shows the built-in
-        data instead. Adding them copies their built-in details into the database; you can edit them in Catalog afterwards.
-      </p>
-      <button
-        type="button"
-        onClick={add}
-        disabled={busy}
-        className="focus-ring mt-3 rounded-full bg-court-800 hover:bg-court-700 disabled:opacity-50 text-white font-bold px-5 py-2 cursor-pointer"
-      >
-        {busy ? 'Adding…' : `Add ${missing.length} string${missing.length === 1 ? '' : 's'} to the database`}
-      </button>
-      {message && <p className="mt-2">{message}</p>}
+      {tab === 'images' ? <ImageImportPanel /> : <ResearchImportPanel />}
     </div>
   )
 }
@@ -157,7 +70,7 @@ interface LoadedImagePack {
   plan: PlannedString[]
 }
 
-function ImageImportPanel({ blocked }: { blocked: boolean }) {
+function ImageImportPanel() {
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
   const [pack, setPack] = useState<LoadedImagePack | null>(null)
@@ -202,15 +115,16 @@ function ImageImportPanel({ blocked }: { blocked: boolean }) {
       const current = pack.catalog.find((c) => c.id === item.stringId)
       const meta: StringImageMetaJson = { ...(current?.meta ?? {}), packId: pack.manifest.packId, importedAt: new Date().toISOString() }
       const update: { image_url?: string; image_back_url?: string; image_meta: StringImageMetaJson } = { image_meta: meta }
+      const files: NewFile[] = []
       let failed = false
       for (const side of [item.front, item.back]) {
         if (side.status !== 'new' && side.status !== 'changed') continue
         try {
           const prepared = await prepareImage(pack.entries[side.file!])
-          const uploaded = await uploadStringImage(item.stringId, side.side, side.sha256!, prepared)
-          if (!uploaded.ok) throw new Error(uploaded.error)
-          if (side.side === 'front') update.image_url = uploaded.data
-          else update.image_back_url = uploaded.data
+          const { address, file } = imageFile(item.stringId, side.side, side.sha256!, prepared)
+          files.push(file)
+          if (side.side === 'front') update.image_url = address
+          else update.image_back_url = address
           meta[side.side] = { sha256: side.sha256!, source: side.sourcePage, note: item.notes.join(' ') || undefined }
         } catch (err) {
           failed = true
@@ -218,13 +132,13 @@ function ImageImportPanel({ blocked }: { blocked: boolean }) {
         }
       }
       if (update.image_url || update.image_back_url) {
-        const saved = await saveStringImages(item.stringId, update)
+        const saved = await saveStringImages(item.stringId, update, files)
         lines.push(saved.ok ? `✓ ${item.stringId}${failed ? ' (partly)' : ''}` : `✗ ${item.stringId}: ${saved.error}`)
       }
       setLog([...lines])
     }
     setProgress(null)
-    setLog([...lines, `Done. Reload the public site to see the images.`])
+    setLog([...lines, 'Done. Publish to show the pictures on the site.'])
   }
 
   const counts = useMemo(() => {
@@ -290,7 +204,7 @@ function ImageImportPanel({ blocked }: { blocked: boolean }) {
               </li>
             ))}
           </ul>
-          <ImportBar count={selected.size} busy={progress != null} blocked={blocked} progress={progress} onImport={runImport} noun="string" />
+          <ImportBar count={selected.size} busy={progress != null} progress={progress} onImport={runImport} noun="string" />
         </>
       )}
       <Log lines={log} />
@@ -324,7 +238,7 @@ interface LoadedResearch {
   conflicts: Record<string, string[]>
 }
 
-function ResearchImportPanel({ blocked }: { blocked: boolean }) {
+function ResearchImportPanel() {
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
   const [data, setData] = useState<LoadedResearch | null>(null)
@@ -384,7 +298,7 @@ function ResearchImportPanel({ blocked }: { blocked: boolean }) {
       const row = buildRestoreRow(stringId, existing)
       if (!row) continue
       setProgress(`Restoring ${stringId}`)
-      const result = await writeProfileRow(row, false)
+      const result = await writeProfileRow(row)
       lines.push(result.ok ? `✓ ${stringId}: your own values restored` : `✗ ${stringId}: ${result.error}`)
       setLog([...lines])
     }
@@ -405,12 +319,12 @@ function ResearchImportPanel({ blocked }: { blocked: boolean }) {
       setProgress(`Importing ${i + 1} of ${todo.length}: ${plan.stringId}`)
       const row = buildProfileRow(plan, data.pack, data.existing[plan.stringId], importedAt)
       if (!row) continue
-      const result = await writeProfileRow(row, plan.isNew)
+      const result = await writeProfileRow(row)
       lines.push(result.ok ? `✓ ${plan.stringId}: ${takenFields(plan).length} field(s)${plan.isNew ? ' — new community profile' : ''}` : `✗ ${plan.stringId}: ${result.error}`)
       setLog([...lines])
     }
     setProgress(null)
-    setLog([...lines, 'Done. Re-open this importer to see the updated state; the public site picks it up on reload.'])
+    setLog([...lines, 'Done. Publish to show them on the site.'])
   }
 
   const visible = onlyChanges ? plans.filter((p) => !p.known || takenFields(p).length > 0 || p.dimensions.some((d) => !d.take)) : plans
@@ -470,7 +384,7 @@ function ResearchImportPanel({ blocked }: { blocked: boolean }) {
               <ResearchCard key={plan.stringId} plan={plan} conflicts={data.conflicts[plan.stringId] ?? []} disabled={progress != null} onChange={(change) => update(plan.stringId, change)} />
             ))}
           </ul>
-          <ImportBar count={stringsToWrite} busy={progress != null} blocked={blocked} progress={progress} onImport={runImport} noun="string" extra={`${totalFields} field(s)`} />
+          <ImportBar count={stringsToWrite} busy={progress != null} progress={progress} onImport={runImport} noun="string" extra={`${totalFields} field(s)`} />
         </>
       )}
       <Log lines={log} />
@@ -611,13 +525,13 @@ function ErrorList({ errors }: { errors: string[] }) {
   )
 }
 
-function ImportBar({ count, busy, blocked, progress, onImport, noun, extra }: { count: number; busy: boolean; blocked: boolean; progress: string | null; onImport: () => void; noun: string; extra?: string }) {
+function ImportBar({ count, busy, progress, onImport, noun, extra }: { count: number; busy: boolean; progress: string | null; onImport: () => void; noun: string; extra?: string }) {
   return (
     <div className="sticky bottom-0 z-10 -mx-4 px-4 py-3 bg-shuttle-50/95 dark:bg-[#1e201f]/95 border-t border-court-900/10 dark:border-white/10 flex flex-wrap items-center gap-3">
       <button
         type="button"
         onClick={onImport}
-        disabled={busy || blocked || count === 0}
+        disabled={busy || count === 0}
         className="focus-ring rounded-full bg-court-800 hover:bg-court-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold px-5 py-2.5 cursor-pointer"
       >
         Import {count} {noun}
@@ -625,8 +539,7 @@ function ImportBar({ count, busy, blocked, progress, onImport, noun, extra }: { 
         {extra ? ` (${extra})` : ''}
       </button>
       {progress && <span className="text-sm">{progress}</span>}
-      {blocked && !busy && <span className="text-sm font-semibold text-red-600 dark:text-red-400">Locked until the database check above passes.</span>}
-      {!blocked && count === 0 && !busy && <span className="text-sm text-ink-700/70 dark:text-shuttle-100/70">Nothing selected or nothing to change.</span>}
+      {count === 0 && !busy && <span className="text-sm text-ink-700/70 dark:text-shuttle-100/70">Nothing selected or nothing to change.</span>}
     </div>
   )
 }

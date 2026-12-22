@@ -1,31 +1,17 @@
-// Admin-only specialist-profile CRUD (Phase 6). This is the ONLY place the
-// specialist admin UI touches Supabase — components never call
-// getSupabaseClient() directly. Every call runs through the caller's normal
-// authenticated Supabase session (same shared client as
-// adminInventoryService.ts / catalogAdminService.ts); there is no
-// service-role key anywhere in this file. RLS is the only thing that
-// decides whether a write actually succeeds.
-//
-// Validation reuses specialistProfileService.ts's row-shape rules
-// (VALID_CONFIDENCE etc. are re-derived from the same source types) so an
-// admin can never save something the public read-path would then reject.
-//
-// The list is built from every catalog string LEFT-JOINed (client-side, via
-// two plain queries merged in memory — simpler and just as type-safe as a
-// PostgREST embedded join here) with its specialist profile, if any —
-// most strings legitimately have none, which is normal, not an error.
+// Editing the hands-on ratings in the admin area. Reads and saves through lib/githubStore.ts.
+// Most strings legitimately have no profile; the list shows every string either way.
 
-import { getSupabaseClient } from '../lib/supabase.js'
-import type { Database } from '../types/database.js'
+import { changeContent, readContent } from '../lib/githubStore.js'
+import type { Content, SpecialistProfileInsert, SpecialistProfileRow } from '../types/content.js'
+import { attempt, type AdminResult } from './adminResult.js'
 import type { SpecialistFeel, ExperienceSource, Confidence, SpecialistDimensionKey } from '../data/stringSpecialistProfiles.js'
 import { normalizeDecimalInput } from '../logic/decimalInput.js'
 import { isValidPlacement, type MapPlacement } from '../logic/mapPlacement.js'
 
-type SpecialistRow = Database['public']['Tables']['specialist_profiles']['Row']
-/** Upsert payload shape (string_id supplied separately by the caller) — deliberately based on Insert, not Update, since experience_source/confidence are NOT NULL columns with no default and every upsert here is expected to supply them (validateSpecialistInput always sets both). */
-export type SpecialistUpsertFields = Omit<Database['public']['Tables']['specialist_profiles']['Insert'], 'string_id'>
+/** What a save writes; the string id is passed separately. */
+export type SpecialistUpsertFields = Omit<SpecialistProfileInsert, 'string_id'>
 
-export type AdminResult<T> = { ok: true; data: T } | { ok: false; error: string }
+export type { AdminResult }
 
 export const FEEL_OPTIONS: SpecialistFeel[] = ['hard', 'medium', 'soft']
 export const EXPERIENCE_SOURCE_OPTIONS: ExperienceSource[] = ['personal', 'club', 'stringing-observation', 'manufacturer', 'community', 'mixed']
@@ -75,7 +61,7 @@ export interface AdminSpecialistRow {
   updatedAt: string | null
 }
 
-function mergeRow(catalogRow: { id: string; brand: string; name: string }, profile: SpecialistRow | undefined): AdminSpecialistRow {
+function mergeRow(catalogRow: { id: string; brand: string; name: string }, profile: SpecialistProfileRow | undefined): AdminSpecialistRow {
   return {
     stringId: catalogRow.id,
     brand: catalogRow.brand,
@@ -98,21 +84,12 @@ function mergeRow(catalogRow: { id: string; brand: string; name: string }, profi
 }
 
 /** Fetches every catalog string alongside its specialist profile (if any), sorted by brand then name. */
-export async function fetchAdminSpecialistList(): Promise<AdminResult<AdminSpecialistRow[]>> {
-  try {
-    const client = getSupabaseClient()
-    const [catalogResult, profilesResult] = await Promise.all([client.from('strings').select('id, brand, name'), client.from('specialist_profiles').select('*')])
-
-    if (catalogResult.error) return { ok: false, error: catalogResult.error.message }
-    if (profilesResult.error) return { ok: false, error: profilesResult.error.message }
-
-    const profilesById = new Map((profilesResult.data ?? []).map((p) => [p.string_id, p]))
-    const rows = (catalogResult.data ?? []).map((c) => mergeRow(c, profilesById.get(c.id)))
-    rows.sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name))
-    return { ok: true, data: rows }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
-  }
+export function fetchAdminSpecialistList(): Promise<AdminResult<AdminSpecialistRow[]>> {
+  return attempt(async () => {
+    const content = await readContent()
+    const profilesById = new Map(content.specialist_profiles.map((p) => [p.string_id, p]))
+    return content.strings.map((s) => mergeRow(s, profilesById.get(s.id))).sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name))
+  })
 }
 
 // ---------------------------------------------------------------------------
@@ -279,26 +256,44 @@ export function validateSpecialistInput(input: SpecialistFormInput): SpecialistV
 // Writes
 // ---------------------------------------------------------------------------
 
-/** Creates or updates a string's specialist profile in one call (string_id is the table's primary key, so this is a genuine upsert). Per-dimension confidence overrides (dimension_confidence) are not yet exposed in this editor — only the profile-level `confidence` is — and are left untouched here. */
-export async function upsertSpecialistProfile(stringId: string, update: SpecialistUpsertFields): Promise<AdminResult<void>> {
-  try {
-    const { error } = await getSupabaseClient()
-      .from('specialist_profiles')
-      .upsert({ string_id: stringId, ...update }, { onConflict: 'string_id' })
-    if (error) return { ok: false, error: error.message }
-    return { ok: true, data: undefined }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
-  }
+/** Creates or updates a string's ratings. Fields the form doesn't show (confidence per rating, research source) stay as they are. */
+export function upsertSpecialistProfile(stringId: string, update: SpecialistUpsertFields): Promise<AdminResult<void>> {
+  return attempt(() =>
+    changeContent(`Ratings: ${stringId}`, (content) => {
+      upsertProfileRow(content, stringId, update)
+    }),
+  )
 }
 
-/** Removes a string's specialist profile entirely (reverting it to manufacturer-data-only scoring on the public site). Does not touch the catalog or inventory rows. */
-export async function deleteSpecialistProfile(stringId: string): Promise<AdminResult<void>> {
-  try {
-    const { error } = await getSupabaseClient().from('specialist_profiles').delete().eq('string_id', stringId)
-    if (error) return { ok: false, error: error.message }
-    return { ok: true, data: undefined }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
-  }
+export function upsertProfileRow(content: Content, stringId: string, update: Partial<SpecialistUpsertFields>): void {
+  const now = new Date().toISOString()
+  const row = content.specialist_profiles.find((p) => p.string_id === stringId)
+  if (row) Object.assign(row, update, { updated_at: now })
+  else
+    content.specialist_profiles.push({
+      string_id: stringId,
+      feel: null,
+      personal_tension_min_kg: null,
+      personal_tension_max_kg: null,
+      experience_source: 'community',
+      confidence: 'low',
+      dimensions: {},
+      dimension_confidence: null,
+      strengths: null,
+      weaknesses: null,
+      specialist_tags: null,
+      subjective_notes: null,
+      reviewer: null,
+      ...update,
+      updated_at: now,
+    })
+}
+
+/** Removes a string's ratings entirely. Does not touch the catalog or stock. */
+export function deleteSpecialistProfile(stringId: string): Promise<AdminResult<void>> {
+  return attempt(() =>
+    changeContent(`Delete ratings: ${stringId}`, (content) => {
+      content.specialist_profiles = content.specialist_profiles.filter((p) => p.string_id !== stringId)
+    }),
+  )
 }

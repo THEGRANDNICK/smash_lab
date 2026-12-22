@@ -39,9 +39,9 @@ interface RecommendationResultProps {
   onRetake: () => void
   onCompare: () => void
   dataSource: DataSource
-  /** Defaults to the full static catalog (recommendStrings' own default) when omitted — pass the live, Supabase-merged array from useStringPool() to reflect current stock. Never affects scoring, only which stock values are attached to each candidate. */
+  /** Defaults to the full static catalog (recommendStrings' own default) when omitted — pass the array from useStringPool() to reflect current stock. Never affects scoring, only which stock values are attached to each candidate. */
   pool?: StringItem[]
-  /** Defaults to the local stringSpecialistProfiles.ts lookup (recommendStrings' own default) when omitted — pass the live, Supabase-merged map from useSpecialistProfiles(). Never affects the scoring math itself, only where the specialist-layer data comes from. */
+  /** Defaults to the local stringSpecialistProfiles.ts lookup (recommendStrings' own default) when omitted — pass the map from useSpecialistProfiles(). Never affects the scoring math itself, only where the specialist-layer data comes from. */
   specialistProfiles?: Record<string, StringSpecialistProfile>
   /** Purchase options, keyed by string id, from useRetailerPrices(). Display only — never passed to recommendStrings() and never affects scoring. */
   retailerListingsByStringId?: Record<string, RetailerListing[]>

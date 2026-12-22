@@ -24,7 +24,7 @@
 //      invent a rating, a rank, or a match percentage of their own.
 
 import assert from 'node:assert/strict'
-import { strings as localCatalog } from '../src/data/strings.js'
+import { strings as localCatalog } from './fixtures/catalog.js'
 import { STRING_SPECIALIST_PROFILES, type StringSpecialistProfile } from '../src/data/stringSpecialistProfiles.js'
 import { recommendStrings, type ScoredString } from '../src/logic/recommendationEngine.js'
 import type { QuizAnswers } from '../src/logic/types.js'

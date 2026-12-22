@@ -10,7 +10,7 @@
 // Split into pure formatting/labeling functions (fully testable without
 // Vite) and one thin `getRuntimeVersionInfo()` wiring function (reads the
 // real import.meta.env values, following the same `?.`-guarded pattern
-// already established in lib/supabase.ts for values that are only
+// used for values that are only
 // statically replaced under an actual Vite build — under plain `tsx`
 // script execution, import.meta.env is undefined, so this falls back to
 // a clearly-labeled default rather than crashing).

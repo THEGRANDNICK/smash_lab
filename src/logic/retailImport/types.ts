@@ -1,10 +1,10 @@
 // Phase 13A — Retail Sync foundation. Pure, category-agnostic import-domain
-// types. Nothing in this file depends on React, a Supabase-generated row
+// types. Nothing in this file depends on React, a content.json row
 // type, or badminton strings specifically — the goal (see
 // docs/retail-sync-architecture.md) is that a future racket/shoe/bag
 // catalog satisfies these same shapes with zero changes here.
 //
-// Nothing built on top of these types writes to Supabase. The pipeline
+// Nothing built on top of these types saves anything. The pipeline
 // this phase implements stops at an in-memory ImportCandidateDraft; a
 // later phase (13C, per the docs) is responsible for persistence.
 
@@ -113,7 +113,7 @@ export interface PackageDetectionResult {
  * product. This is the last stage Phase 13A builds — see
  * docs/retail-sync-architecture.md for why persistence (turning this into
  * a row a human can review across sessions) is deferred to a later phase.
- * Nothing in this codebase writes an ImportCandidateDraft to Supabase, and
+ * Nothing in this codebase writes an ImportCandidateDraft to content.json, and
  * nothing surfaces it in any admin or public UI in this phase.
  */
 export interface ImportCandidateDraft {

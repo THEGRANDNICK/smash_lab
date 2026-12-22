@@ -8,7 +8,7 @@ import { RADAR_COMPARE_COLORS } from './performanceAxes'
 
 interface StringMapProps {
   items: StringItem[]
-  /** Defaults to the local stringSpecialistProfiles.ts lookup when omitted — pass the live, Supabase-merged map from useSpecialistProfiles(). */
+  /** Defaults to the local stringSpecialistProfiles.ts lookup when omitted — pass the map from useSpecialistProfiles(). */
   specialistProfiles?: Record<string, StringSpecialistProfile>
   /** Which data source to plot the vertical (soft/hard) and horizontal (hold/repulsion) axes from — mirrors the quiz's manufacturer-only vs. manufacturer+specialist toggle. Purely a display choice; never affects recommendation scoring. */
   useSpecialistData?: boolean
