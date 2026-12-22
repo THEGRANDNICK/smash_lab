@@ -1,6 +1,6 @@
 name: Wrong or missing string
 description: A rating, gauge or whole string is wrong or missing
-labels: [string data]
+labels: ["type:bug"]
 body:
   - type: input
     id: string

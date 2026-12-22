@@ -1,6 +1,6 @@
 name: Something is broken
 description: A page, button or result on the site does not work
-labels: [bug]
+labels: ["type:bug"]
 body:
   - type: textarea
     id: what
