@@ -16,6 +16,21 @@ Known limits of the manufacturer data:
 - It has no rating for mishits, tension loss, shuttle grip, net play or suitability for beginners.
 - Li-Ning and Ashaway rate up to 10, Yonex up to 11, and Victor publishes no numbers. Only Yonex is ranked.
 
+## Tension
+
+`src/logic/tensionRecommendation.ts` is separate from string scoring and is still in use. The numbers
+are in `src/config/tensionRules.ts`. They are our own guideline, not manufacturer data: no
+manufacturer source with a tension per level was found (checked December 2026).
+
+- If the player knows their tension and how it feels, that is the starting point. "More power" goes
+  0.5 kg down, "more control" 0.5 kg up, "about right" stays. Frequent mishits lower it only when the
+  player is happy with it. Level, goal, power and string gauge don't move it.
+- Otherwise it starts from the level and adjusts for goal, power, gauge and mishits.
+- Upper limits come from the racket (12.5 kg assumed when unknown; the crosses are strung 0.5 kg above
+  the stated number), the level and, for some strings, the catalogue.
+- When a limit changes the number, `limit` says which one, and the page shows its message. It asks for
+  the racket's maximum only when entering it can really change the result.
+
 # The earlier engine (paused)
 
 `src/logic/recommendationEngine.ts`'s `recommendStrings(answers, pool?,
@@ -42,16 +57,6 @@ Availability (in-stock/low-stock/unavailable) is never part of the score
 itself — it's surfaced separately (`bestAvailable`) so an out-of-stock
 string can still be the honest best match, with the best available
 alternative shown alongside it rather than silently substituted in.
-
-## Tension
-
-`src/logic/tensionRecommendation.ts` is a fully separate calculation from
-string scoring, so either can be tuned independently. It starts from a
-level-based range (`src/config/tensionRules.ts`), adjusts for stated
-racket goal and current-tension feel if known, and — critically — is
-capped at the player's stated racket maximum minus a safety margin,
-never exceeding it regardless of what the level-based math alone would
-suggest.
 
 ## Data-source toggle (manufacturer vs. specialist)
 

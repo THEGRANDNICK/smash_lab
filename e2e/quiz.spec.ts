@@ -48,3 +48,13 @@ test('a broken share link explains itself', async ({ page }) => {
   await page.goto('#result/not-a-real-result')
   await expect(page.getByRole('main')).toContainText("couldn't be read")
 })
+
+test('fine-tuning says when a limit stops the tension, not the answers', async ({ page }) => {
+  await open(page, '#finder')
+  await finishQuiz(page, 'skip')
+  await page.getByText('Fine-tune your tension').click()
+  const status = page.getByRole('status').filter({ hasText: 'Your tension' })
+  await page.getByLabel('Your current tension').or(page.locator('details[open] input:not([type=checkbox])')).first().fill('14')
+  await page.getByRole('button', { name: /more control/ }).click()
+  await expect(status).toContainText('Your answers point to')
+})
