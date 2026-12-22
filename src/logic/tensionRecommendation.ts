@@ -25,7 +25,7 @@ import type { QuizAnswers } from './types.js'
 /** Why the number is lower than the answers alone would give. */
 export interface TensionLimit {
   /** assumedRacket: we only assumed the racket's maximum, so entering the real one can allow more. */
-  reason: 'racket' | 'assumedRacket' | 'level' | 'string'
+  reason: 'racket' | 'assumedRacket' | 'level' | 'string' | 'ceiling'
   wantedKg: number
   message: string
 }
@@ -132,40 +132,41 @@ export function recommendTension(answers: QuizAnswers, string?: StringItem): Ten
   const racketChecked = typeof racketMaxKg === 'number'
   // The crosses are strung CROSS_OFFSET_KG above the stated tension and must stay within the maximum.
   const racketCap = (racketChecked ? racketMaxKg : DEFAULT_RACKET_MAX_KG) - CROSS_OFFSET_KG
-  const stringCap = Math.min(string?.tension?.recommendedMax ?? Infinity, ABSOLUTE_MAX_TENSION)
+  const stringCap = string?.tension?.recommendedMax ?? Infinity
   const capForLevel = (checked: boolean) => {
     const usual = level === 'beginner' ? Math.min(baseRange.max, BEGINNER_MAX_TENSION) : baseRange.max
-    // With a checked racket we don't push someone below what they already play. Beginners keep the
-    // limit unless they are happy as they are.
-    const keepsCurrent = checked && current != null && knowsTensionAndFeel(answers) && (level !== 'beginner' || answers.currentTensionFeel === 'aboutRight')
-    return keepsCurrent ? Math.max(usual, round(current)) : usual
+    // With a checked racket, a player who judges their own tension decides for themselves. Beginners
+    // keep the limit unless they are happy as they are.
+    const ownChoice = checked && knowsTensionAndFeel(answers) && (level !== 'beginner' || answers.currentTensionFeel === 'aboutRight')
+    return ownChoice ? Infinity : usual
   }
   const levelCap = capForLevel(racketChecked)
-  const cap = Math.min(racketCap, levelCap, stringCap)
+  const cap = Math.min(racketCap, levelCap, stringCap, ABSOLUTE_MAX_TENSION)
+  // The ceiling is exact; the other limits round down to a step.
+  const firmest = cap === ABSOLUTE_MAX_TENSION ? cap : roundDown(cap)
 
-  const wantedKg = round(target)
-  const recommendedKg = wantedKg > cap ? roundDown(cap) : wantedKg
+  // Rounding alone never asks for more than the ceiling, e.g. 34 lb = 15.42 kg.
+  const wantedKg = target < ABSOLUTE_MAX_TENSION + 0.05 ? Math.min(round(target), ABSOLUTE_MAX_TENSION) : round(target)
+  const recommendedKg = wantedKg > cap ? firmest : wantedKg
 
   let limit: TensionLimit | null = null
   if (recommendedKg < wantedKg) {
-    const withKnownRacket = Math.min(wantedKg, capForLevel(true), stringCap)
+    const withKnownRacket = Math.min(wantedKg, capForLevel(true), stringCap, ABSOLUTE_MAX_TENSION)
     const reason: TensionLimit['reason'] =
-      !racketChecked && roundDown(withKnownRacket) > recommendedKg ? 'assumedRacket' : racketChecked && racketCap === cap ? 'racket' : stringCap < capForLevel(true) ? 'string' : 'level'
+      !racketChecked && roundDown(withKnownRacket) > recommendedKg ? 'assumedRacket' : racketChecked && racketCap === cap ? 'racket' : cap === ABSOLUTE_MAX_TENSION ? 'ceiling' : stringCap < capForLevel(true) ? 'string' : 'level'
     const wanted = `Your answers point to ${kgText(wantedKg)}`
     const messages: Record<TensionLimit['reason'], string> = {
       racket: `${wanted}, but your racket allows ${kgText(racketMaxKg ?? 0)} at most. The cross strings are pulled ${CROSS_OFFSET_KG} kg tighter than the number we show, so we stop at ${kgText(recommendedKg)}.`,
       assumedRacket: `${wanted}, but we don't know your racket's maximum, so we stop at ${kgText(recommendedKg)}. Add the maximum and we can check if you can go higher.`,
-      level:
-        level !== 'beginner' && levelCap > baseRange.max
-          ? `${wanted}. You already play above the ${kgText(baseRange.max)} we usually suggest for your level, so we don't go higher.`
-          : `${wanted}, but ${kgText(recommendedKg)} is the most we suggest for ${LEVEL_LABELS[level]}.`,
+      ceiling: `${wanted}, but ${kgText(recommendedKg)} is the highest tension we suggest to anyone.`,
+      level: `${wanted}, but ${kgText(recommendedKg)} is the most we suggest for ${LEVEL_LABELS[level]}.`,
       string: `${wanted}, but ${kgText(recommendedKg)} is the most we suggest with ${string?.name ?? 'this string'}.`,
     }
     limit = { reason, wantedKg, message: messages[reason] }
   }
 
   // The "firmer" option obeys the same limits.
-  const firmer = Math.min(recommendedKg + COMPARISON_STEP, roundDown(cap))
+  const firmer = Math.min(recommendedKg + COMPARISON_STEP, firmest)
 
   return {
     recommendedKg,

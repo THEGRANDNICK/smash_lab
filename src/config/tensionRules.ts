@@ -92,7 +92,12 @@ export const UNSURE_BLEND_TOWARD_BASELINE = 0.3
 
 /** Absolute sane floor/ceiling regardless of any other input. */
 export const ABSOLUTE_MIN_TENSION = 7
-export const ABSOLUTE_MAX_TENSION = 14
+/**
+ * Nick, Dec 2026: 10-12 kg is typical at the club, but someone who wants a pro setup may have it, up to
+ * 15.4 kg (34 lb). Nobody is pushed there: the level ranges above still decide unless the player enters
+ * their own tension, and the racket's maximum always wins.
+ */
+export const ABSOLUTE_MAX_TENSION = 15.4
 
 /** Safety margin (kg) kept below a user-provided racket max, unless they're already near it. */
 export const RACKET_MAX_SAFETY_MARGIN = 0.5

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { strings as builtInStrings, type StringItem } from '../data/strings'
 import { STRING_SPECIALIST_PROFILES, type StringSpecialistProfile } from '../data/stringSpecialistProfiles'
-import { CROSS_OFFSET_KG, DEFAULT_RACKET_MAX_KG } from '../config/tensionRules'
+import { ABSOLUTE_MAX_TENSION, CROSS_OFFSET_KG, DEFAULT_RACKET_MAX_KG } from '../config/tensionRules'
 import { CONTACT } from '../data/contact'
 import { buildEnquiryWhatsAppUrl } from '../logic/contactMessage'
 import { provenanceOf } from '../logic/provenance'
@@ -56,7 +56,7 @@ export default function Workshop({ pool, specialistProfiles }: WorkshopProps) {
   const [source, setSource] = useState<'maker' | 'handsOn'>('maker')
   const string = items.find((s) => s.id === build.stringId) ?? items[0]
   const shelfOfString = useMemo(() => Object.fromEntries(items.map((s) => [s.id, shelfOf(s, profiles[s.id])])) as Record<string, ShelfId>, [items, profiles])
-  const maxStated = (racketMaxKg ?? DEFAULT_RACKET_MAX_KG) - CROSS_OFFSET_KG
+  const maxStated = Math.min((racketMaxKg ?? DEFAULT_RACKET_MAX_KG) - CROSS_OFFSET_KG, ABSOLUTE_MAX_TENSION)
 
   const statsFor = (b: Build): SetupStats => {
     const s = items.find((x) => x.id === b.stringId) ?? items[0]
