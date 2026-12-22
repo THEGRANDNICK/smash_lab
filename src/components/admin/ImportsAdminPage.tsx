@@ -11,7 +11,6 @@ import {
   saveStringImages,
   sha256Hex,
   writeProfileRow,
-  IMAGE_MAX_SIDE,
   type CatalogImageState,
 } from '../../services/importAdminService'
 import { DIMENSION_OPTIONS } from '../../services/specialistAdminService'
@@ -28,20 +27,19 @@ export default function ImportsAdminPage() {
   const [tab, setTab] = useState<'images' | 'research'>('images')
   return (
     <div className="space-y-6">
-      <div className="flex gap-2" role="tablist" aria-label="Importer">
+      <div className="flex gap-2" role="group" aria-label="What to import">
         {(
           [
-            ['images', 'String images'],
-            ['research', 'Specialist research'],
+            ['images', 'Pictures'],
+            ['research', 'Research'],
           ] as const
         ).map(([id, label]) => (
           <button
             key={id}
             type="button"
-            role="tab"
-            aria-selected={tab === id}
+            aria-pressed={tab === id}
             onClick={() => setTab(id)}
-            className={`focus-ring rounded-full px-4 py-1.5 text-sm font-semibold cursor-pointer ${tab === id ? 'bg-court-800 text-white' : 'border-2 border-court-900/15 dark:border-white/20'}`}
+            className="focus-ring chip"
           >
             {label}
           </button>
@@ -150,10 +148,10 @@ function ImageImportPanel() {
   return (
     <section className="space-y-4">
       <Intro
-        title="Import string images"
-        text={`Upload the image pack zip (e.g. smash_lab_string_images_2026-10-01.zip). Files are matched by exact string id from image_manifest.json, checked against their SHA-256, scaled to at most ${IMAGE_MAX_SIDE}px and saved as WebP. Images already imported with the same checksum are skipped.`}
+        title="Import pictures"
+        text="Choose the zip with the packet pictures. You see what would change before anything is saved."
       />
-      <FilePicker accept=".zip" label="Choose image pack (.zip)" onFile={load} disabled={loading || progress != null} />
+      <FilePicker accept=".zip" label="Choose zip file" onFile={load} disabled={loading || progress != null} />
       {loading && <p className="text-sm">Reading zip, checking checksums…</p>}
       <ErrorList errors={errors} />
 
@@ -334,10 +332,10 @@ function ResearchImportPanel() {
   return (
     <section className="space-y-4">
       <Intro
-        title="Import specialist research"
-        text="Upload the research pack zip (or its specialist_profiles.json). By default only EMPTY values are filled — values you entered yourself are never replaced unless you tick them. Strings without a profile get a new profile marked as community research. Which fields came from which dataset is saved with each profile."
+        title="Import research"
+        text="Choose the research file. Only empty values are filled; your own stay unless you decide otherwise. You see everything before it is saved."
       />
-      <FilePicker accept=".zip,.json" label="Choose research pack (.zip or .json)" onFile={load} disabled={loading || progress != null} />
+      <FilePicker accept=".zip,.json" label="Choose research file" onFile={load} disabled={loading || progress != null} />
       {loading && <p className="text-sm">Reading and validating…</p>}
       <ErrorList errors={errors} />
 

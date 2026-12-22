@@ -1,7 +1,7 @@
 // Editing the hands-on ratings in the admin area. Reads and saves through lib/githubStore.ts.
 // Most strings legitimately have no profile; the list shows every string either way.
 
-import { changeContent, readContent } from '../lib/githubStore.js'
+import { changeContent } from '../lib/githubStore.js'
 import type { Content, SpecialistProfileInsert, SpecialistProfileRow } from '../types/content.js'
 import { attempt, type AdminResult } from './adminResult.js'
 import type { SpecialistFeel, ExperienceSource, Confidence, SpecialistDimensionKey } from '../data/stringSpecialistProfiles.js'
@@ -61,7 +61,7 @@ export interface AdminSpecialistRow {
   updatedAt: string | null
 }
 
-function mergeRow(catalogRow: { id: string; brand: string; name: string }, profile: SpecialistProfileRow | undefined): AdminSpecialistRow {
+export function mergeRow(catalogRow: { id: string; brand: string; name: string }, profile: SpecialistProfileRow | undefined): AdminSpecialistRow {
   return {
     stringId: catalogRow.id,
     brand: catalogRow.brand,
@@ -81,15 +81,6 @@ function mergeRow(catalogRow: { id: string; brand: string; name: string }, profi
     mapPlacement: profile?.map_placement && isValidPlacement(profile.map_placement) ? profile.map_placement : null,
     updatedAt: profile?.updated_at ?? null,
   }
-}
-
-/** Fetches every catalog string alongside its specialist profile (if any), sorted by brand then name. */
-export function fetchAdminSpecialistList(): Promise<AdminResult<AdminSpecialistRow[]>> {
-  return attempt(async () => {
-    const content = await readContent()
-    const profilesById = new Map(content.specialist_profiles.map((p) => [p.string_id, p]))
-    return content.strings.map((s) => mergeRow(s, profilesById.get(s.id))).sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name))
-  })
 }
 
 // ---------------------------------------------------------------------------
@@ -257,14 +248,6 @@ export function validateSpecialistInput(input: SpecialistFormInput): SpecialistV
 // ---------------------------------------------------------------------------
 
 /** Creates or updates a string's ratings. Fields the form doesn't show (confidence per rating, research source) stay as they are. */
-export function upsertSpecialistProfile(stringId: string, update: SpecialistUpsertFields): Promise<AdminResult<void>> {
-  return attempt(() =>
-    changeContent(`Ratings: ${stringId}`, (content) => {
-      upsertProfileRow(content, stringId, update)
-    }),
-  )
-}
-
 export function upsertProfileRow(content: Content, stringId: string, update: Partial<SpecialistUpsertFields>): void {
   const now = new Date().toISOString()
   const row = content.specialist_profiles.find((p) => p.string_id === stringId)

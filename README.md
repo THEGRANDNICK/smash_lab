@@ -74,13 +74,13 @@ breakdown.
 
 ## Admin
 
-`#admin`, opened with a GitHub token (see `docs/deployment.md`) — CRUD for the catalog, inventory,
-specialist profiles, retailers, and retailer listings, plus a dashboard
-summarizing catalog completeness and recent activity. Catalog ratings
-(Repulsion, Control, Durability, Feel) use sliders for fast entry; less
-frequently edited fields (commerce/description, media, hybrid
-construction, tension metadata) live behind expandable "Advanced"
-sections.
+`#admin`, opened with a GitHub token (see `docs/deployment.md`). It has one
+list of all strings, where the stock level can be changed directly, and one
+page per string with everything about it: stock, the maker's ratings, our own
+ratings, name and details. Edits wait until they are published together.
+Pictures and research files are imported through the link under the list. Shops
+and their prices are not in the menu: `#admin/retailers` and
+`#admin/retailer-listings`.
 
 ## Testing
 

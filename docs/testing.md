@@ -32,7 +32,7 @@ screen, and fail on any error in the browser console.
 |---|---|
 | `site.spec.ts` | Every public page opens, fits the screen and has no serious accessibility problem in light and dark; list, brand filter, Back, unknown address |
 | `quiz.spec.ts` | Both quizzes always reach a result with a tension; Back, reload, same answers give the same result, broken share link |
-| `admin.spec.ts` | Logging in with a token, saving, publishing and discarding |
+| `admin.spec.ts` | Logging in with a token, changing stock, editing, adding and deleting a string, publishing and discarding |
 | `google.spec.ts` | Every sitemap address is a real page with its own title; string pages show content without JavaScript |
 
 They check what a visitor can do, not how it is built. The quiz tests read
@@ -74,7 +74,6 @@ runnable individually (`npm run test:catalog`) or as part of `npm test`.
 | `test:color-resolver-v2` | `testColorResolverV2.ts` | String color-swatch resolution against the real catalog |
 | `test:color-removal-overlay` | `testColorRemovalAndOverlay.ts` | Overlay-bar and comparison-row generation against the real catalog |
 | `test:comparison-experience` | `testComparisonExperience.ts` | Comparison overlay bars + row grouping (overlaps `color-removal-overlay`'s catalog smoke test — see below) |
-| `test:admin-dashboard` | `testAdminDashboard.ts` | Admin dashboard data-quality/recent-updates derivation |
 | `test:calibration` | `testCalibration.ts` | Recommendation calibration determinism, manufacturer-only vs. specialist-blended scoring |
 | `test:price-per-metre` | `testPricePerMetre.ts` | Price-per-metre calculation and retailer-listing ordering |
 | `test:retail-sync-foundation` | `testRetailSyncFoundation.ts` | Retail-import module regression (Phase 1-12 behavior unaffected) |
