@@ -48,7 +48,7 @@ export default function StringComparison({ strings: stringsProp, retailerListing
 
 
   return (
-    <section id="strings" className="py-20 px-4 sm:px-6 max-w-6xl mx-auto scroll-mt-20">
+    <section id="strings" className="pt-6 pb-12 sm:pt-10 sm:pb-16 px-4 sm:px-6 max-w-6xl mx-auto scroll-mt-20">
       <div className="text-center max-w-2xl mx-auto mb-5 sm:mb-8">
         <p className="tape">The lineup</p>
         <h2 className="font-display text-3xl sm:text-4xl font-bold mt-2 text-ink-900 dark:text-shuttle-50">Browse every string</h2>
@@ -94,7 +94,7 @@ export default function StringComparison({ strings: stringsProp, retailerListing
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
-            className="focus-ring max-w-[11rem] rounded-full border-2 border-court-900/10 dark:border-white/15 card-stock px-3 py-1.5 text-sm font-semibold text-ink-900 dark:text-shuttle-50 cursor-pointer"
+            className="focus-ring max-w-full rounded-full border-2 border-court-900/10 dark:border-white/15 card-stock px-3 py-1.5 text-sm font-semibold text-ink-900 dark:text-shuttle-50 cursor-pointer"
             aria-label="Sort strings"
           >
             {SORT_OPTIONS.map((opt) => (
