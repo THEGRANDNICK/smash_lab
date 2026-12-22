@@ -1,0 +1,50 @@
+import { expect, finishQuiz, open, resultTension, test } from './helpers.js'
+
+// These check that Find my string WORKS, not which string it picks: that belongs in the
+// recommendation tests, so a better algorithm must not need changes here.
+
+for (const quiz of ['#finder', '#finder-detailed']) {
+  for (const pick of ['first', 'last', 'skip'] as const) {
+    test(`${quiz} reaches a result when answering "${pick}"`, async ({ page }) => {
+      await open(page, quiz)
+      const questions = await finishQuiz(page, pick)
+      expect(questions.length).toBeGreaterThan(1)
+      expect(new Set(questions).size, 'no question is asked twice').toBe(questions.length)
+      await expect(resultTension(page)).toBeVisible()
+    })
+  }
+}
+
+test('the same answers give the same result', async ({ page, context }) => {
+  await open(page, '#finder')
+  await finishQuiz(page, 'first')
+  const again = await context.newPage()
+  await open(again, '#finder')
+  await finishQuiz(again, 'first')
+  const heading = await page.getByRole('main').getByRole('heading', { level: 1 }).textContent()
+  await expect(again.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(heading ?? '')
+})
+
+test('the browser back button returns to the previous question', async ({ page }) => {
+  await open(page, '#finder')
+  const title = page.getByRole('main').getByRole('heading', { level: 1 })
+  const first = (await title.textContent()) ?? ''
+  await page.getByRole('main').getByRole('radio').first().click()
+  await expect(title.filter({ hasText: first })).toHaveCount(0)
+  await page.goBack()
+  await expect(title).toHaveText(first)
+})
+
+test('a result survives a reload', async ({ page }) => {
+  await open(page, '#finder')
+  await finishQuiz(page, 'first')
+  const heading = page.getByRole('main').getByRole('heading', { level: 1 })
+  const result = (await heading.textContent()) ?? ''
+  await page.reload()
+  await expect(heading).toHaveText(result)
+})
+
+test('a broken share link explains itself', async ({ page }) => {
+  await page.goto('#result/not-a-real-result')
+  await expect(page.getByRole('main')).toContainText("couldn't be read")
+})

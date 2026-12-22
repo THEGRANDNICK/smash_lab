@@ -75,23 +75,12 @@ export default function StringKnowledge() {
         <h2 id="how-we-rate" className="mt-3 font-display text-xl font-bold text-ink-900 dark:text-shuttle-50">How Smash Lab rates strings</h2>
         <ul className="mt-3 space-y-2 list-disc pl-5">
           <li>
-            Two kinds of ratings: the <strong>manufacturer's</strong> (0–11, from the packet) and <strong>hands-on</strong> ratings (1–5) — mostly from one stringer, plus imported community research where available. Each string's page and the
-            stringing bench show how many of its 15 properties are rated and by whom.
+            Find my string ranks strings on the <strong>manufacturer's published ratings</strong> only (0–11). Your wishes count for 80% of the score, and the average of all five ratings for 20%. Beginners only get strings of 0.68 mm or thicker.
           </li>
-          <li>
-            Hands-on ratings may shift a result by up to 80% — set deliberately high, because packet ratings are inflated (most strings score 8–11 of 11). The flip side: one person's experience matters a lot. The value was raised
-            from 65% when the rater's own long-time main string, BG80, could not win for attacking players — so read BG80 results with that in mind.
-          </li>
-          <li>Strings nobody has rated by hand are ranked <strong>cautiously</strong>: their unknown properties count as an unproven 3/5, because hands-on ratings usually come in below the packet's.</li>
-          <li>Scores are <strong>ranking scores, not probabilities</strong>. Small gaps (0–2 points) are called a close call: they flip easily when ratings change slightly.</li>
+          <li>Only <strong>Yonex</strong> strings are ranked for now. Other makers rate on their own scale or publish no numbers, so comparing them would be guesswork.</li>
+          <li>These are the maker's claims, not our test results. Equal scores are shown as a tie.</li>
+          <li>String pages also show <strong>hands-on and community ratings</strong> (1–5), with their source. They don't affect the quiz.</li>
           <li>Smash Lab can put you in touch with its stringer — that's a personal interest, so the ranking never looks at stock or who strings your racket.</li>
-          <li>
-            Method and measurements are reproducible:{' '}
-            <a href="https://github.com/THEGRANDNICK/smash_lab/tree/main/scripts/analysis" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-              scripts/analysis on GitHub
-            </a>
-            .
-          </li>
         </ul>
       </section>
 

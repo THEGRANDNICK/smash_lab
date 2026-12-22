@@ -106,7 +106,7 @@ export default function FeedbackAdminPage() {
                           await load()
                         } else setNotice(`Could not apply: ${r.error}`)
                       }}
-                      className="btn btn-primary press focus-ring mt-3 w-full"
+                      className="press focus-ring mt-3 w-full rounded-full bg-shuttle-500 hover:bg-shuttle-400 text-court-900 font-bold py-2.5 cursor-pointer disabled:opacity-50"
                     >
                       {busy === stringId ? 'Adding…' : `Add to ratings (${fresh.length} new)`}
                     </button>
@@ -121,9 +121,15 @@ export default function FeedbackAdminPage() {
                           {new Date(r.created_at).toLocaleDateString()}
                           {r.applied_at && ' · ✓ in ratings'}
                         </span>
-                        <DeleteButton onDelete={async () => {
-                          if (await deleteFeedback(r.id)) setRows((all) => (all ?? []).filter((x) => x.id !== r.id))
-                        }} />
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (window.confirm('Delete this feedback?') && (await deleteFeedback(r.id))) setRows((all) => (all ?? []).filter((x) => x.id !== r.id))
+                          }}
+                          className="focus-ring underline cursor-pointer"
+                        >
+                          Delete
+                        </button>
                       </div>
                       <p className="mt-1">
                         {[r.racket_name, r.racket_balance && BALANCE[r.racket_balance], r.tension_kg && `${r.tension_kg} kg`, r.level, r.play_style].filter(Boolean).join(' · ') || '—'}
@@ -141,27 +147,5 @@ export default function FeedbackAdminPage() {
         )
       })}
     </div>
-  )
-}
-
-/** Deleting takes two taps: the first one arms the button for four seconds. */
-function DeleteButton({ onDelete }: { onDelete: () => void }) {
-  const [armed, setArmed] = useState(false)
-  useEffect(() => {
-    if (!armed) return
-    const timer = setTimeout(() => setArmed(false), 4000)
-    return () => clearTimeout(timer)
-  }, [armed])
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        setArmed(!armed)
-        if (armed) onDelete()
-      }}
-      className={`btn-text focus-ring underline ${armed ? 'text-red-700 dark:text-red-400' : ''}`}
-    >
-      {armed ? 'Really delete?' : 'Delete'}
-    </button>
   )
 }

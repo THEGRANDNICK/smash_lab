@@ -3,15 +3,13 @@ import PaperScene from './PaperScene'
 interface HeroProps {
   onOpenFinder: () => void
   onOpenCompare: () => void
-  /** The detailed quiz (8 rounds) — the quick one is the default. */
-  onOpenDetailed?: () => void
 }
 
 /**
  * The opening card, lying on the paper court (PaperScene) instead of covering it. One question,
  * two actions, and the three things that make Smash Lab different in a single line.
  */
-export default function Hero({ onOpenFinder, onOpenCompare, onOpenDetailed }: HeroProps) {
+export default function Hero({ onOpenFinder, onOpenCompare }: HeroProps) {
   return (
     <section className="relative overflow-hidden px-4 pt-5 pb-6 sm:pt-16 sm:pb-36 min-h-[64svh] sm:min-h-[78svh] flex items-start sm:items-center justify-center lg:justify-start lg:pl-[7vw]">
       {/* the cut-out stage: a paper rally on a paper court — only here, on the opening screen */}
@@ -22,7 +20,7 @@ export default function Hero({ onOpenFinder, onOpenCompare, onOpenDetailed }: He
       >
         <p className="text-[11px] sm:text-sm font-semibold tracking-widest uppercase text-shuttle-700 dark:text-shuttle-400">The independent badminton string finder</p>
         <h1 className="font-display text-[1.9rem] sm:text-5xl font-bold mt-2 sm:mt-3 leading-[1.05] text-ink-900 dark:text-shuttle-50">Not sure which string fits your game?</h1>
-        <p className="hidden sm:block mt-4 text-ink-700/80 dark:text-shuttle-100/80">Four quick questions for a string and tension built around how you actually play.</p>
+        <p className="hidden sm:block mt-4 text-ink-700/80 dark:text-shuttle-100/80">Two quick questions for a string and a tension to start with.</p>
 
         <div className="mt-4 sm:mt-7 flex flex-row gap-2 sm:gap-3 justify-center items-center">
           <button
@@ -41,16 +39,6 @@ export default function Hero({ onOpenFinder, onOpenCompare, onOpenDetailed }: He
             Browse strings
           </button>
         </div>
-
-        {onOpenDetailed && (
-          <button
-            type="button"
-            onClick={onOpenDetailed}
-            className="btn-text focus-ring mt-2 underline underline-offset-4 text-court-800 dark:text-shuttle-400"
-          >
-            More precise: detailed quiz (8 questions)
-          </button>
-        )}
 
         <ul className="hidden sm:flex mt-4 sm:mt-7 flex-wrap justify-center gap-x-4 gap-y-1 text-xs font-semibold text-ink-700/80 dark:text-shuttle-100/80">
           <li>✓ Independent</li>

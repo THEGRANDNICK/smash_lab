@@ -64,6 +64,7 @@ export const WEIGHT_CONTRIBUTIONS: Record<string, Record<string, Contribution>> 
   // manufacturer layer only needs a light general nudge.
   priorities: {
     easyPower: { repulsion: 4 },
+    control: { control: 4 },
     hardAttack: { repulsion: 1.5, control: 1 },
     fastDrives: { repulsion: 1.5, control: 1 },
     directPrecision: { control: 1.5 },
