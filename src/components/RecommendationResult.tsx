@@ -3,7 +3,7 @@ import { buildEnquiryWhatsAppUrl } from '../logic/contactMessage'
 import { encodeResultShareState } from '../logic/resultShareState'
 import { play } from '../logic/sound'
 import { RANKED_BRAND, rankByMakerData, wishedRatings, type MakerRanking } from '../logic/makerFinder'
-import { recommendTension } from '../logic/tensionRecommendation'
+import { knowsTensionAndFeel, recommendTension, type TensionRecommendation } from '../logic/tensionRecommendation'
 import { formatKg, formatLbs } from '../logic/units'
 import { formatGauge } from '../logic/formatGauge'
 import { buildPodiumAlternativeReason, buildPodiumBestReason } from '../logic/recommendationExplanation'
@@ -168,7 +168,8 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, rec }: 
           <span className="text-ink-700/70 dark:text-shuttle-100/70">≈ {formatLbs(tension.recommendedKg)}</span>
         </div>
         <p className="text-xs text-ink-700/70 dark:text-shuttle-100/70">How tightly the strings are pulled — tell this number to whoever strings your racket.</p>
-        {!answers.level && <p className="mt-2 text-xs text-ink-700/80 dark:text-shuttle-100/80">You skipped your level, so this is the tension for a typical club player.</p>}
+        <TensionReason tension={tension} className="mt-2" />
+        {!answers.level && !knowsTensionAndFeel(answers) && <p className="mt-2 text-xs text-ink-700/80 dark:text-shuttle-100/80">You skipped your level, so this is the tension for a typical club player.</p>}
 
         {/* Racket maximum: checked right here, not hidden in a fold — the default is only an assumption. */}
         {answers.maxTensionKnown === 'yes' && typeof answers.maxTensionValue === 'number' ? (
@@ -186,7 +187,6 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, rec }: 
         )}
         <p className="mt-1 text-sm text-ink-700/80 dark:text-shuttle-100/80">
           {formatKg(tension.lowerKg)} for easier power{tension.higherKg != null ? ` · ${formatKg(tension.higherKg)} for more control` : ''}
-          {tension.wasCappedByRacketMax ? ` · capped at your racket's max (${tension.racketMaxKg} kg)` : ''}
         </p>
         {isRecommended && rec.bestAvailable && (
           <p className="mt-3 text-xs font-semibold text-shuttle-700 dark:text-shuttle-400">Not in stock right now — best available: {rec.bestAvailable.string.name} ({rec.bestAvailable.matchPercent}%)</p>
@@ -267,7 +267,7 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, rec }: 
       <div className="mt-6 space-y-2.5">
         {onChangeAnswers && (
           <Fold title="Fine-tune your tension">
-            <FineTune answers={answers} onChange={onChangeAnswers} />
+            <FineTune answers={answers} onChange={onChangeAnswers} tension={tension} />
           </Fold>
         )}
         <Fold title={isRecommended ? `Why ${featured.string.name}?` : 'Details and comparison'}>
@@ -307,9 +307,20 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, rec }: 
   )
 }
 
+/** Where the number comes from, and what stopped it from following the answers. */
+function TensionReason({ tension, className = '' }: { tension: TensionRecommendation; className?: string }) {
+  return (
+    <div className={`text-sm text-ink-700/90 dark:text-shuttle-100/90 ${className}`}>
+      <p>{tension.explanation}</p>
+      {tension.limit && <p className="mt-1 font-semibold text-ink-900 dark:text-shuttle-50">{tension.limit.message}</p>}
+    </div>
+  )
+}
+
 /** Optional details that change the tension, never the string. */
-function FineTune({ answers, onChange }: { answers: QuizAnswers; onChange: (next: QuizAnswers) => void }) {
-  const power = getQuestion('powerGeneration')
+function FineTune({ answers, onChange, tension }: { answers: QuizAnswers; onChange: (next: QuizAnswers) => void; tension: TensionRecommendation }) {
+  // Once the player has judged their own tension, how much power they make no longer changes it.
+  const power = knowsTensionAndFeel(answers) ? undefined : getQuestion('powerGeneration')
   return (
     <div className="space-y-5">
       {power && (
@@ -340,6 +351,14 @@ function FineTune({ answers, onChange }: { answers: QuizAnswers; onChange: (next
         My strings often break from mishits
       </label>
       <TensionFields answers={answers} onChange={onChange} showRacketMax={false} />
+      {/* The result card is off screen here, so the new number is repeated next to the answers. */}
+      <div role="status" className="border-t border-dashed border-court-900/20 dark:border-white/20 pt-4">
+        <p className="font-display text-lg font-bold text-ink-900 dark:text-shuttle-50">
+          Your tension: {formatKg(tension.recommendedKg)} <span className="text-sm font-normal">≈ {formatLbs(tension.recommendedKg)}</span>
+        </p>
+        <TensionReason tension={tension} className="mt-1" />
+      </div>
+      {tension.limit?.reason === 'assumedRacket' && <RacketMaxInput onChange={(kg) => onChange({ ...answers, maxTensionKnown: 'yes', maxTensionValue: kg })} />}
     </div>
   )
 }

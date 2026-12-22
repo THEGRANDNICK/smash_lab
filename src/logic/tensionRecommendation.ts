@@ -22,18 +22,26 @@ import {
 import type { StringItem } from '../data/strings.js'
 import type { QuizAnswers } from './types.js'
 
+/** Why the number is lower than the answers alone would give. */
+export interface TensionLimit {
+  /** assumedRacket: we only assumed the racket's maximum, so entering the real one can allow more. */
+  reason: 'racket' | 'assumedRacket' | 'level' | 'string'
+  wantedKg: number
+  message: string
+}
+
 export interface TensionRecommendation {
   recommendedKg: number
   lowerKg: number
-  /** null when one step firmer would exceed the racket's stated maximum — the UI then shows that option as unavailable. */
+  /** null when one step firmer would pass one of the limits. The UI then doesn't offer it. */
   higherKg: number | null
   /** Mains and crosses: the stated tension is their average (crosses CROSS_OFFSET_KG higher). */
   mainsKg: number
   crossKg: number
   wasCappedByRacketMax: boolean
-  /** Capped by the typical Yonex maximum because the player didn't give their racket's. */
-  cappedByTypicalRacketMax: boolean
   racketMaxKg?: number
+  /** Set whenever a limit, not the player's answers, decided the number. */
+  limit: TensionLimit | null
   explanation: string
 }
 
@@ -56,165 +64,129 @@ function stringGauge(string: StringItem | undefined): number | undefined {
   return string.tension?.gauge
 }
 
-function clamp(kg: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, kg))
+/** True when the player told us their tension AND how it feels: then only that feel moves it, not our guesses. */
+export function knowsTensionAndFeel(answers: QuizAnswers): boolean {
+  return knowsTension(answers) && answers.currentTensionFeel != null && answers.currentTensionFeel !== 'notSure'
+}
+
+function knowsTension(answers: QuizAnswers): boolean {
+  return answers.currentTensionKnown === 'yes' && typeof answers.currentTensionValue === 'number'
 }
 
 export function recommendTension(answers: QuizAnswers, string?: StringItem): TensionRecommendation {
-  const level = answers.level ?? 'intermediate'
-  const baseRange = LEVEL_BASE_RANGES[level] ?? LEVEL_BASE_RANGES.intermediate
-  const goalAdjustment = GOAL_ADJUSTMENTS[answers.racketGoal ?? 'balancedGoal'] ?? 0
-
-  const levelBasedTarget = baseRange.target + goalAdjustment
+  const level = answers.level != null && answers.level in LEVEL_BASE_RANGES ? answers.level : 'intermediate'
+  const baseRange = LEVEL_BASE_RANGES[level]
+  const levelBasedTarget = baseRange.target + (GOAL_ADJUSTMENTS[answers.racketGoal ?? 'balancedGoal'] ?? 0)
+  const current = knowsTension(answers) ? (answers.currentTensionValue as number) : undefined
+  const mishits = answers.restringReason === 'mishitBreakage'
 
   let target: number
-  let reasoning: string
+  const reasons: string[] = []
+  /** Applies a nudge, and mentions it only when it changes the rounded number the player sees. */
+  function nudge(kg: number, why: string) {
+    const before = target
+    target += kg
+    if (round(target) !== round(before)) reasons.push(why)
+  }
 
-  const knowsCurrent = answers.currentTensionKnown === 'yes' && typeof answers.currentTensionValue === 'number'
-
-  if (knowsCurrent) {
-    const current = answers.currentTensionValue as number
-    const feel = answers.currentTensionFeel ?? 'notSure'
-
-    if (feel === 'notSure') {
-      target = current + (levelBasedTarget - current) * UNSURE_BLEND_TOWARD_BASELINE
-      reasoning = `You currently play at ${current} kg and weren't sure how it feels, so we've nudged only slightly toward the typical range for your level.`
+  if (current != null && knowsTensionAndFeel(answers)) {
+    // A tension the player knows and has judged beats every general rule. Their wish moves it by one
+    // step; string gauge and power questions don't, or they could cancel out what was asked for.
+    const feel = answers.currentTensionFeel as string
+    target = current + (CURRENT_TENSION_FEEL_ADJUSTMENTS[feel] ?? 0)
+    if (feel === 'wantPower') reasons.push(`You play at ${kgText(current)} and want easier power, which means a little lower.`)
+    else if (feel === 'wantControl') {
+      reasons.push(`You play at ${kgText(current)} and want more control, which means a little higher.`)
+      if (mishits) reasons.push('Your strings break from mishits, though, and higher tension makes that more likely.')
     } else {
-      const adjustment = CURRENT_TENSION_FEEL_ADJUSTMENTS[feel] ?? 0
-      target = current + adjustment
-      if (feel === 'aboutRight') {
-        reasoning = `Since ${current} kg already feels right to you, we're keeping you close to it rather than changing things for the sake of it.`
-      } else if (feel === 'wantPower') {
-        reasoning = `Starting from your current ${current} kg, we've eased off slightly to give you more forgiveness and easier power.`
-      } else {
-        reasoning = `Starting from your current ${current} kg, we've nudged it up slightly for a more direct, controlled feel.`
-      }
+      reasons.push(`You are happy at ${kgText(current)}, so we stay close to it.`)
+      if (mishits) nudge(MISHIT_TENSION_ADJUSTMENT, 'Because your strings often break from mishits, we went a little lower.')
     }
   } else {
-    target = levelBasedTarget
-    reasoning = `Based on typical ranges for a ${levelLabel(level)} player and your preference for ${goalLabel(answers.racketGoal)}, ${round(
-      target,
-    )} kg is a sensible starting point.`
+    if (current != null) {
+      target = current + (levelBasedTarget - current) * UNSURE_BLEND_TOWARD_BASELINE
+      reasons.push(`You play at ${kgText(current)}. We don't know how that feels to you, so we stay close to it.`)
+    } else {
+      target = levelBasedTarget
+      reasons.push(`This is our own starting point for ${LEVEL_LABELS[level]}. Manufacturers publish racket limits, not one tension per level.`)
+    }
+    nudge(
+      POWER_GENERATION_TENSION_ADJUSTMENTS[answers.powerGeneration ?? 'balanced'] ?? 0,
+      answers.powerGeneration === 'ownPower' ? 'You make your own power, so we went a little higher.' : 'You want help with power, so we went a little lower.',
+    )
+    const gauge = stringGauge(string)
+    const gaugeRule = gauge == null ? undefined : GAUGE_TENSION_ADJUSTMENTS.find((rule) => gauge <= rule.maxGauge)
+    if (gaugeRule) nudge(gaugeRule.adjustKg, `${string!.name} is a thin string (${gauge} mm), so we went a little lower to help it last.`)
+    if (mishits) nudge(MISHIT_TENSION_ADJUSTMENT, 'Because your strings often break from mishits, we went a little lower.')
   }
 
-  // Small nudge for self-reported power generation — modest by design, see
-  // config/tensionRules.ts. Hard hitters who generate their own power can
-  // often handle a touch more directness; players wanting help generating
-  // power get a touch more forgiveness. Never a big swing on its own.
-  const powerAdjustment = POWER_GENERATION_TENSION_ADJUSTMENTS[answers.powerGeneration ?? 'balanced'] ?? 0
-  if (powerAdjustment !== 0) {
-    target += powerAdjustment
-    reasoning +=
-      answers.powerGeneration === 'ownPower'
-        ? ' Since you generate plenty of power yourself, we nudged it up slightly for a more direct feel.'
-        : ' Since you could use some help generating power, we nudged it down slightly for extra forgiveness.'
+  const stringMin = string?.tension?.recommendedMin
+  target = Math.max(target, ABSOLUTE_MIN_TENSION)
+  if (stringMin != null && target < stringMin) {
+    target = stringMin
+    reasons.push(`We don't go below ${kgText(stringMin)} with ${string!.name}.`)
   }
 
-  // Thinner strings a little lower (durability), thick strings unchanged — see GAUGE_TENSION_ADJUSTMENTS.
-  const gauge = stringGauge(string)
-  const gaugeRule = gauge == null ? undefined : GAUGE_TENSION_ADJUSTMENTS.find((rule) => gauge <= rule.maxGauge)
-  if (gaugeRule && gaugeRule.adjustKg !== 0) {
-    const before = target
-    target += gaugeRule.adjustKg
-    // Only say so when it actually changes the (rounded) number you'll see.
-    if (round(target) !== round(before)) reasoning += ` ${string!.name} is a thin string (${gauge} mm), so we went a little lower to help it last.`
-  }
-
-  // Strings breaking from mishits: lower tension forgives off-centre hits.
-  if (answers.restringReason === 'mishitBreakage') {
-    const before = target
-    target += MISHIT_TENSION_ADJUSTMENT
-    if (round(target) !== round(before)) reasoning += ' Because your strings often break from mishits, we went a little lower — it forgives off-centre hits.'
-  }
-
-  // The level's maximum is a real limit. The one exception: you already play a known tension, you're
-  // happy with it, AND you've checked your racket's maximum — then we don't push you below it.
-  const levelMax = Math.min(LEVEL_BASE_RANGES[level]?.max ?? ABSOLUTE_MAX_TENSION, level === 'beginner' ? BEGINNER_MAX_TENSION : Infinity)
-  const keepsProvenTension =
-    answers.currentTensionKnown === 'yes' &&
-    typeof answers.currentTensionValue === 'number' &&
-    answers.currentTensionFeel === 'aboutRight' &&
-    answers.maxTensionKnown === 'yes' &&
-    typeof answers.maxTensionValue === 'number'
-  if (!keepsProvenTension && target > levelMax) {
-    target = levelMax
-    reasoning += ` We kept it within the usual maximum for your level (${levelMax} kg).`
-  }
-
-  target = clamp(target, ABSOLUTE_MIN_TENSION, ABSOLUTE_MAX_TENSION)
-
-  if (string?.tension?.recommendedMin != null) target = Math.max(target, string.tension.recommendedMin)
-  if (string?.tension?.recommendedMax != null) target = Math.min(target, string.tension.recommendedMax)
-
-  let wasCappedByRacketMax = false
-  let cappedByTypicalRacketMax = false
+  // Every upper limit in one place, so whichever one decides the number can be named.
   const racketMaxKg = answers.maxTensionKnown === 'yes' ? answers.maxTensionValue : undefined
-  // The crosses are strung CROSS_OFFSET_KG above the stated tension and must stay within the
-  // racket's maximum. Unknown maximum → what most Yonex rackets allow (DEFAULT_RACKET_MAX_KG).
-  const effectiveMaxKg = typeof racketMaxKg === 'number' ? racketMaxKg : DEFAULT_RACKET_MAX_KG
-  const statedCap = effectiveMaxKg - CROSS_OFFSET_KG
-  if (target > statedCap) {
-    target = statedCap
-    if (typeof racketMaxKg === 'number') wasCappedByRacketMax = true
-    else cappedByTypicalRacketMax = true
+  const racketChecked = typeof racketMaxKg === 'number'
+  // The crosses are strung CROSS_OFFSET_KG above the stated tension and must stay within the maximum.
+  const racketCap = (racketChecked ? racketMaxKg : DEFAULT_RACKET_MAX_KG) - CROSS_OFFSET_KG
+  const stringCap = Math.min(string?.tension?.recommendedMax ?? Infinity, ABSOLUTE_MAX_TENSION)
+  const capForLevel = (checked: boolean) => {
+    const usual = level === 'beginner' ? Math.min(baseRange.max, BEGINNER_MAX_TENSION) : baseRange.max
+    // With a checked racket we don't push someone below what they already play. Beginners keep the
+    // limit unless they are happy as they are.
+    const keepsCurrent = checked && current != null && knowsTensionAndFeel(answers) && (level !== 'beginner' || answers.currentTensionFeel === 'aboutRight')
+    return keepsCurrent ? Math.max(usual, round(current)) : usual
+  }
+  const levelCap = capForLevel(racketChecked)
+  const cap = Math.min(racketCap, levelCap, stringCap)
+
+  const wantedKg = round(target)
+  const recommendedKg = wantedKg > cap ? roundDown(cap) : wantedKg
+
+  let limit: TensionLimit | null = null
+  if (recommendedKg < wantedKg) {
+    const withKnownRacket = Math.min(wantedKg, capForLevel(true), stringCap)
+    const reason: TensionLimit['reason'] =
+      !racketChecked && roundDown(withKnownRacket) > recommendedKg ? 'assumedRacket' : racketChecked && racketCap === cap ? 'racket' : stringCap < capForLevel(true) ? 'string' : 'level'
+    const wanted = `Your answers point to ${kgText(wantedKg)}`
+    const messages: Record<TensionLimit['reason'], string> = {
+      racket: `${wanted}, but your racket allows ${kgText(racketMaxKg ?? 0)} at most. The cross strings are pulled ${CROSS_OFFSET_KG} kg tighter than the number we show, so we stop at ${kgText(recommendedKg)}.`,
+      assumedRacket: `${wanted}, but we don't know your racket's maximum, so we stop at ${kgText(recommendedKg)}. Add the maximum and we can check if you can go higher.`,
+      level:
+        level !== 'beginner' && levelCap > baseRange.max
+          ? `${wanted}. You already play above the ${kgText(baseRange.max)} we usually suggest for your level, so we don't go higher.`
+          : `${wanted}, but ${kgText(recommendedKg)} is the most we suggest for ${LEVEL_LABELS[level]}.`,
+      string: `${wanted}, but ${kgText(recommendedKg)} is the most we suggest with ${string?.name ?? 'this string'}.`,
+    }
+    limit = { reason, wantedKg, message: messages[reason] }
   }
 
-  let recommendedKg = round(target)
-  // Rounding must never push the crosses above the maximum (e.g. a 12.25 kg cap would round up to 12.5).
-  if (recommendedKg > statedCap) {
-    recommendedKg = roundDown(statedCap)
-    if (typeof racketMaxKg === 'number') wasCappedByRacketMax = true
-    else cappedByTypicalRacketMax = true
-  }
-
-  // The "firmer" comparison option obeys the same limit.
-  let higherKg: number | null = round(recommendedKg + COMPARISON_STEP)
-  if (higherKg > statedCap) {
-    const firmestAllowed = roundDown(statedCap)
-    higherKg = firmestAllowed > recommendedKg ? firmestAllowed : null
-  }
-
-  if (wasCappedByRacketMax) {
-    reasoning += ` We've kept this safely below your racket's maximum of ${racketMaxKg} kg.`
-  } else if (cappedByTypicalRacketMax) {
-    reasoning += ` Most Yonex rackets allow up to ${DEFAULT_RACKET_MAX_KG} kg, so we stopped at ${roundDown(statedCap)} kg to stay safely below it. If your racket allows more, add its maximum.`
-  }
+  // The "firmer" option obeys the same limits.
+  const firmer = Math.min(recommendedKg + COMPARISON_STEP, roundDown(cap))
 
   return {
     recommendedKg,
     lowerKg: round(recommendedKg - COMPARISON_STEP),
-    higherKg,
+    higherKg: firmer > recommendedKg ? firmer : null,
     mainsKg: recommendedKg - CROSS_OFFSET_KG,
     crossKg: recommendedKg + CROSS_OFFSET_KG,
-    wasCappedByRacketMax,
-    cappedByTypicalRacketMax,
+    wasCappedByRacketMax: limit?.reason === 'racket',
     racketMaxKg,
-    explanation: reasoning,
+    limit,
+    explanation: reasons.join(' '),
   }
 }
 
-function levelLabel(level: string): string {
-  switch (level) {
-    case 'beginner':
-      return 'beginner/recreational'
-    case 'intermediate':
-      return 'intermediate club'
-    case 'advanced':
-      return 'advanced club/league'
-    case 'tournament':
-      return 'tournament-level competitive'
-    default:
-      return 'club'
-  }
+const LEVEL_LABELS: Record<string, string> = {
+  beginner: 'beginners',
+  intermediate: 'club players',
+  advanced: 'advanced players',
+  tournament: 'tournament players',
 }
 
-function goalLabel(goal?: string): string {
-  switch (goal) {
-    case 'easyPower':
-      return 'easier power and a forgiving sweet spot'
-    case 'precision':
-      return 'more precision and direct feedback'
-    default:
-      return 'a balance of power and control'
-  }
+function kgText(kg: number): string {
+  return `${kg.toFixed(1)} kg`
 }

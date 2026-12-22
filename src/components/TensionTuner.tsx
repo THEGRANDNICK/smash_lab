@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { QuizAnswers } from '../logic/types'
 import { getQuestion } from '../data/quizQuestions'
+import { knowsTensionAndFeel } from '../logic/tensionRecommendation'
 import QuizIcon from './QuizIcon'
 import TensionInputStep from './TensionInputStep'
 
@@ -48,7 +49,8 @@ export default function TensionTuner({ answers, onChange }: TensionTunerProps) {
  * page, so both always behave the same.
  */
 export function TensionFields({ answers, onChange, className = '', showRacketMax = true }: TensionTunerProps & { className?: string; /** false where the racket maximum is asked elsewhere on the page */ showRacketMax?: boolean }) {
-  const goal = getQuestion('racketGoal')
+  // Once the player has judged their own tension, that answer replaces the general goal.
+  const goal = knowsTensionAndFeel(answers) ? undefined : getQuestion('racketGoal')
   const feel = getQuestion('currentTensionFeel')
 
   function set(patch: Partial<QuizAnswers>) {
