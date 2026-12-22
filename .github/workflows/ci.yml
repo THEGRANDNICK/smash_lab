@@ -4,9 +4,10 @@ on:
   pull_request:
   push:
     branches:
-      - main
       # Smash Lab v2 is built on its own branch; run the checks on every push there too.
       - smashlab-v2
+  # deploy.yml runs these same checks on main before it publishes the site.
+  workflow_call:
 
 permissions:
   contents: read
@@ -43,3 +44,30 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # Opens the built site in a real browser, desktop and phone (e2e/).
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install the test browser
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Build
+        run: npm run build
+
+      - name: Browser tests
+        run: npm run e2e

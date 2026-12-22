@@ -48,7 +48,8 @@ npm run build      # type-check + production build to dist/
 npm run preview    # preview the production build
 npm run lint        # oxlint
 npm test            # the complete test suite (see "Testing" below)
-npm run verify      # test + lint + build — the full pre-push check
+npm run e2e         # browser tests against the last build
+npm run verify      # test + lint + build + browser tests — the full pre-push check
 ```
 
 ## Architecture
@@ -121,7 +122,7 @@ the ongoing incremental migration off the older plain-assert
 
 Deployed to GitHub Pages via `.github/workflows/deploy.yml` on every push
 to `main`. `.github/workflows/ci.yml` runs type-check/lint/test/build on
-every pull request and push to `main`. See `docs/deployment.md` for the
+every pull request, plus browser tests; a push to `main` is only published when they all pass. See `docs/deployment.md` for the
 full walkthrough, including how to set `VITE_SUPABASE_URL`/
 `VITE_SUPABASE_ANON_KEY` as repository variables so the deployed build
 uses live data.

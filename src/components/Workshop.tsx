@@ -128,9 +128,9 @@ export default function Workshop({ pool, specialistProfiles }: WorkshopProps) {
                   type="button"
                   onClick={() => setActive(i)}
                   aria-pressed={i === active}
-                  aria-label={`Edit racket ${i === 0 ? 'A' : 'B'}`}
                   className={`focus-ring rounded-xl p-1 cursor-pointer ${builds.length > 1 && i === active ? 'ring-2 ring-shuttle-500' : ''}`}
                 >
+                  <span className="sr-only">Edit</span>
                   <WorkshopRacket balance={b.balance} gauge={stringGauge(s) ?? 0.66} shelf={shelfOfString[s.id] ?? 'allRound'} tensionKg={b.tensionKg} stringKey={s.id} className="h-20 sm:h-28 lg:h-36 w-auto mx-auto" />
                   {builds.length > 1 && (
                     <span className="block text-[11px] font-bold" style={{ color: i === 0 ? '#ef7410' : '#2f63c9' }}>
