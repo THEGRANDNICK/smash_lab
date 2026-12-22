@@ -1,14 +1,12 @@
-// Admin-only diagnostics for the existing /debug/supabase surface (see
-// components/SupabaseDebugPage.tsx). Deliberately not a new dashboard: just
-// a summary object the debug page renders inside its existing layout,
-// mirroring the established pattern of retailerPriceService.ts's
+// Diagnostics for the free-text color data, used by the color test suites.
+// Mirrors the established pattern of retailerPriceService.ts's
 // summarizeRetailerDiagnostics().
 //
 // Public physical-color rendering was removed (see logic/stringColor.ts's
 // header comment and the README's "Public color display deferred"
 // section) after real-world testing found it too inconsistent to trust.
 // This module is kept specifically because it's still useful for
-// progressively cleaning up real Supabase color data by hand — which raw
+// progressively cleaning up the color data by hand — which raw
 // values resolve automatically and which don't, which hybrid strings have
 // a usable pair vs. only one side, which aliases are in use — ahead of a
 // possible future, properly normalized color model. None of this drives

@@ -1,63 +1,10 @@
-// Phase 6: the ONLY place that queries Supabase for specialist profile
-// (public.specialist_profiles) data. Components never call Supabase
-// directly — they consume the plain Record<string, StringSpecialistProfile>
-// this module (via hooks/useSpecialistProfiles.ts) produces, and the
-// recommendation engine takes that map as a parameter (see
-// logic/recommendationEngine.ts) — it never knows whether it came from
-// Supabase or the local fallback file.
-//
-// Unlike the catalog (services/catalogService.ts), specialist profiles are
-// deliberately SPARSE by design — most strings legitimately have no
-// profile at all, and that's normal, not corruption. So there is no
-// "completeness" gate here: any structurally valid live fetch is used
-// as-is (even if its coverage differs from the local file), while a
-// fetch that fails outright (network/config/error) falls back entirely
-// to the local file. This mirrors Phase 2's inventory fallback pattern
-// more than Phase 4's stricter catalog completeness pattern, because a
-// missing profile is expected here, not a sign something is broken.
+// Hands-on ratings per string (content.json, table "specialist_profiles"): checked and turned into
+// the shape the site uses. Sparse on purpose: a string without a row has no ratings, and nothing
+// stands in for them. Deleting a row really removes the ratings from the site.
 
-import { STRING_SPECIALIST_PROFILES, type StringSpecialistProfile, type SpecialistFeel, type ExperienceSource, type Confidence, type SpecialistDimensionKey } from '../data/stringSpecialistProfiles.js'
-import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase.js'
+import type { StringSpecialistProfile, SpecialistFeel, ExperienceSource, Confidence, SpecialistDimensionKey } from '../data/stringSpecialistProfiles.js'
 import { applyMapPlacement, isValidPlacement } from '../logic/mapPlacement.js'
-import type { Database } from '../types/database.js'
-
-type SpecialistProfileRow = Database['public']['Tables']['specialist_profiles']['Row']
-
-export type SpecialistSource = 'live' | 'fallback'
-
-export interface SpecialistFetchStatus {
-  at: string
-  source: SpecialistSource
-  acceptedCount: number
-  rejectedCount: number
-  rejectedReasons: string[]
-  fallbackReason?: string
-}
-
-export interface SpecialistFetchResult {
-  profiles: Record<string, StringSpecialistProfile>
-  status: SpecialistFetchStatus
-}
-
-let lastFetchStatus: SpecialistFetchStatus | null = null
-
-/** For the /debug/supabase page — reports the outcome of the most recent fetchSpecialistProfilesFromSupabase() call, if any has run yet this session. */
-export function getLastSpecialistFetchStatus(): SpecialistFetchStatus | null {
-  return lastFetchStatus
-}
-
-/**
- * What the site uses while the live profiles load, or when they can't be read.
- *
- * With Supabase configured (the live site) this is EMPTY: deleting hands-on data in the database
- * must really remove it from the recommendations — the built-in copy in the code never stands in
- * silently. Without Supabase (local development without .env.local) the built-in copy is used so
- * the site still works offline. Never mutated.
- */
-export function getLocalFallbackSpecialistProfiles(configured: boolean = isSupabaseConfigured): Record<string, StringSpecialistProfile> {
-  return configured ? NO_PROFILES : STRING_SPECIALIST_PROFILES
-}
-const NO_PROFILES: Record<string, StringSpecialistProfile> = Object.freeze({}) as Record<string, StringSpecialistProfile>
+import type { SpecialistProfileRow } from '../types/content.js'
 
 const VALID_FEEL: readonly SpecialistFeel[] = ['hard', 'medium', 'soft']
 const VALID_EXPERIENCE_SOURCE: readonly ExperienceSource[] = ['personal', 'club', 'stringing-observation', 'manufacturer', 'community', 'mixed']
@@ -177,67 +124,11 @@ export function mapSpecialistProfileRow(row: SpecialistProfileRow): SpecialistRo
   return { ok: true, stringId, profile: applyMapPlacement(profile) }
 }
 
-function fallbackResult(reason: string | undefined, rejectedCount = 0, rejectedReasons: string[] = []): SpecialistFetchResult {
-  const status: SpecialistFetchStatus = {
-    at: new Date().toISOString(),
-    source: 'fallback',
-    acceptedCount: 0,
-    rejectedCount,
-    rejectedReasons,
-    fallbackReason: reason,
-  }
-  lastFetchStatus = status
-  return { profiles: getLocalFallbackSpecialistProfiles(), status }
-}
-
-/**
- * Fetches specialist profiles from Supabase. Never throws and never
- * surfaces a user-facing error. Unlike the catalog, a live fetch that
- * succeeds is used AS-IS even if its coverage differs from the local
- * file — sparse coverage is expected, not a sign of corruption. Only a
- * fetch that fails outright (unreachable, misconfigured, or a query
- * error) falls back to the complete local file. Individual invalid rows
- * are skipped and logged rather than failing the whole fetch.
- */
-export async function fetchSpecialistProfilesFromSupabase(): Promise<SpecialistFetchResult> {
-  if (!isSupabaseConfigured) {
-    return fallbackResult('Supabase is not configured (missing VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY).')
-  }
-
-  let rows: SpecialistProfileRow[]
-  try {
-    const { data, error } = await getSupabaseClient().from('specialist_profiles').select('*')
-    if (error) {
-      console.warn('[specialistProfileService] Supabase specialist profile fetch failed, using local fallback:', error.message)
-      return fallbackResult(error.message)
-    }
-    rows = data ?? []
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    console.warn('[specialistProfileService] Supabase specialist profile fetch threw, using local fallback:', message)
-    return fallbackResult(message)
-  }
-
+export function mapSpecialistProfiles(rows: SpecialistProfileRow[]): Record<string, StringSpecialistProfile> {
   const profiles: Record<string, StringSpecialistProfile> = {}
-  const rejectedReasons: string[] = []
-
   for (const row of rows) {
     const result = mapSpecialistProfileRow(row)
     if (result.ok) profiles[result.stringId] = result.profile
-    else rejectedReasons.push(result.reason)
   }
-
-  if (rejectedReasons.length > 0) {
-    console.warn(`[specialistProfileService] ${rejectedReasons.length} specialist profile row(s) rejected:`, rejectedReasons)
-  }
-
-  const status: SpecialistFetchStatus = {
-    at: new Date().toISOString(),
-    source: 'live',
-    acceptedCount: Object.keys(profiles).length,
-    rejectedCount: rejectedReasons.length,
-    rejectedReasons,
-  }
-  lastFetchStatus = status
-  return { profiles, status }
+  return profiles
 }

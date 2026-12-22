@@ -5,9 +5,10 @@
 ```
 src/
   data/
-    strings.ts                  # Local string catalog — fallback/reference, not the live source once Supabase is configured
+    content.json                # All site data: strings, stock, specialist profiles, shops, prices
+    strings.ts                  # String types, and the catalog built from content.json
     quizQuestions.ts            # Quiz copy: question text, options, emoji
-    stringSpecialistProfiles.ts # Local specialist-profile fallback data
+    stringSpecialistProfiles.ts # Specialist-profile types, and Nick's own ratings (engine default)
     faqContent.ts                # FAQ questions/answers (plain data — imported by both the component and its test)
     contact.ts                   # Owner contact details + optional WhatsApp number
     legalConfig.ts                # Impressum/Datenschutz required fields — see docs/legal-setup.md
@@ -26,46 +27,49 @@ src/
     contactMessage.ts              # Builds the WhatsApp/email enquiry message
     comparisonViewPreference.ts    # Remembers Radar/Table/Feel-map choice for the session
     pricing.ts, units.ts, ...      # Small pure helpers
-  services/                        # Supabase read/write functions (one per table/feature)
-  hooks/                           # React hooks wrapping services with local-fallback behavior
+  services/                        # Map the data for the site and save edits (one per table/feature)
+  hooks/                           # React hooks that hand the data to the components
   components/
     admin/                         # Admin-only CRUD UI, isolated from the public shell
     legal/                         # Impressum/Datenschutz pages, isolated from the public shell
     (everything else)              # Public site UI
   lib/
-    supabase.ts                    # Typed Supabase client (anon key only)
-    auth.ts                        # Sign-in/sign-out helpers for the admin area
-supabase/migrations/                # Database schema + Row Level Security policies
-scripts/                            # Test suites (testX.ts) and one-off admin/migration scripts
+    content.ts                     # content.json, typed
+    contentCheck.ts                # Rules the data must meet (checked before every save and in tests)
+    githubStore.ts                 # Admin area: read, save, publish and discard through GitHub
+public/string-images/               # Packet pictures, one folder per string
+scripts/                            # Test suites (testX.ts) and reports
 docs/                                # This file and its siblings
 ```
 
-## The local-fallback pattern
+## Data and saving
 
-Every piece of Supabase-backed data follows the same shape, established
-starting with the catalog and repeated for inventory and specialist
-profiles:
+`src/data/content.json` holds everything that is edited in the admin
+area. It is built into the site, so visitors make no data requests and
+there is no second copy that could get out of date.
 
-1. The page renders instantly from the local `src/data/*.ts` file —
-   no loading spinner, no flicker.
-2. The live data is fetched from Supabase in the background.
-3. If the fetch succeeds and (for the catalog specifically) is complete,
-   it replaces the fallback. If it fails, is misconfigured, or (catalog
-   only) is missing a known string, the local fallback keeps being used
-   — silently, with a console warning, never a visible error on the
-   public site.
+The admin area saves through the GitHub API, in two steps, because
+`main` only accepts pull requests:
 
-The catalog's fallback rule is intentionally stricter than specialist
-profiles': a half-broken catalog should never reach visitors (all-or-
-nothing), whereas most strings legitimately have no specialist profile
-at all, so a successful-but-sparse fetch is used exactly as returned.
+1. **Save** adds one commit to the branch `admin-edits`. Nothing changes
+   on the site. If somebody else saved in the meantime, the edit is
+   applied to their version.
+2. **Publish** opens a pull request from that branch and squash-merges
+   it. The deploy workflow then rebuilds the site.
+
+`checkContent()` runs before every save and as a test, and stands in for
+the database's constraints: valid values, unique ids, no rows pointing
+nowhere. The history of the file is the backup: to undo an edit, revert
+its commit.
+
+This repository is public. Don't put anything in `content.json` that
+visitors shouldn't be able to read, such as exact stock counts.
 
 ## Recommendation engine isolation
 
 `recommendStrings(answers, pool?, specialistProfiles?)` — both `pool` and
-`specialistProfiles` are optional parameters defaulting to the local
-fallback data. The engine itself never imports Supabase or calls a
-service function; every caller (the live UI, via `useStringPool()` /
+`specialistProfiles` are optional parameters with defaults.
+The engine itself never calls a service function; every caller (the live UI, via `useStringPool()` /
 `useSpecialistProfiles()`) decides what to pass in. This is what makes
 the manufacturer-only data-source toggle possible without touching the
 engine: passing `{}` for `specialistProfiles` reproduces exactly the
@@ -85,7 +89,7 @@ Pages serves the exact same `index.html` for every path, and a hash
 fragment is never sent to the server — so every route above is really the
 same document, distinguished only client-side. This has real
 consequences documented elsewhere: `public/robots.txt`/`sitemap.xml`
-only list the root URL (see `docs/deployment.md`), and a shared
+only list the root URL and the string pages (see `docs/deployment.md`), and a shared
 `#result/<encoded>` link falls back to the site's generic Open Graph
 preview rather than one describing that specific result — there's no
 server to generate a per-result preview for.

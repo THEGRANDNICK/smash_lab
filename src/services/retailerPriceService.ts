@@ -1,35 +1,11 @@
-// Phase 7: the ONLY place that queries Supabase for retailer listing
-// (public.retailer_prices) data. Components never call Supabase directly —
-// they consume the plain Record<string, RetailerListing[]> this module
-// (via hooks/useRetailerPrices.ts) produces, already joined with retailer
-// metadata (name, logo, active status) from retailerService.ts.
-//
-// Retailer data is purely presentational. It is NEVER passed to
-// logic/recommendationEngine.ts — recommendStrings()'s signature has no
-// retailer parameter at all, so there is nothing to inject and nothing for
-// the engine to depend on. See scripts/testRetailers.ts's isolation tests.
-//
-// Like specialist profiles (Phase 6) and unlike the catalog (Phase 4),
-// retailer data has NO completeness gate: most strings legitimately have
-// zero listings, which is normal, not corruption. A live fetch that
-// succeeds is used exactly as returned; only a fetch that fails outright
-// (network/config/error) results in an empty map (no purchase options
-// shown anywhere) plus a recorded diagnostic failure — there is no local
-// fallback dataset, because no real local retailer data exists to fall
-// back to (inventing one would misrepresent real prices to users).
-//
-// Public visibility rule: a listing whose retailer is inactive is hidden
-// from this read path entirely (never appears in listingsByStringId) —
-// the admin's retailerListingAdminService.ts sees every listing
-// regardless of retailer active status, since admins still need to view
-// and edit those listings.
+// Where to buy each string (content.json, table "retailer_prices"), joined with its shop.
+// Display only, never passed to the recommendation engine (see scripts/testRetailers.ts).
+// Listings of an inactive shop are hidden here; the admin area still shows them.
 
-import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase.js'
-import type { Database, RetailerAvailabilityStatus, RetailerCurrency, RetailerPackageType } from '../types/database.js'
+import type { Content, RetailerPriceRow, RetailerAvailabilityStatus, RetailerCurrency, RetailerPackageType } from '../types/content.js'
 import { isFiniteNumber, hasDecimalPrecision, SAFE_URL_PATTERN } from './catalogService.js'
-import { fetchRetailersFromSupabase, type Retailer } from './retailerService.js'
+import { mapRetailerRow, type Retailer } from './retailerService.js'
 
-type RetailerPriceRow = Database['public']['Tables']['retailer_prices']['Row']
 
 export const RETAILER_CURRENCIES: readonly RetailerCurrency[] = ['EUR']
 export const RETAILER_AVAILABILITY_STATUSES: readonly RetailerAvailabilityStatus[] = [
@@ -86,31 +62,6 @@ export interface RetailerListing {
   notes: string | null
   lastCheckedAt: string | null
   updatedAt: string
-}
-
-export type RetailerSource = 'live' | 'unavailable'
-
-export interface RetailerFetchStatus {
-  at: string
-  source: RetailerSource
-  acceptedCount: number
-  rejectedCount: number
-  rejectedReasons: string[]
-  /** Listings whose retailer resolved fine but is inactive — hidden from the public site by design, not an error. */
-  hiddenInactiveCount: number
-  fallbackReason?: string
-}
-
-export interface RetailerFetchResult {
-  listingsByStringId: Record<string, RetailerListing[]>
-  status: RetailerFetchStatus
-}
-
-let lastFetchStatus: RetailerFetchStatus | null = null
-
-/** For the /debug/supabase page — reports the outcome of the most recent fetchRetailerPricesFromSupabase() call, if any has run yet this session. */
-export function getLastRetailerFetchStatus(): RetailerFetchStatus | null {
-  return lastFetchStatus
 }
 
 export type RetailerRowValidation = { ok: true; item: RetailerListing } | { ok: false; reason: string }
@@ -343,7 +294,7 @@ export interface RetailerDiagnostics {
   packageTypeCounts: Record<string, number>
 }
 
-/** Aggregates every listing diagnostic the /debug/supabase page (and its regression tests) need, from the already-fetched (public, active-retailer-only) listings map plus the full set of known catalog ids (so "strings without any listing" can be reported — a listings map alone can't distinguish "zero listings" from "string doesn't exist"). Retailer-entity diagnostics (active/inactive counts, etc.) live in retailerService.ts's counterpart, computed from the full (unfiltered) admin fetch. */
+/** Aggregates every listing diagnostic the admin dashboard needs, from the already-fetched (public, active-retailer-only) listings map plus the full set of known catalog ids (so "strings without any listing" can be reported — a listings map alone can't distinguish "zero listings" from "string doesn't exist"). Retailer-entity diagnostics (active/inactive counts, etc.) live in retailerService.ts's counterpart, computed from the full (unfiltered) admin fetch. */
 export function summarizeRetailerDiagnostics(listingsByStringId: Record<string, RetailerListing[]>, catalogIds: readonly string[]): RetailerDiagnostics {
   const all = Object.values(listingsByStringId).flat()
   const currencyCounts: Record<string, number> = {}
@@ -367,89 +318,18 @@ export function summarizeRetailerDiagnostics(listingsByStringId: Record<string, 
   }
 }
 
-function fallbackResult(reason: string | undefined, rejectedCount = 0, rejectedReasons: string[] = []): RetailerFetchResult {
-  const status: RetailerFetchStatus = {
-    at: new Date().toISOString(),
-    source: 'unavailable',
-    acceptedCount: 0,
-    rejectedCount,
-    rejectedReasons,
-    hiddenInactiveCount: 0,
-    fallbackReason: reason,
+/** Every listing the public site shows, by string id. Invalid rows are left out (checkContent() reports them before they get here). */
+export function publicListings(content: Pick<Content, 'retailers' | 'retailer_prices'>): Record<string, RetailerListing[]> {
+  const shops = new Map<number, Retailer>()
+  for (const row of content.retailers) {
+    const result = mapRetailerRow(row)
+    if (result.ok) shops.set(row.id, result.retailer)
   }
-  lastFetchStatus = status
-  return { listingsByStringId: {}, status }
-}
-
-/**
- * Fetches every VISIBLE retailer listing from Supabase — visible meaning
- * both structurally valid and belonging to an active retailer. Never
- * throws and never surfaces a user-facing error — a failure simply means
- * no purchase options are shown anywhere (the rest of the site is
- * unaffected). Individual invalid rows are skipped and logged rather than
- * failing the whole fetch. If the retailers fetch itself fails, this
- * short-circuits to the same "unavailable" fallback without even querying
- * listings — without retailer data there is no safe way to join names/logos
- * or check active status, so guessing would be worse than showing nothing.
- */
-export async function fetchRetailerPricesFromSupabase(): Promise<RetailerFetchResult> {
-  if (!isSupabaseConfigured) {
-    return fallbackResult('Supabase is not configured (missing VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY).')
+  const byString: Record<string, RetailerListing[]> = {}
+  for (const row of content.retailer_prices) {
+    const result = mapRetailerPriceRow(row, shops.get(row.retailer_id))
+    if (result.ok && result.item.retailerActive) (byString[result.item.stringId] ??= []).push(result.item)
   }
-
-  const retailersResult = await fetchRetailersFromSupabase()
-  if (retailersResult.status.source === 'unavailable') {
-    return fallbackResult(`retailer entities unavailable: ${retailersResult.status.fallbackReason ?? 'unknown reason'}`)
-  }
-
-  let rows: RetailerPriceRow[]
-  try {
-    const { data, error } = await getSupabaseClient().from('retailer_prices').select('*')
-    if (error) {
-      console.warn('[retailerPriceService] Supabase retailer listing fetch failed, no purchase options will be shown:', error.message)
-      return fallbackResult(error.message)
-    }
-    rows = data ?? []
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    console.warn('[retailerPriceService] Supabase retailer listing fetch threw, no purchase options will be shown:', message)
-    return fallbackResult(message)
-  }
-
-  const listingsByStringId: Record<string, RetailerListing[]> = {}
-  const rejectedReasons: string[] = []
-  let hiddenInactiveCount = 0
-
-  for (const row of rows) {
-    const retailer = retailersResult.retailersById[row.retailer_id]
-    const result = mapRetailerPriceRow(row, retailer)
-    if (!result.ok) {
-      rejectedReasons.push(result.reason)
-      continue
-    }
-    if (!result.item.retailerActive) {
-      hiddenInactiveCount++
-      continue
-    }
-    ;(listingsByStringId[result.item.stringId] ??= []).push(result.item)
-  }
-
-  for (const stringId of Object.keys(listingsByStringId)) {
-    listingsByStringId[stringId] = orderRetailerListings(listingsByStringId[stringId])
-  }
-
-  if (rejectedReasons.length > 0) {
-    console.warn(`[retailerPriceService] ${rejectedReasons.length} retailer listing row(s) rejected:`, rejectedReasons)
-  }
-
-  const status: RetailerFetchStatus = {
-    at: new Date().toISOString(),
-    source: 'live',
-    acceptedCount: rows.length - rejectedReasons.length - hiddenInactiveCount,
-    rejectedCount: rejectedReasons.length,
-    rejectedReasons,
-    hiddenInactiveCount,
-  }
-  lastFetchStatus = status
-  return { listingsByStringId, status }
+  for (const id of Object.keys(byString)) byString[id] = orderRetailerListings(byString[id])
+  return byString
 }

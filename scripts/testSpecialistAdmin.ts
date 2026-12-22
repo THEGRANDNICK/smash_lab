@@ -2,10 +2,8 @@
 // validation/mapping) and the public read-path's row validation. Plain
 // assertions via node:assert/strict, run directly with tsx — matching
 // scripts/testCatalogAdmin.ts's style. No network calls: these test the
-// pure validation/mapping logic only. The actual Supabase CRUD calls
-// (upsertSpecialistProfile/deleteSpecialistProfile/fetchAdminSpecialistList)
-// require a real or local Postgres+PostgREST instance and were verified
-// separately through manual/integration testing — see the Phase 6 report.
+// pure validation/mapping logic only. Saving is tested in
+// src/lib/githubStore.test.ts.
 //
 // Run: npm run test:specialist-admin
 
@@ -18,9 +16,8 @@ import {
   type SpecialistFormInput,
 } from '../src/services/specialistAdminService.js'
 import { mapSpecialistProfileRow } from '../src/services/specialistProfileService.js'
-import type { Database } from '../src/types/database.js'
 
-type SpecialistProfileRow = Database['public']['Tables']['specialist_profiles']['Row']
+import type { SpecialistProfileRow } from '../src/types/content.js'
 
 let passed = 0
 let failed = 0

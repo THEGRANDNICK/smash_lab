@@ -8,6 +8,7 @@ import {
   type ValidationContext,
   type ValidatedCatalogPayload,
 } from '../../services/catalogAdminService'
+import { resolveImageUrl } from '../../services/catalogService'
 
 interface CatalogStringFormProps {
   mode: 'create' | 'edit'
@@ -187,7 +188,7 @@ export default function CatalogStringForm({ mode, initial, context, saving, save
           <TextField label="Product URL" value={input.productUrl} onChange={(v) => set('productUrl', v)} error={errors.productUrl} disabled={saving} placeholder="https://…" />
           <div>
             <TextField label="Image URL" value={input.imageUrl} onChange={(v) => set('imageUrl', v)} error={errors.imageUrl} disabled={saving} placeholder="https://…" />
-            {input.imageUrl.trim() !== '' && <ImagePreview url={input.imageUrl.trim()} />}
+            {input.imageUrl.trim() !== '' && <ImagePreview url={resolveImageUrl(input.imageUrl.trim())} />}
           </div>
           <div>
             <TextField
@@ -419,7 +420,7 @@ function ImagePreview({ url }: { url: string }) {
   if (broken) {
     return (
       <div className="mt-2 flex items-center gap-2 rounded-lg border-2 border-dashed border-court-900/15 dark:border-white/15 px-3 py-2 text-xs text-ink-700/70 dark:text-shuttle-100/50">
-        <span aria-hidden="true">🖼️</span> Image couldn't be loaded — check the URL.
+        <span aria-hidden="true">🖼️</span> Image couldn't be loaded. A newly imported picture shows here after publishing.
       </div>
     )
   }

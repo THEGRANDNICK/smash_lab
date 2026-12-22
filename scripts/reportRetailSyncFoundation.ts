@@ -52,4 +52,4 @@ for (const [index, draft] of drafts.entries()) {
   console.log('')
 }
 
-console.log(`Done. ${drafts.length} in-memory candidate draft(s) produced. Nothing was written to Supabase; nothing was persisted.`)
+console.log(`Done. ${drafts.length} in-memory candidate draft(s) produced. Nothing was saved.`)

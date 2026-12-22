@@ -5,7 +5,6 @@ import type { StockLevel } from '../../data/strings'
 import {
   STOCK_STATUS_OPTIONS,
   PACKAGE_TYPE_OPTIONS,
-  parseQuantityInput,
   normalizeOptionalText,
   updateInventoryRow,
   type AdminInventoryRow,
@@ -23,44 +22,31 @@ type RowState = 'viewing' | 'editing' | 'saving'
 export default function InventoryAdminRow({ row, onSaved }: InventoryAdminRowProps) {
   const [state, setState] = useState<RowState>('viewing')
   const [stockStatus, setStockStatus] = useState<StockLevel>(row.stockStatus)
-  const [quantityText, setQuantityText] = useState(row.quantity == null ? '' : String(row.quantity))
   const [packageType, setPackageType] = useState<PackageType>(row.packageType)
   const [color, setColor] = useState(row.color ?? '')
   const initialPair = parseLegacyHybridPair(row.color ?? undefined)
   const [mainColorText, setMainColorText] = useState(initialPair?.main ?? '')
   const [crossColorText, setCrossColorText] = useState(initialPair?.cross ?? '')
-  const [notes, setNotes] = useState(row.notes ?? '')
-  const [validationError, setValidationError] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [savedFlash, setSavedFlash] = useState(false)
 
   function startEditing() {
     setStockStatus(row.stockStatus)
-    setQuantityText(row.quantity == null ? '' : String(row.quantity))
     setPackageType(row.packageType)
     setColor(row.color ?? '')
     const pair = parseLegacyHybridPair(row.color ?? undefined)
     setMainColorText(pair?.main ?? '')
     setCrossColorText(pair?.cross ?? '')
-    setNotes(row.notes ?? '')
-    setValidationError(null)
     setSaveError(null)
     setState('editing')
   }
 
   function cancelEditing() {
     setState('viewing')
-    setValidationError(null)
     setSaveError(null)
   }
 
   async function save() {
-    const parsedQuantity = parseQuantityInput(quantityText)
-    if (!parsedQuantity.ok) {
-      setValidationError(parsedQuantity.error)
-      return
-    }
-    setValidationError(null)
     setSaveError(null)
     setState('saving')
 
@@ -76,10 +62,8 @@ export default function InventoryAdminRow({ row, onSaved }: InventoryAdminRowPro
 
     const patch: InventoryUpdateInput = {
       stockStatus,
-      quantity: parsedQuantity.value,
       packageType,
       color: normalizeOptionalText(resolvedColor),
-      notes: normalizeOptionalText(notes),
     }
 
     const result = await updateInventoryRow(row.stringId, patch)
@@ -111,8 +95,7 @@ export default function InventoryAdminRow({ row, onSaved }: InventoryAdminRowPro
 
       {!isEditing ? (
         <>
-          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm mb-4">
-            <Field label="Quantity" value={row.quantity == null ? '—' : String(row.quantity)} />
+          <dl className="grid grid-cols-2 gap-3 text-sm mb-4">
             <Field label="Package" value={row.packageType} />
             <div>
               <dt className="text-xs font-semibold uppercase tracking-wide text-ink-700/70 dark:text-shuttle-100/50">Color</dt>
@@ -120,7 +103,6 @@ export default function InventoryAdminRow({ row, onSaved }: InventoryAdminRowPro
                 <InventoryColorPreview row={row} />
               </dd>
             </div>
-            <Field label="Notes" value={row.notes || '—'} />
           </dl>
           <div className="flex items-center justify-between gap-3">
             <p className="text-xs text-ink-700/70 dark:text-shuttle-100/60">Updated {new Date(row.updatedAt).toLocaleString()}</p>
@@ -153,19 +135,6 @@ export default function InventoryAdminRow({ row, onSaved }: InventoryAdminRowPro
                   </option>
                 ))}
               </select>
-            </label>
-
-            <label className="block text-sm">
-              <span className="block font-semibold text-ink-900 dark:text-shuttle-50 mb-1">Quantity</span>
-              <input
-                type="text"
-                inputMode="numeric"
-                value={quantityText}
-                onChange={(e) => setQuantityText(e.target.value)}
-                disabled={state === 'saving'}
-                placeholder="e.g. 3"
-                className="focus-ring w-full rounded-lg border-2 border-court-900/10 dark:border-white/15 card-stock px-3 py-2 text-ink-900 dark:text-shuttle-50 disabled:opacity-60"
-              />
             </label>
 
             <label className="block text-sm">
@@ -225,23 +194,6 @@ export default function InventoryAdminRow({ row, onSaved }: InventoryAdminRowPro
             )}
           </div>
 
-          <label className="block text-sm">
-            <span className="block font-semibold text-ink-900 dark:text-shuttle-50 mb-1">Notes</span>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              disabled={state === 'saving'}
-              rows={2}
-              placeholder="optional"
-              className="focus-ring w-full rounded-lg border-2 border-court-900/10 dark:border-white/15 card-stock px-3 py-2 text-ink-900 dark:text-shuttle-50 disabled:opacity-60"
-            />
-          </label>
-
-          {validationError && (
-            <p role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">
-              {validationError}
-            </p>
-          )}
           {saveError && (
             <p role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">
               Save failed: {saveError}
