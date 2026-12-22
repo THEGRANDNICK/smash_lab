@@ -24,7 +24,7 @@ type Phase = 'quiz' | 'calculating' | 'result'
 interface StringFinderProps {
   onExit: () => void
   onCompare: () => void
-  /** Defaults to the full static catalog when omitted — pass the live, Supabase-merged array from useStringPool() to reflect current stock. */
+  /** Defaults to the full static catalog when omitted — pass the array from useStringPool() to reflect current stock. */
   pool?: StringItem[]
 }
 
@@ -189,7 +189,7 @@ export default function StringFinder({ onExit, onCompare, pool }: StringFinderPr
         <button
           type="button"
           onClick={stepIndex === 0 ? handleExit : handleBack}
-          className="focus-ring text-sm font-semibold text-ink-700/70 dark:text-shuttle-100/70 hover:text-ink-900 dark:hover:text-shuttle-50 flex items-center gap-1 cursor-pointer"
+          className="btn-text focus-ring text-ink-700/70 dark:text-shuttle-100/70 hover:text-ink-900 dark:hover:text-shuttle-50 gap-1"
         >
           {stepIndex === 0 ? '← Exit' : '← Back'}
         </button>
@@ -197,7 +197,7 @@ export default function StringFinder({ onExit, onCompare, pool }: StringFinderPr
         <button
           type="button"
           onClick={() => handleSkip(currentStepId)}
-          className="focus-ring text-sm font-semibold text-ink-700/80 dark:text-shuttle-100/80 hover:text-ink-900 dark:hover:text-shuttle-50 cursor-pointer"
+          className="btn-text focus-ring text-ink-700/80 dark:text-shuttle-100/80 hover:text-ink-900 dark:hover:text-shuttle-50 cursor-pointer"
         >
           Skip →
         </button>
@@ -248,12 +248,12 @@ function StepContent({ stepId, answers, onToggle, onContinue }: StepContentProps
 
 function ContinueButton({ onClick, disabled, selectedCount, label }: { onClick: () => void; disabled?: boolean; selectedCount?: number; label?: string }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 mt-6 px-4 py-3 bg-gradient-to-t from-shuttle-50 via-shuttle-50/95 to-shuttle-50/0 dark:from-[#1e201f] dark:via-[#1e201f]/95 dark:to-[#1e201f]/0 sm:static sm:mx-0 sm:p-0 sm:bg-none">
+    <div className="sticky bottom-0 z-10 -mx-4 mt-6 px-4 py-3 bg-gradient-to-t from-shuttle-50 via-shuttle-50/95 to-shuttle-50/0 dark:from-charcoal dark:via-charcoal/95 dark:to-charcoal/0 sm:static sm:mx-0 sm:p-0 sm:bg-none">
       <button
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className="focus-ring w-full sm:w-auto rounded-full bg-shuttle-500 hover:bg-shuttle-600 disabled:opacity-40 disabled:cursor-not-allowed text-court-900 font-bold px-6 py-3 transition-colors cursor-pointer"
+        className="btn btn-primary focus-ring w-full sm:w-auto"
       >
         {label ?? `Continue${selectedCount ? ` (${selectedCount} selected)` : ''}`}
       </button>

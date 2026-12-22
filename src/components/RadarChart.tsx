@@ -133,7 +133,7 @@ export default function RadarChart({ series, size = 220, showValues = false, max
               const raw = s.values[axis.key]
               if (raw == null) return null
               const { x, y } = pointAt(i, radarRatio(raw), center, radius)
-              return <circle key={axis.key} cx={x} cy={y} r={2.2} className={`${s.strokeClassName} fill-white dark:fill-[#1e201f]`} strokeWidth={1.5} />
+              return <circle key={axis.key} cx={x} cy={y} r={2.2} className={`${s.strokeClassName} fill-white dark:fill-charcoal`} strokeWidth={1.5} />
             })}
           </g>
         ))}
@@ -148,7 +148,7 @@ export default function RadarChart({ series, size = 220, showValues = false, max
               x={x}
               y={y + dy}
               textAnchor={anchor}
-              className="fill-ink-700/70 dark:fill-shuttle-100/70 text-[9px] font-medium"
+              className="fill-ink-700/70 dark:fill-shuttle-100/70 text-[11px] font-medium"
               aria-hidden="true"
             >
               {axis.emoji} {axis.shortLabel}
@@ -165,7 +165,7 @@ export default function RadarChart({ series, size = 220, showValues = false, max
             const ratio = radarRatio(raw)
             const { x, y } = pointAt(i, ratio, center, radius)
             return (
-              <text key={axis.key} x={x} y={y - 6} textAnchor="middle" className="fill-ink-900 dark:fill-shuttle-50 text-[9px] font-semibold tabular-nums" aria-hidden="true">
+              <text key={axis.key} x={x} y={y - 6} textAnchor="middle" className="fill-ink-900 dark:fill-shuttle-50 text-[11px] font-semibold tabular-nums" aria-hidden="true">
                 {formatMetricValue(raw)}
               </text>
             )
@@ -178,7 +178,7 @@ export default function RadarChart({ series, size = 220, showValues = false, max
             const { anchor, dy } = labelAnchor(i)
             const valueDy = dy >= 0 ? dy + 11 : dy - 11
             return (
-              <text key={`${axis.key}-values`} x={x} y={y + valueDy} textAnchor={anchor} className="text-[9px] font-bold tabular-nums" aria-hidden="true">
+              <text key={`${axis.key}-values`} x={x} y={y + valueDy} textAnchor={anchor} className="text-[11px] font-bold tabular-nums" aria-hidden="true">
                 {series.map((s, idx) => (
                   <tspan key={s.id} className={RADAR_COMPARE_COLORS[idx]?.svgTextClassName} dx={idx === 0 ? 0 : 6}>
                     {formatMetricValue(s.values[axis.key])}

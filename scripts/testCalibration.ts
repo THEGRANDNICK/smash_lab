@@ -13,7 +13,7 @@
 // Run: npm run test:calibration
 
 import assert from 'node:assert/strict'
-import { strings as localCatalog } from '../src/data/strings.js'
+import { strings as localCatalog } from './fixtures/catalog.js'
 import { STRING_SPECIALIST_PROFILES } from '../src/data/stringSpecialistProfiles.js'
 import { recommendStrings, buildPreferenceProfile, buildSpecialistWeights, scoreString, type ScoredString } from '../src/logic/recommendationEngine.js'
 import type { QuizAnswers } from '../src/logic/types.js'

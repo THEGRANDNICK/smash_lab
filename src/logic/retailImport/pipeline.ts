@@ -1,6 +1,6 @@
 // Phase 13A — orchestration. Wires search -> parse -> normalize ->
 // candidate-draft together for any RetailerAdapter. Nothing here writes
-// to Supabase or persists anything — the returned drafts are plain,
+// or persists anything — the returned drafts are plain,
 // in-memory data.
 
 import { buildImportCandidateDraft } from './candidateDraft.js'

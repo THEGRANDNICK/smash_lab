@@ -6,8 +6,7 @@ import HomeBasics from './components/HomeBasics'
 import StringComparison from './components/StringComparison'
 import Footer from './components/Footer'
 import SavedSetupBanner from './components/SavedSetupBanner'
-import DevSupabaseDebugPage from './components/SupabaseDebugPage'
-// Lazy-loaded: the admin area (forms, map placer, Supabase auth UI) is never needed by visitors,
+// Lazy-loaded: the admin area (forms, map placer, saving to GitHub) is never needed by visitors,
 // so it stays out of the main bundle and only downloads when #admin is opened.
 const AdminApp = lazy(() => import('./components/admin/AdminApp'))
 // Loaded when opened, not on the first visit: keeps the start page light on phones.
@@ -29,7 +28,7 @@ import { buildStringPageMeta, buildStringsIndexMeta, stringPagePath } from './lo
 
 const BASE = import.meta.env.BASE_URL
 
-type View = 'home' | 'finder' | 'compare' | 'knowledge' | 'workshop' | 'debug' | 'admin' | 'impressum' | 'datenschutz' | 'result' | 'string' | 'notFound'
+type View = 'home' | 'finder' | 'compare' | 'knowledge' | 'workshop' | 'admin' | 'impressum' | 'datenschutz' | 'result' | 'string' | 'notFound'
 
 /** The string shown on a real string page (…/strings/<id>/), or from an old "#string/<id>" link. */
 function getStringIdFromLocation(): string {
@@ -108,8 +107,8 @@ function viewFromHash(): View {
   if (hash.startsWith('result/')) return 'result'
   if (hash.startsWith('string/')) return 'string'
   // Not linked from the public nav — a direct URL is the entry point.
-  // Security is enforced by Supabase Auth + RLS inside AdminApp, not by
-  // this route being hard to find.
+  // Security: nothing can be saved without a GitHub token (lib/githubStore.ts);
+  // this route being hard to find is not a protection.
   if (
     hash === 'admin' ||
     hash === 'admin/dashboard' ||
@@ -118,14 +117,9 @@ function viewFromHash(): View {
     hash === 'admin/specialists' ||
     hash === 'admin/retailers' ||
     hash === 'admin/retailer-listings' ||
-    hash === 'admin/imports' ||
-    hash === 'admin/feedback'
+    hash === 'admin/imports'
   )
     return 'admin'
-  // Dev-only diagnostic route — import.meta.env.DEV is statically replaced
-  // by Vite, so this branch (and the SupabaseDebugPage import) is dead
-  // code eliminated from production builds entirely.
-  if (import.meta.env.DEV && hash === 'debug-supabase') return 'debug'
   return 'home'
 }
 
@@ -192,8 +186,8 @@ function App() {
 
   // The admin area is deliberately isolated from the public Nav/Footer —
   // it has its own header (Inventory / Return to public site / Log out)
-  // inside AdminApp. Real protection is Supabase Auth + RLS, handled
-  // entirely inside AdminApp; this route split is just presentation.
+  // inside AdminApp. Saving needs a GitHub token (lib/githubStore.ts);
+  // this route split is just presentation.
   if (view === 'admin') {
     return (
       <ErrorBoundary area="The admin area">
@@ -252,7 +246,7 @@ function App() {
                     <button
                       type="button"
                       onClick={() => goTo('finder')}
-                      className="focus-ring mt-6 rounded-full bg-shuttle-500 hover:bg-shuttle-600 text-court-900 font-bold px-6 py-3 transition-colors cursor-pointer"
+                      className="btn btn-primary focus-ring mt-6"
                     >
                       Find my string
                     </button>
@@ -277,10 +271,10 @@ function App() {
             <h1 className="font-display text-2xl font-bold text-ink-900 dark:text-shuttle-50">This page doesn't exist</h1>
             <p className="mt-2 text-ink-700/70 dark:text-shuttle-100/70">The link may be mistyped or outdated. Find your string with the quiz, or browse the full lineup.</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <button type="button" onClick={() => goTo('finder')} className="focus-ring rounded-full bg-shuttle-500 hover:bg-shuttle-600 text-court-900 font-bold px-6 py-3 cursor-pointer">
+              <button type="button" onClick={() => goTo('finder')} className="btn btn-primary focus-ring">
                 Find my string
               </button>
-              <button type="button" onClick={() => goTo('compare')} className="focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 font-semibold px-6 py-3 text-ink-900 dark:text-shuttle-50 cursor-pointer">
+              <button type="button" onClick={() => goTo('compare')} className="btn btn-outline focus-ring">
                 Browse strings
               </button>
             </div>
@@ -307,7 +301,7 @@ function App() {
               <button
                 type="button"
                 onClick={() => goTo('finder')}
-                className="focus-ring rounded-full bg-shuttle-500 hover:bg-shuttle-600 text-court-900 font-bold px-6 py-3 transition-colors cursor-pointer"
+                className="btn btn-primary focus-ring"
               >
                 Find my string
               </button>
@@ -315,7 +309,6 @@ function App() {
           </div>
         )}
 
-        {view === 'debug' && import.meta.env.DEV && <DevSupabaseDebugPage />}
         </Suspense>
       </main>
 

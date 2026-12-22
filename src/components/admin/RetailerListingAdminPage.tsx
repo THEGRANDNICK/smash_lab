@@ -10,7 +10,7 @@ import {
   type RetailerOption,
 } from '../../services/retailerListingAdminService'
 import { AVAILABILITY_LABELS, RETAILER_AVAILABILITY_STATUSES } from '../../services/retailerPriceService'
-import type { RetailerAvailabilityStatus } from '../../types/database'
+import type { RetailerAvailabilityStatus } from '../../types/content'
 
 type LoadState = 'loading' | 'loaded' | 'error'
 type SortOption = 'string' | 'retailer' | 'price' | 'lastChecked'

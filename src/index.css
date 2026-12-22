@@ -48,10 +48,78 @@
   --color-ink-900: #10151a;
   --color-ink-700: #2a333b;
 
+  /* Named roles, so components never carry hex values. */
+  --color-charcoal: #1e201f; /* page ground at night */
+  --color-card: #fffaf0; /* card stock */
+  --color-tape: #f3e3b5; /* masking tape, court lines */
+  --color-frame: #d5523b; /* the red racket frame */
+  --color-reel: #ef7410; /* string reel; racket A in a comparison */
+  --color-rival: #2f63c9; /* racket B in a comparison */
+
+  /* Secondary text is 13px, not Tailwind's 12px. */
+  --text-xs: 0.8125rem;
+
   --animate-float: float 6s ease-in-out infinite;
   --animate-drift: drift 3.2s ease-in-out infinite;
   --animate-shimmer: shimmer 2.4s linear infinite;
 }
+
+/* Controls (docs/DESIGN.md): yellow = the action, green = selected, outline = everything else.
+   In the components layer, so a utility on the element still wins. */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: var(--color-shuttle-500);
+    color: var(--color-court-900);
+    font-weight: 700;
+  }
+  .btn-primary:hover { background: var(--color-shuttle-400); }
+  .btn-outline { border: 2px solid var(--control-line); }
+  .btn-outline:hover { border-color: var(--color-shuttle-500); }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.5rem;
+    padding: 0.25rem 0.875rem;
+    border: 2px solid var(--control-line);
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip:hover { border-color: var(--color-shuttle-500); }
+  .chip[aria-pressed='true'] {
+    border-color: var(--color-court-700);
+    background: var(--color-court-700);
+    color: #fff;
+  }
+  .btn:disabled,
+  .chip:disabled { opacity: 0.4; cursor: not-allowed; }
+  /* A quiet action: looks like a link, still a full-size target. */
+  .btn-text {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+:root { --control-line: rgba(11, 61, 46, 0.2); }
+:root[data-theme='dark'] { --control-line: rgba(255, 255, 255, 0.25); }
 
 @keyframes float {
   0%, 100% { transform: translateY(0) rotate(-3deg); }
@@ -599,7 +667,7 @@ body {
   border-radius: 2px;
   background: rgba(11, 61, 46, 0.75);
   color: #f3e3b5;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;

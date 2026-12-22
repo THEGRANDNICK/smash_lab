@@ -13,8 +13,7 @@ dist-ssr
 test-results
 *.local
 
-# Environment variables — never commit real Supabase credentials.
-# .env.example is tracked and contains placeholders only.
+# Environment variables
 .env
 .env.local
 .env.*.local

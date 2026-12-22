@@ -1,32 +1,13 @@
-// Phase 7: admin-only retailer ENTITY CRUD (name, logo, website, country,
-// active). This is the ONLY place the Retailers admin UI touches
-// Supabase for retailer entities — components never call
-// getSupabaseClient() directly. Every call runs through the caller's
-// normal authenticated Supabase session; there is no service-role key
-// anywhere in this file. RLS is the only thing that decides whether a
-// write actually succeeds.
-//
-// Retailer LISTING admin (create/edit/delete a string's retailer_prices
-// row) lives in retailerListingAdminService.ts, kept deliberately
-// separate — a listing always selects an EXISTING retailer by id, it
-// never creates one implicitly.
-//
-// Deletion policy: prefer deactivation. A retailer with at least one
-// listing cannot be deleted — the database's own FK (retailer_prices.
-// retailer_id references retailers(id), default NO ACTION/RESTRICT
-// behavior) is the real enforcement; this service checks first so the
-// admin sees a friendly, specific message instead of a raw Postgres
-// foreign-key-violation error.
+// Shop editing in the admin area (name, logo, website, country, active). Reads and saves through
+// lib/githubStore.ts. Which strings a shop sells is retailerListingAdminService.ts.
+// A shop that still has listings can't be deleted, only deactivated.
 
-import { getSupabaseClient } from '../lib/supabase.js'
-import type { Database } from '../types/database.js'
+import { changeContent, readContent } from '../lib/githubStore.js'
+import type { RetailerInsert, RetailerRow, RetailerUpdate } from '../types/content.js'
+import { attempt, type AdminResult } from './adminResult.js'
 import { SAFE_URL_PATTERN } from './catalogService.js'
 
-type RetailerRow = Database['public']['Tables']['retailers']['Row']
-type RetailerInsert = Database['public']['Tables']['retailers']['Insert']
-type RetailerUpdate = Database['public']['Tables']['retailers']['Update']
-
-export type AdminResult<T> = { ok: true; data: T } | { ok: false; error: string }
+export type { AdminResult }
 
 /** One retailer entity in the admin list, with its listing count attached (needed both for display and for the "can this be deleted?" check). */
 export interface AdminRetailerRow {
@@ -53,28 +34,12 @@ function fromRow(row: RetailerRow, listingCount: number): AdminRetailerRow {
   }
 }
 
-/** Every retailer entity, with a per-retailer listing count (one extra query selecting only retailer_id, counted client-side — simpler and just as correct as a SQL GROUP BY for this admin-only, low-row-count list). */
-export async function fetchAdminRetailers(): Promise<AdminResult<AdminRetailerRow[]>> {
-  try {
-    const client = getSupabaseClient()
-    const [retailersResult, listingsResult] = await Promise.all([client.from('retailers').select('*'), client.from('retailer_prices').select('retailer_id')])
-
-    if (retailersResult.error) return { ok: false, error: retailersResult.error.message }
-    if (listingsResult.error) return { ok: false, error: listingsResult.error.message }
-
-    const countByRetailerId = new Map<number, number>()
-    for (const { retailer_id } of listingsResult.data ?? []) {
-      countByRetailerId.set(retailer_id, (countByRetailerId.get(retailer_id) ?? 0) + 1)
-    }
-
-    const rows = (retailersResult.data ?? [])
-      .map((r) => fromRow(r, countByRetailerId.get(r.id) ?? 0))
-      .sort((a, b) => a.name.localeCompare(b.name))
-
-    return { ok: true, data: rows }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
-  }
+/** Every shop with its number of listings, sorted by name. */
+export function fetchAdminRetailers(): Promise<AdminResult<AdminRetailerRow[]>> {
+  return attempt(async () => {
+    const content = await readContent()
+    return content.retailers.map((r) => fromRow(r, content.retailer_prices.filter((p) => p.retailer_id === r.id).length)).sort((a, b) => a.name.localeCompare(b.name))
+  })
 }
 
 // ---------------------------------------------------------------------------
@@ -178,46 +143,51 @@ export function validateRetailerInput(input: RetailerFormInput, context: Retaile
 // Writes
 // ---------------------------------------------------------------------------
 
-export async function createRetailer(insert: RetailerInsert): Promise<AdminResult<AdminRetailerRow>> {
-  try {
-    const { data, error } = await getSupabaseClient().from('retailers').insert(insert).select('*').single()
-    if (error) return { ok: false, error: error.message }
-    return { ok: true, data: fromRow(data, 0) }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
-  }
+export function createRetailer(insert: RetailerInsert): Promise<AdminResult<AdminRetailerRow>> {
+  return attempt(() =>
+    changeContent(`Add shop: ${insert.name}`, (content) => {
+      const row: RetailerRow = {
+        logo_url: null,
+        website_url: null,
+        country: null,
+        active: true,
+        ...insert,
+        id: nextId(content.retailers),
+        updated_at: new Date().toISOString(),
+      }
+      content.retailers.push(row)
+      return fromRow(row, 0)
+    }),
+  )
 }
 
-/** Also used for deactivate/reactivate — both are just `active` toggling through the same update path. */
-export async function updateRetailer(id: number, update: RetailerUpdate, listingCount: number): Promise<AdminResult<AdminRetailerRow>> {
-  try {
-    const { data, error } = await getSupabaseClient().from('retailers').update(update).eq('id', id).select('*').single()
-    if (error) return { ok: false, error: error.message }
-    return { ok: true, data: fromRow(data, listingCount) }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
-  }
+/** Also used for deactivate/reactivate: both only change `active`. */
+export function updateRetailer(id: number, update: RetailerUpdate, listingCount: number): Promise<AdminResult<AdminRetailerRow>> {
+  return attempt(() =>
+    changeContent(`Edit shop: ${update.name ?? id}`, (content) => {
+      const row = content.retailers.find((r) => r.id === id)
+      if (!row) throw new Error('This shop no longer exists.')
+      Object.assign(row, update, { updated_at: new Date().toISOString() })
+      return fromRow(row, listingCount)
+    }),
+  )
 }
 
-/**
- * Deletes a retailer — but only when it's actually safe: a retailer with
- * one or more listings is never deleted here (checked BEFORE attempting
- * the delete, so the error is specific and friendly rather than a raw FK
- * violation from Postgres). The UI should steer towards deactivation
- * instead for a retailer already in use.
- */
-export async function deleteRetailer(id: number, listingCount: number): Promise<AdminResult<void>> {
-  if (listingCount > 0) {
-    return {
-      ok: false,
-      error: `This retailer has ${listingCount} listing${listingCount === 1 ? '' : 's'} — delete or reassign ${listingCount === 1 ? 'it' : 'them'} first, or deactivate this retailer instead of deleting it.`,
-    }
-  }
-  try {
-    const { error } = await getSupabaseClient().from('retailers').delete().eq('id', id)
-    if (error) return { ok: false, error: error.message }
-    return { ok: true, data: undefined }
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) }
-  }
+export function deleteRetailer(id: number, listingCount: number): Promise<AdminResult<void>> {
+  return attempt(async () => {
+    if (listingCount > 0) throw new Error(inUse(listingCount))
+    await changeContent(`Delete shop: ${id}`, (content) => {
+      const current = content.retailer_prices.filter((p) => p.retailer_id === id).length
+      if (current > 0) throw new Error(inUse(current))
+      content.retailers = content.retailers.filter((r) => r.id !== id)
+    })
+  })
+}
+
+function inUse(count: number): string {
+  return `This retailer has ${count} listing${count === 1 ? '' : 's'} — delete or reassign ${count === 1 ? 'it' : 'them'} first, or deactivate this retailer instead of deleting it.`
+}
+
+export function nextId(rows: { id: number }[]): number {
+  return Math.max(0, ...rows.map((r) => r.id)) + 1
 }

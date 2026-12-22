@@ -5,35 +5,7 @@
 // (retailerAdminService.ts) and listings (retailerListingAdminService.ts),
 // ordering/comparison logic, and recommendation-isolation regression.
 // Plain assertions via node:assert/strict, run directly with tsx —
-// matching this project's existing script style. No network calls except
-// the one deliberate "Supabase not configured" fallback-behavior check
-// below (which never leaves this machine — isSupabaseConfigured is false
-// in this environment with no .env.local present).
-//
-// NOT covered here (verified separately, see the Phase 7 report):
-//   - The actual SQL migration (legacy retailer_name -> retailers +
-//     retailer_id, legacy set/reel/sale price preservation, the
-//     case-insensitive-merge collision resolution) — there is no JS
-//     function that performs this, it's pure SQL. Verified directly via
-//     local Postgres integration testing (seeding legacy rows, applying
-//     the migration, inspecting the result, re-running for idempotency).
-//   - RLS (anon/non-admin/admin) for both public.retailers and
-//     public.retailer_prices, and the FK-restrict-on-delete-with-listings
-//     behavior — verified directly via local Postgres+PostgREST.
-//   - The actual "hide listings whose retailer is inactive" filtering
-//     inside fetchRetailerPricesFromSupabase() (a live-fetch loop) —
-//     the building block it depends on (mapRetailerPriceRow correctly
-//     carrying a retailer's active flag onto the mapped listing) IS
-//     tested below; the filtering itself was verified via local
-//     Postgres+PostgREST integration testing (deactivate a retailer,
-//     confirm its listings disappear from the public fetch but remain in
-//     the admin fetch).
-//
-// Catalog regression, inventory regression, and specialist regression are
-// NOT re-tested here — this phase did not modify catalogService.ts,
-// inventoryService.ts, or specialistProfileService.ts at all, so their
-// existing coverage (npm run test:catalog / test:catalog-admin /
-// test:specialist-admin) already proves nothing broke.
+// matching this project's existing script style. No network calls.
 //
 // Run: npm run test:retailers
 
@@ -49,10 +21,10 @@ import {
   findPreferredConflicts,
   findDuplicateCandidates,
   summarizeRetailerDiagnostics,
-  fetchRetailerPricesFromSupabase,
+  publicListings,
   type RetailerListing,
 } from '../src/services/retailerPriceService.js'
-import { mapRetailerRow, findDuplicateRetailerNameCandidates, fetchRetailersFromSupabase, type Retailer } from '../src/services/retailerService.js'
+import { mapRetailerRow, findDuplicateRetailerNameCandidates, type Retailer } from '../src/services/retailerService.js'
 import {
   validateRetailerListingInput,
   emptyRetailerListingFormInput,
@@ -69,12 +41,10 @@ import {
   type RetailerFormInput,
 } from '../src/services/retailerAdminService.js'
 import { recommendStrings } from '../src/logic/recommendationEngine.js'
-import { strings as localCatalog } from '../src/data/strings.js'
+import { strings as localCatalog } from './fixtures/catalog.js'
 import type { QuizAnswers } from '../src/logic/types.js'
-import type { Database } from '../src/types/database.js'
 
-type RetailerRow = Database['public']['Tables']['retailers']['Row']
-type RetailerPriceRow = Database['public']['Tables']['retailer_prices']['Row']
+import type { Content, RetailerRow, RetailerPriceRow } from '../src/types/content.js'
 
 let passed = 0
 let failed = 0
@@ -82,18 +52,6 @@ let failed = 0
 function test(name: string, fn: () => void) {
   try {
     fn()
-    passed++
-    console.log(`  ✓ ${name}`)
-  } catch (err) {
-    failed++
-    console.error(`  ✗ ${name}`)
-    console.error(`    ${err instanceof Error ? err.message : String(err)}`)
-  }
-}
-
-async function asyncTest(name: string, fn: () => Promise<void>) {
-  try {
-    await fn()
     passed++
     console.log(`  ✓ ${name}`)
   } catch (err) {
@@ -111,7 +69,6 @@ function baseRetailerRow(overrides: Partial<RetailerRow> = {}): RetailerRow {
     website_url: null,
     country: null,
     active: true,
-    created_at: '2026-01-01T00:00:00Z',
     updated_at: '2026-01-01T00:00:00Z',
     ...overrides,
   }
@@ -135,7 +92,6 @@ function baseListingRow(overrides: Partial<RetailerPriceRow> = {}): RetailerPric
     is_preferred: false,
     notes: null,
     last_checked_at: null,
-    created_at: '2026-01-01T00:00:00Z',
     updated_at: '2026-01-01T00:00:00Z',
     ...overrides,
   }
@@ -558,16 +514,19 @@ test('findDuplicateRetailerNameCandidates reports none for distinct names', () =
   assert.equal(findDuplicateRetailerNameCandidates(byId).length, 0)
 })
 
-console.log('\n=== Public fallback behavior ===')
-await asyncTest('fetchRetailerPricesFromSupabase falls back to an empty map when Supabase is not configured', async () => {
-  const result = await fetchRetailerPricesFromSupabase()
-  assert.equal(result.status.source, 'unavailable')
-  assert.deepStrictEqual(result.listingsByStringId, {})
+console.log('\n=== What visitors see ===')
+const shops = [baseRetailerRow(), baseRetailerRow({ id: 2, name: 'Closed', active: false })]
+test('publicListings groups by string and hides shops that are switched off', () => {
+  const content: Pick<Content, 'retailers' | 'retailer_prices'> = {
+    retailers: shops,
+    retailer_prices: [baseListingRow({ id: 1, price: 9 }), baseListingRow({ id: 2, retailer_id: 2, price: 5 }), baseListingRow({ id: 3, string_id: 'yonex-bg65', price: 7 })],
+  }
+  const byString = publicListings(content)
+  assert.deepStrictEqual(Object.keys(byString).sort(), ['yonex-bg65', 'yonex-bg80'])
+  assert.deepStrictEqual(byString['yonex-bg80'].map((l) => l.price), [9])
 })
-await asyncTest('fetchRetailersFromSupabase falls back to an empty map when Supabase is not configured', async () => {
-  const result = await fetchRetailersFromSupabase()
-  assert.equal(result.status.source, 'unavailable')
-  assert.deepStrictEqual(result.retailersById, {})
+test('publicListings leaves out an invalid row instead of showing it', () => {
+  assert.deepStrictEqual(publicListings({ retailers: shops, retailer_prices: [baseListingRow({ price: -1 })] }), {})
 })
 
 console.log('\n=== Recommendation isolation regression ===')

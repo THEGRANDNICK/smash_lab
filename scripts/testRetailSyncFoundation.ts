@@ -8,9 +8,8 @@
 // directly with tsx — matching this project's existing script style.
 //
 // Everything under test is pure, synchronous (or Promise-wrapped but
-// network-free) TypeScript. No Supabase call is made anywhere in this
-// file except the one pre-existing "not configured" fallback check
-// reused from the retailer regression suite's own pattern.
+// network-free) TypeScript. Nothing is saved anywhere in this
+// file.
 //
 // Run: npm run test:retail-sync-foundation
 
@@ -45,7 +44,7 @@ import { validateRetailerListingInput, type RetailerListingValidationContext } f
 import { bestPricePerMetre, describeBestPricePerMetre, type RetailerListing } from '../src/services/retailerPriceService.js'
 import { recommendStrings } from '../src/logic/recommendationEngine.js'
 import type { QuizAnswers } from '../src/logic/types.js'
-import { strings as localCatalog } from '../src/data/strings.js'
+import { strings as localCatalog } from './fixtures/catalog.js'
 
 let passed = 0
 let failed = 0
@@ -382,7 +381,7 @@ await asyncTest('running the full pipeline against the fixture adapter + fixture
   assert.ok(labels.includes('exact') || labels.includes('likely'))
   assert.ok(labels.includes('no_match'), 'the deliberately unbranded/unresolvable fixture entry should be no_match')
 })
-await asyncTest('the pipeline never writes to Supabase — running it twice produces byte-identical drafts (no hidden mutable state)', async () => {
+await asyncTest('the pipeline never saves anything — running it twice produces byte-identical drafts (no hidden mutable state)', async () => {
   const first = await runRetailImportPipeline(fixtureAdapter, { catalogType: 'string' }, FIXTURE_CATALOG)
   const second = await runRetailImportPipeline(fixtureAdapter, { catalogType: 'string' }, FIXTURE_CATALOG)
   assert.deepStrictEqual(
@@ -439,7 +438,7 @@ test('a converted form input reuses (not duplicates) the EXISTING validateRetail
   const validated = validateRetailerListingInput(converted.formInput, context)
   assert.equal(validated.ok, true)
 })
-test('the conversion boundary never calls createRetailerListing or touches Supabase — it only returns a plain object', () => {
+test('the conversion boundary never calls createRetailerListing or saves anything — it only returns a plain object', () => {
   const draft = draftWith()
   const result = convertCandidateDraftToListingFormInput({ draft, stringId: 'yonex-bg80', retailerId: '1' })
   assert.equal(typeof result, 'object')

@@ -10,7 +10,7 @@ interface DatenschutzProps {
  * this codebase (audited directly against src/, not written generically).
  * Not a substitute for legal review — see docs/legal-setup.md. Keep this
  * in sync whenever a feature that touches personal data changes: the
- * sections below map 1:1 to real modules (Supabase, sessionStorage,
+ * sections below map 1:1 to real modules (GitHub in the admin area, sessionStorage,
  * localStorage, mailto/WhatsApp links, external retailer images).
  */
 export default function Datenschutz({ onHome }: DatenschutzProps) {
@@ -83,8 +83,9 @@ export default function Datenschutz({ onHome }: DatenschutzProps) {
             und kann jederzeit über die Browser-Einstellungen gelöscht werden.
           </li>
           <li>
-            <strong>localStorage (nur Admin-Bereich)</strong> — falls du dich im Admin-Bereich (<code>#admin</code>) anmeldest, speichert Supabase
-            Authentication deine Anmeldesitzung lokal in deinem Browser, damit du nicht bei jedem Seitenaufruf erneut ein Passwort eingeben musst.
+            <strong>localStorage (nur Admin-Bereich)</strong> — falls du dich im Admin-Bereich (<code>#admin</code>) anmeldest, wird dein
+            GitHub-Zugangstoken lokal in deinem Browser gespeichert, damit du es nicht bei jedem Seitenaufruf erneut eingeben musst. Beim Abmelden
+            wird es gelöscht.
             Das betrifft ausschließlich das Gerät des Betreibers, nicht normale Website-Besucher:innen.
           </li>
         </ul>
@@ -111,12 +112,11 @@ export default function Datenschutz({ onHome }: DatenschutzProps) {
       </section>
 
       <section>
-        <h2>9. Supabase (Saiten-Katalog, Lagerbestand, Preise)</h2>
+        <h2>9. Saiten-Katalog, Lagerbestand und Preise</h2>
         <p>
-          Die öffentlich sichtbaren Inhalte dieser Website (Saiten-Katalog, Lagerbestand, Händlerpreise) werden — sofern konfiguriert — aus einer
-          Supabase-Datenbank gelesen. Dabei werden von deinem Browser aus lesende Anfragen an die Supabase-Infrastruktur gestellt (technisch
-          notwendig, um die Seite anzuzeigen). Es werden dabei keine personenbezogenen Formulardaten von Besucher:innen an Supabase gesendet. Der
-          Admin-Bereich (nur für den Betreiber) verwendet Supabase Authentication für den Login — das betrifft nicht die öffentliche Website.
+          Diese Inhalte sind Teil der Website selbst und werden zusammen mit ihr über GitHub Pages ausgeliefert (siehe Abschnitt 2). Eine Datenbank
+          oder ein weiterer Dienst wird dafür nicht abgefragt. Nur der Admin-Bereich (nur für den Betreiber) verbindet sich mit der
+          GitHub-Schnittstelle (<code>api.github.com</code>), um Änderungen zu speichern — das betrifft nicht die öffentliche Website.
         </p>
       </section>
 

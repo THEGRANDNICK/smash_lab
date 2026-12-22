@@ -32,7 +32,7 @@ export default function TensionTuner({ answers, onChange }: TensionTunerProps) {
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 px-4 py-2 text-sm font-semibold text-ink-900 dark:text-shuttle-50 hover:border-shuttle-500 cursor-pointer"
+          className="btn btn-outline focus-ring"
         >
           {open ? 'Hide' : 'Add racket details'}
         </button>
@@ -58,7 +58,7 @@ export function TensionFields({ answers, onChange, className = '', showRacketMax
   }
 
   return (
-    <div className={`grid gap-6 sm:grid-cols-2 ${className}`}>
+    <div className={`grid gap-6 sm:grid-cols-2 [&>*]:min-w-0 ${className}`}>
       {goal && (
         <fieldset className="sm:col-span-2">
           <legend className="text-sm font-semibold text-ink-900 dark:text-shuttle-50">{goal.title}</legend>
@@ -82,7 +82,7 @@ export function TensionFields({ answers, onChange, className = '', showRacketMax
           onChange={(kg) => set({ currentTensionValue: kg, currentTensionKnown: kg != null ? 'yes' : 'no' })}
         />
         {answers.currentTensionValue != null && feel && (
-          <fieldset className="mt-4">
+          <fieldset className="mt-4 min-w-0">
             <legend className="text-sm font-semibold text-ink-900 dark:text-shuttle-50">{feel.title}</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {feel.options.map((o) => (
@@ -114,9 +114,7 @@ function Chip({ selected, onClick, children }: { selected: boolean; onClick: () 
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`focus-ring rounded-full border-2 px-3 py-1.5 text-sm font-semibold transition-colors cursor-pointer ${
-        selected ? 'border-shuttle-500 bg-shuttle-500 text-court-900' : 'border-court-900/15 dark:border-white/20 text-ink-900 dark:text-shuttle-50 hover:border-shuttle-400'
-      }`}
+      className="chip focus-ring"
     >
       {children}
     </button>

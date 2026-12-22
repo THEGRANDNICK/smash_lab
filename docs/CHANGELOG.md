@@ -21,6 +21,13 @@ out-of-sync copies of the same currently-relevant instructions — see
 README.md for those. Everything from "Supabase Backend Setup" onward is
 unchanged.
 
+## December 2026: Supabase removed
+
+The database is gone. All data moved to `src/data/content.json` and the
+packet pictures to `public/string-images/`; the admin area saves through
+GitHub (see `docs/architecture.md`). The visitor feedback form was removed
+with it. Everything below about Supabase is history.
+
 ## Supabase Backend Setup
 
 **Phase 1 status**: this section documents the Supabase *backend foundation* — a database schema, Row Level Security, and a typed client. **The live website does not use any of it yet.** The quiz, catalog, and recommendation engine all still read `src/data/strings.ts` and `src/data/stringSpecialistProfiles.ts` exactly as before. This phase exists purely so later phases (starting with Phase 2, which moves inventory reads to Supabase) have a secure, tested backend to build on — nothing here changes what visitors see today.

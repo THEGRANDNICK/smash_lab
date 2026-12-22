@@ -1,19 +1,5 @@
-// Phase 11 — read-only operational dashboard aggregator. This file makes
-// NO Supabase queries of its own: it calls the five existing admin fetch
-// functions (fetchAdminCatalog, fetchAdminInventory, fetchAdminSpecialistList,
-// fetchAdminRetailers, fetchAdminRetailerListings) in parallel and derives
-// every summary card, attention list, coverage figure, health metric,
-// recent-update entry, and data-quality issue from those same five arrays —
-// purely client-side reshaping, exactly like logic/comparisonMetrics.ts does
-// for the public comparison table. No new table, no new RPC, no
-// service-role key, and (per the existing services it calls) no dashboard
-// query bypasses RLS: an authenticated non-admin or anon caller gets
-// whatever those policies already allow, same as every other admin page.
-//
-// One failing source never blocks the rest: each of the five fetches is
-// independent (every fetchAdminX() already returns { ok, ... } rather than
-// throwing), so a single Supabase hiccup shows one compact per-section
-// error while every other panel still renders from what DID load.
+// The admin dashboard's numbers. Loads the five admin lists in parallel and derives every panel
+// from them. One failing list shows an error for its own panel and never blocks the others.
 
 import { fetchAdminCatalog, type AdminCatalogRow } from './catalogAdminService.js'
 import { fetchAdminInventory, type AdminInventoryRow } from './adminInventoryService.js'
@@ -34,7 +20,7 @@ export const STALE_LISTING_DAYS = 30
  * which has no "jsx" option set). AdminApp.tsx imports this type from here
  * instead of the other way around.
  */
-export type AdminSection = 'dashboard' | 'inventory' | 'catalog' | 'specialists' | 'retailers' | 'retailerListings' | 'imports' | 'feedback'
+export type AdminSection = 'dashboard' | 'inventory' | 'catalog' | 'specialists' | 'retailers' | 'retailerListings' | 'imports'
 
 export type DashboardSourceId = 'catalog' | 'inventory' | 'specialists' | 'retailers' | 'retailerListings'
 
@@ -52,8 +38,6 @@ export interface InventorySummary {
   inStock: number
   lowStock: number
   unavailable: number
-  /** Rows with a null quantity — not necessarily wrong (quantity is optional), but worth surfacing since a stringer usually does know how many they have. */
-  missingQuantity: number
 }
 
 export interface SpecialistSummary {
@@ -94,7 +78,6 @@ export interface InventoryAttentionItem {
   brand: string
   name: string
   status: AdminInventoryRow['stockStatus']
-  quantity: number | null
   packageType: AdminInventoryRow['packageType']
   updatedAt: string
   priority: AttentionPriority
@@ -105,7 +88,7 @@ export interface CoverageMetrics {
   missingDescription: number
   missingProductUrl: number
   missingImageUrl: number
-  /** Strings missing shock absorption specifically — the only nullable manufacturer rating; repulsion/control/durability/hitting_sound are NOT NULL at the database level, so they can never be "incomplete" here. */
+  /** Strings missing shock absorption specifically — the only nullable manufacturer rating; the others are always filled in. */
   missingShockAbsorption: number
   /** Hybrid strings with neither a structured main- nor cross-string metadata object at all. */
   hybridMissingStructuredMeta: number
@@ -218,7 +201,6 @@ export function buildSummary(
       inStock: inventory.filter((r) => r.stockStatus === 'in-stock').length,
       lowStock: inventory.filter((r) => r.stockStatus === 'low-stock').length,
       unavailable: inventory.filter((r) => r.stockStatus === 'unavailable').length,
-      missingQuantity: inventory.filter((r) => r.quantity == null).length,
     },
     specialists: {
       totalCatalogStrings: specialists.length,
@@ -248,7 +230,7 @@ export function buildSummary(
 export function attentionPriorityOf(row: AdminInventoryRow): AttentionPriority | null {
   if (row.stockStatus === 'unavailable') return 'unavailable'
   if (row.stockStatus === 'low-stock') return 'low-stock'
-  if (row.quantity == null || row.packageType === 'unknown') return 'data-issue'
+  if (row.packageType === 'unknown') return 'data-issue'
   return null
 }
 
@@ -270,7 +252,6 @@ export function buildInventoryAttention(inventory: readonly AdminInventoryRow[])
     brand: row.brand,
     name: row.name,
     status: row.stockStatus,
-    quantity: row.quantity,
     packageType: row.packageType,
     updatedAt: row.updatedAt,
     priority,
@@ -340,9 +321,6 @@ export function buildDataQuality(
   if (missingInventoryRow > 0) {
     issues.push({ id: 'missing-inventory-row', label: 'Catalog strings with no inventory row', count: missingInventoryRow, severity: 'critical', section: 'catalog' })
   }
-
-  const missingQuantity = inventory.filter((r) => r.quantity == null).length
-  if (missingQuantity > 0) issues.push({ id: 'missing-quantity', label: 'Inventory rows missing a quantity', count: missingQuantity, severity: 'warning', section: 'inventory' })
 
   const unknownPackageType = inventory.filter((r) => r.packageType === 'unknown').length
   if (unknownPackageType > 0) issues.push({ id: 'unknown-package-type', label: 'Inventory rows with an unknown package type', count: unknownPackageType, severity: 'warning', section: 'inventory' })

@@ -89,7 +89,7 @@ describe('map + read path', () => {
     expect(isValidPlacement({ ...hardHold, mishit: 'sometimes' })).toBe(false)
   })
 
-  it('fills dimensions from map_placement when reading a Supabase row', () => {
+  it('fills dimensions from map_placement when reading a stored row', () => {
     const result = mapSpecialistProfileRow({
       string_id: 'yonex-bg65',
       feel: null,

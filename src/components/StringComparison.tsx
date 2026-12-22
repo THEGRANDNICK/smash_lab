@@ -13,9 +13,9 @@ type CategoryFilter = 'all' | 'repulsion' | 'control' | 'durability'
 
 
 interface StringComparisonProps {
-  /** Defaults to the static catalog import when omitted — pass the live, Supabase-merged array from useStringPool() to reflect current stock. */
+  /** Defaults to the static catalog import when omitted — pass the array from useStringPool() to reflect current stock. */
   strings?: StringItem[]
-  /** Defaults to the local stringSpecialistProfiles.ts lookup when omitted — pass the live, Supabase-merged map from useSpecialistProfiles(). */
+  /** Defaults to the local stringSpecialistProfiles.ts lookup when omitted — pass the map from useSpecialistProfiles(). */
   specialistProfiles?: Record<string, StringSpecialistProfile>
   /** Purchase options, keyed by string id, from useRetailerPrices(). Omitted or empty renders no purchase options. */
   retailerListingsByStringId?: Record<string, RetailerListing[]>
@@ -71,7 +71,7 @@ export default function StringComparison({ strings: stringsProp, retailerListing
               { id: 'durability', label: '🧵 Durability' },
             ]}
           />
-          <label className="shrink-0 whitespace-nowrap flex items-center gap-2 rounded-full border-2 border-court-900/10 dark:border-white/15 card-stock px-3 py-1.5 text-sm font-semibold text-ink-900 dark:text-shuttle-50 cursor-pointer">
+          <label className="chip card-stock shrink-0">
             <input type="checkbox" checked={availableOnly} onChange={(e) => setAvailableOnly(e.target.checked)} className="focus-ring w-4 h-4 accent-shuttle-500" />
             Available now
           </label>
@@ -81,7 +81,7 @@ export default function StringComparison({ strings: stringsProp, retailerListing
           <select
             value={brand}
             onChange={(e) => setBrand(e.target.value)}
-            className="focus-ring rounded-full border-2 border-court-900/10 dark:border-white/15 card-stock px-3 py-1.5 text-sm font-semibold text-ink-900 dark:text-shuttle-50 cursor-pointer"
+            className="chip card-stock focus-ring"
             aria-label="Filter by brand"
           >
             <option value="all">All brands</option>
@@ -94,7 +94,7 @@ export default function StringComparison({ strings: stringsProp, retailerListing
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
-            className="focus-ring max-w-full rounded-full border-2 border-court-900/10 dark:border-white/15 card-stock px-3 py-1.5 text-sm font-semibold text-ink-900 dark:text-shuttle-50 cursor-pointer"
+            className="chip card-stock focus-ring max-w-full"
             aria-label="Sort strings"
           >
             {SORT_OPTIONS.map((opt) => (
@@ -110,7 +110,7 @@ export default function StringComparison({ strings: stringsProp, retailerListing
                 type="button"
                 onClick={() => setView(v)}
                 aria-pressed={view === v}
-                className={`focus-ring px-3 py-1.5 text-sm font-semibold capitalize cursor-pointer transition-colors ${
+                className={`focus-ring min-h-10 px-3 text-sm font-semibold capitalize cursor-pointer transition-colors ${
                   view === v ? 'bg-court-800 text-white' : 'card-stock text-ink-900 dark:text-shuttle-50 hover:bg-shuttle-50 dark:hover:bg-white/10'
                 }`}
               >
@@ -164,11 +164,7 @@ function FilterPills<T extends string>({
           type="button"
           onClick={() => onChange(opt.id)}
           aria-pressed={value === opt.id}
-          className={`focus-ring shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold transition-colors cursor-pointer ${
-            value === opt.id
-              ? 'bg-court-800 text-white'
-              : 'card-stock border-2 border-court-900/10 dark:border-white/15 text-ink-900 dark:text-shuttle-50 hover:border-shuttle-400'
-          }`}
+          className="chip focus-ring shrink-0"
         >
           {opt.label}
         </button>

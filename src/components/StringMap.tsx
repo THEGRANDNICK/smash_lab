@@ -8,7 +8,7 @@ import { RADAR_COMPARE_COLORS } from './performanceAxes'
 
 interface StringMapProps {
   items: StringItem[]
-  /** Defaults to the local stringSpecialistProfiles.ts lookup when omitted — pass the live, Supabase-merged map from useSpecialistProfiles(). */
+  /** Defaults to the local stringSpecialistProfiles.ts lookup when omitted — pass the map from useSpecialistProfiles(). */
   specialistProfiles?: Record<string, StringSpecialistProfile>
   /** Which data source to plot the vertical (soft/hard) and horizontal (hold/repulsion) axes from — mirrors the quiz's manufacturer-only vs. manufacturer+specialist toggle. Purely a display choice; never affects recommendation scoring. */
   useSpecialistData?: boolean
@@ -165,7 +165,7 @@ export default function StringMap({ items, specialistProfiles, useSpecialistData
                   x={labelX}
                   y={labelY}
                   textAnchor="middle"
-                  className={`${isTopRank ? 'text-[10px]' : 'text-[8px]'} uppercase tracking-wide pointer-events-none ${isTopRank ? 'fill-ink-900 dark:fill-shuttle-50 font-bold' : 'fill-ink-700/70 dark:fill-shuttle-100/70 font-semibold'}`}
+                  className={`text-[11px] uppercase tracking-wide pointer-events-none ${isTopRank ? 'fill-ink-900 dark:fill-shuttle-50 font-bold' : 'fill-ink-700/70 dark:fill-shuttle-100/70 font-semibold'}`}
                 >
                   {item.name}
                 </text>
@@ -179,7 +179,7 @@ export default function StringMap({ items, specialistProfiles, useSpecialistData
         {(['repulsion', 'control', 'durability'] as StringCategory[])
           .filter((c) => usedCategories.has(c))
           .map((c) => (
-            <span key={c} className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-ink-700/70 dark:text-shuttle-100/60">
+            <span key={c} className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-700/70 dark:text-shuttle-100/60">
               <span className={`w-2 h-2 rounded-full ${CATEGORY_COLOR[c].dot}`} />
               {CATEGORY_COLOR[c].label}
             </span>
@@ -195,7 +195,7 @@ export default function StringMap({ items, specialistProfiles, useSpecialistData
       <p className="mt-1 text-center text-xs text-ink-700/70 dark:text-shuttle-100/50">Positions are directional estimates, not a precise measurement.</p>
 
       <details className="mt-3" open={showList} onToggle={(e) => setShowList((e.target as HTMLDetailsElement).open)}>
-        <summary className="focus-ring cursor-pointer select-none text-xs font-semibold text-shuttle-700 dark:text-shuttle-400 hover:underline">{showList ? 'Hide list view' : 'Show as a list'}</summary>
+        <summary className="btn-text focus-ring select-none text-shuttle-700 dark:text-shuttle-400 hover:underline">{showList ? 'Hide list view' : 'Show as a list'}</summary>
         <ul className="mt-2 divide-y divide-court-900/10 dark:divide-white/10 border-2 border-court-900/10 dark:border-white/10 rounded-xl text-sm">
           {points.map(({ item, position }) => (
             <li key={item.id} className="flex items-center justify-between gap-3 px-3 py-2">
@@ -213,9 +213,7 @@ export default function StringMap({ items, specialistProfiles, useSpecialistData
                   onClick={() => onToggleSelect(item.id)}
                   disabled={!selectedIds.includes(item.id) && selectionFull}
                   aria-pressed={selectedIds.includes(item.id)}
-                  className={`focus-ring shrink-0 rounded-full border-2 text-xs font-semibold px-2.5 py-1 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
-                    selectedIds.includes(item.id) ? 'border-shuttle-500 bg-shuttle-500 text-court-900' : 'border-court-900/15 dark:border-white/20 text-ink-900 dark:text-shuttle-50 hover:border-shuttle-400'
-                  }`}
+                  className="chip focus-ring shrink-0"
                 >
                   {selectedIds.includes(item.id) ? 'Comparing' : '+ Compare'}
                 </button>

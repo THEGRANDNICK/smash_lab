@@ -1,73 +1,64 @@
 import { useState } from 'react'
 import Shuttlecock from '../Shuttlecock'
+import { REPO } from '../../lib/githubStore'
 
 interface AdminLoginProps {
-  onSignIn: (email: string, password: string) => Promise<void>
+  onSignIn: (token: string) => Promise<void>
 }
 
-type SubmitState = 'idle' | 'submitting' | 'error'
-
+/** Connects this browser to GitHub with a token, the same way Carnivinion's score sync does. */
 export default function AdminLogin({ onSignIn }: AdminLoginProps) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [state, setState] = useState<SubmitState>('idle')
+  const [token, setToken] = useState('')
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (state === 'submitting') return // prevent duplicate submissions
-    setState('submitting')
+    if (busy) return
+    setBusy(true)
     setError(null)
     try {
-      await onSignIn(email.trim(), password)
-      // No need to set state back to 'idle' on success — the parent's
-      // auth hook will transition away from this component entirely.
+      await onSignIn(token.trim())
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Sign-in failed.'
-      setError(/invalid login credentials/i.test(message) ? 'Incorrect email or password.' : message)
-      setState('error')
+      setError(err instanceof Error ? err.message : 'Connecting failed.')
+      setBusy(false)
     }
   }
 
   return (
-    <div className="max-w-sm mx-auto px-4 py-20">
+    <div className="max-w-md mx-auto px-4 py-16">
       <div className="text-center mb-8">
-        <div className="inline-flex items-center gap-2 font-display font-bold text-xl text-ink-900 dark:text-shuttle-50">
+        <h1 className="inline-flex items-center gap-2 font-display font-bold text-xl text-ink-900 dark:text-shuttle-50">
           <Shuttlecock className="w-6 h-6 text-shuttle-500" />
           Smash Lab Admin
-        </div>
-        <p className="text-ink-700/70 dark:text-shuttle-100/60 text-sm mt-2">Sign in to manage inventory.</p>
+        </h1>
+        <p className="text-ink-700/80 dark:text-shuttle-100/80 text-sm mt-2">Connect to GitHub to edit strings, stock and ratings.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="rounded-2xl border-2 border-court-900/10 dark:border-white/10 card-stock p-6 space-y-4">
+        <ol className="list-decimal pl-5 space-y-2 text-sm text-ink-700/80 dark:text-shuttle-100/80">
+          <li>
+            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" className="focus-ring font-semibold underline">
+              Create a fine-grained token on GitHub
+            </a>{' '}
+            for the repository {REPO} only.
+          </li>
+          <li>Under permissions, set “Contents” and “Pull requests” to “Read and write”.</li>
+          <li>Paste it here. It stays in this browser.</li>
+        </ol>
         <div>
-          <label htmlFor="admin-email" className="block text-sm font-semibold text-ink-900 dark:text-shuttle-50 mb-1.5">
-            Email
+          <label htmlFor="admin-token" className="block text-sm font-semibold text-ink-900 dark:text-shuttle-50 mb-1.5">
+            GitHub token
           </label>
           <input
-            id="admin-email"
-            type="email"
-            autoComplete="username"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            disabled={state === 'submitting'}
-            className="focus-ring w-full rounded-xl border-2 border-court-900/10 dark:border-white/15 card-stock px-4 py-2.5 text-ink-900 dark:text-shuttle-50 disabled:opacity-60"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="admin-password" className="block text-sm font-semibold text-ink-900 dark:text-shuttle-50 mb-1.5">
-            Password
-          </label>
-          <input
-            id="admin-password"
+            id="admin-token"
             type="password"
-            autoComplete="current-password"
+            autoComplete="off"
             required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            disabled={state === 'submitting'}
+            placeholder="github_pat_…"
+            value={token}
+            onChange={(e) => setToken(e.target.value)}
+            disabled={busy}
             className="focus-ring w-full rounded-xl border-2 border-court-900/10 dark:border-white/15 card-stock px-4 py-2.5 text-ink-900 dark:text-shuttle-50 disabled:opacity-60"
           />
         </div>
@@ -80,10 +71,10 @@ export default function AdminLogin({ onSignIn }: AdminLoginProps) {
 
         <button
           type="submit"
-          disabled={state === 'submitting'}
+          disabled={busy}
           className="focus-ring w-full rounded-full bg-shuttle-500 hover:bg-shuttle-600 disabled:opacity-60 disabled:cursor-not-allowed text-court-900 font-bold px-6 py-3 transition-colors cursor-pointer"
         >
-          {state === 'submitting' ? 'Signing in…' : 'Sign in'}
+          {busy ? 'Connecting…' : 'Connect'}
         </button>
       </form>
     </div>

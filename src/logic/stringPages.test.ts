@@ -56,7 +56,7 @@ describe('applying a page to the real index.html', () => {
 
   it('puts real, crawlable content into #root, including the hands-on notes', () => {
     expect(html).toContain('<div id="root"><main class="static-page">')
-    expect(html).toContain('<h1>Yonex BG80</h1>')
+    expect(html).toContain(`<h1>${item.brand} ${item.name}</h1>`)
     expect(html).toContain('Smash Lab hands-on notes')
     expect(html).toContain(`href="${BASE}${stringPagePath('yonex-exbolt-65')}"`) // internal links for crawlers
   })

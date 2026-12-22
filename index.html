@@ -52,19 +52,18 @@
         - font-src: 'self' only — every font is self-hosted (see Part 1);
           no fonts.googleapis.com/fonts.gstatic.com or any other external
           font origin is ever requested.
-        - connect-src: 'self' plus https://*.supabase.co for the
-          Supabase REST/Auth API the public catalog and admin area call
-          (src/lib/supabase.ts). No realtime/WebSocket subscriptions
-          exist in this app, so no wss: origin is needed.
+        - connect-src: 'self' plus https://api.github.com, which only the
+          admin area calls to save edits (src/lib/githubStore.ts). The
+          public pages make no data requests at all.
         - object-src 'none', base-uri 'self', form-action 'self',
           frame-src 'none': no <object>/<embed>/<iframe> exists anywhere
           in this app, every <base> is implicit, and every <form> submits
-          via a JS onSubmit handler to the same origin (Supabase calls),
+          via a JS onSubmit handler to the same origin (GitHub calls),
           never a cross-origin action.
     -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'sha256-u3+90f5iWFFu+16+2iKL95cPNxbj0OeaVXx2Kri0tUk='; style-src 'self' 'unsafe-inline'; img-src 'self' https: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'"
+      content="default-src 'self'; script-src 'self' 'sha256-u3+90f5iWFFu+16+2iKL95cPNxbj0OeaVXx2Kri0tUk='; style-src 'self' 'unsafe-inline'; img-src 'self' https: blob:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'"
     />
 
     <!--

@@ -22,8 +22,8 @@
 # time (see stringPagesPlugin in vite.config.ts) and listed in the sitemap.
 #
 # The admin area isn't excluded here because it doesn't need to be: it is
-# not linked from any public page, and it is protected by Supabase Auth +
-# RLS, not by robots.txt.
+# not linked from any public page, and saving there needs a
+# GitHub token for this repository.
 
 User-agent: *
 Allow: /

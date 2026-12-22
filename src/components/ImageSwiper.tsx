@@ -66,7 +66,7 @@ export default function ImageSwiper({ front, back, label, placeholderText, class
         ))}
       </div>
       {images.length > 1 && (
-        <div className="absolute bottom-2 inset-x-0 flex justify-center gap-1.5">
+        <div className="absolute bottom-0 inset-x-0 flex justify-center">
           {images.map((img, i) => (
             <button
               key={img.side}
@@ -74,8 +74,10 @@ export default function ImageSwiper({ front, back, label, placeholderText, class
               onClick={() => go(i)}
               aria-label={`Show ${img.side}`}
               aria-pressed={index === i}
-              className={`h-2.5 rounded-full transition-all cursor-pointer ${index === i ? 'w-5 bg-court-800' : 'w-2.5 bg-court-800/30 hover:bg-court-800/60'}`}
-            />
+              className="group focus-ring flex h-10 min-w-10 items-center justify-center cursor-pointer"
+            >
+              <span className={`h-2.5 rounded-full transition-all ${index === i ? 'w-5 bg-court-800' : 'w-2.5 bg-court-800/30 group-hover:bg-court-800/60'}`} />
+            </button>
           ))}
         </div>
       )}

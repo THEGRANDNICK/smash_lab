@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DIMENSIONS } from '../config/recommendationWeights'
-import { strings } from '../data/strings'
+import { strings } from '../../scripts/fixtures/catalog' // frozen, so editing a rating can't fail these tests
 import { finderQuestion, rankByMakerData, WISHES } from './makerFinder'
 import type { QuizAnswers } from './types'
 
@@ -8,7 +8,7 @@ const wishes = Object.keys(WISHES)
 const wishSets = [[], ...wishes.map((w) => [w]), ...wishes.flatMap((a, i) => wishes.slice(i + 1).map((b) => [a, b]))]
 const everyAnswer: QuizAnswers[] = [undefined, 'beginner', 'intermediate', 'advanced', 'tournament'].flatMap((level) => wishSets.map((priorities) => ({ level, priorities })))
 const ratingOf = (a: QuizAnswers, id: string, pool = strings) => rankByMakerData(a, pool)!.ranked.find((s) => s.string.id === id)?.matchPercent
-const best = (a: QuizAnswers) => rankByMakerData(a)!.best.string.id
+const best = (a: QuizAnswers) => rankByMakerData(a, strings)!.best.string.id
 
 describe('finder on manufacturer data', () => {
   it('offers only wishes a manufacturer rates', () => {
@@ -32,17 +32,17 @@ describe('finder on manufacturer data', () => {
   })
 
   it('leaves out strings without comparable or complete ratings', () => {
-    expect(rankByMakerData({})!.ranked.every((s) => s.string.brand === 'Yonex')).toBe(true)
+    expect(rankByMakerData({}, strings)!.ranked.every((s) => s.string.brand === 'Yonex')).toBe(true)
     const incomplete = strings.map((s) => (s.id === 'yonex-skyarc' ? { ...s, shockAbsorption: null } : s))
     expect(ratingOf({}, 'yonex-skyarc', incomplete)).toBeUndefined()
     expect(rankByMakerData({}, [])).toBeNull()
   })
 
   it('only recommends beginners strings of at least 0.68 mm', () => {
-    for (const a of everyAnswer.filter((x) => x.level === 'beginner')) for (const s of rankByMakerData(a)!.ranked) expect(s.string.tension?.gauge).toBeGreaterThanOrEqual(0.68)
+    for (const a of everyAnswer.filter((x) => x.level === 'beginner')) for (const s of rankByMakerData(a, strings)!.ranked) expect(s.string.tension?.gauge).toBeGreaterThanOrEqual(0.68)
   })
 
   it('ignores wishes from old links that no rating can answer', () => {
-    expect(rankByMakerData({ priorities: ['netTechnical', 'durability'] })!.ranked).toEqual(rankByMakerData({ priorities: ['durability'] })!.ranked)
+    expect(rankByMakerData({ priorities: ['netTechnical', 'durability'] }, strings)!.ranked).toEqual(rankByMakerData({ priorities: ['durability'] }, strings)!.ranked)
   })
 })

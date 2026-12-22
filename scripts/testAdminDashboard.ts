@@ -13,13 +13,13 @@
 // DOM/component-testing library, so those were verified in a real browser
 // instead. The pure aggregation logic behind every dashboard number (fully
 // exported from adminDashboardService.ts specifically so it's testable
-// without a live Supabase connection) is fully covered here, plus a real
+// without a GitHub connection) is fully covered here, plus a real
 // end-to-end call to fetchDashboardData() itself to prove the resilient
-// full-failure path actually works when Supabase isn't configured (as in
-// this sandbox).
+// full-failure path actually works when nobody is logged in.
 
 import assert from 'node:assert/strict'
-import { strings as localCatalog, type StringItem } from '../src/data/strings.js'
+import type { StringItem } from '../src/data/strings.js'
+import { strings as localCatalog } from './fixtures/catalog.js'
 import { STRING_SPECIALIST_PROFILES } from '../src/data/stringSpecialistProfiles.js'
 import { recommendStrings } from '../src/logic/recommendationEngine.js'
 import { recommendTension } from '../src/logic/tensionRecommendation.js'
@@ -101,10 +101,8 @@ function inventoryRow(overrides: Partial<AdminInventoryRow> = {}): AdminInventor
     brand: 'Yonex',
     name: 'BG80',
     stockStatus: 'in-stock',
-    quantity: 5,
     packageType: 'set',
     color: 'White',
-    notes: null,
     updatedAt: '2026-07-20T09:00:00.000Z',
     isHybrid: false,
     ...overrides,
@@ -260,14 +258,14 @@ await test('catalog total is just the row count', () => {
   const summary = buildSummary([catalogRow({ id: 'a' }), catalogRow({ id: 'b' })], [], [], [], [], NOW)
   assert.equal(summary.catalog.total, 2)
 })
-await test('inventory status counts split correctly, including missing quantity', () => {
+await test('inventory status counts split correctly', () => {
   const summary = buildSummary(
     [],
     [
       inventoryRow({ stringId: 'a', stockStatus: 'in-stock' }),
       inventoryRow({ stringId: 'b', stockStatus: 'low-stock' }),
       inventoryRow({ stringId: 'c', stockStatus: 'unavailable' }),
-      inventoryRow({ stringId: 'd', stockStatus: 'in-stock', quantity: null }),
+      inventoryRow({ stringId: 'd', stockStatus: 'in-stock' }),
     ],
     [],
     [],
@@ -278,7 +276,6 @@ await test('inventory status counts split correctly, including missing quantity'
   assert.equal(summary.inventory.inStock, 2)
   assert.equal(summary.inventory.lowStock, 1)
   assert.equal(summary.inventory.unavailable, 1)
-  assert.equal(summary.inventory.missingQuantity, 1)
 })
 await test('specialist coverage percent is rounded and never divides by zero', () => {
   const withTwoOfThree = buildSummary(
@@ -341,15 +338,14 @@ console.log('\n=== Inventory attention priority ===')
 await test('attentionPriorityOf ranks unavailable, then low-stock, then data-issue, then nothing', () => {
   assert.equal(attentionPriorityOf(inventoryRow({ stockStatus: 'unavailable' })), 'unavailable')
   assert.equal(attentionPriorityOf(inventoryRow({ stockStatus: 'low-stock' })), 'low-stock')
-  assert.equal(attentionPriorityOf(inventoryRow({ stockStatus: 'in-stock', quantity: null })), 'data-issue')
   assert.equal(attentionPriorityOf(inventoryRow({ stockStatus: 'in-stock', packageType: 'unknown' })), 'data-issue')
-  assert.equal(attentionPriorityOf(inventoryRow({ stockStatus: 'in-stock', quantity: 5, packageType: 'set' })), null)
+  assert.equal(attentionPriorityOf(inventoryRow({ stockStatus: 'in-stock', packageType: 'set' })), null)
 })
 await test('buildInventoryAttention sorts unavailable before low-stock before data-issue, then alphabetically', () => {
   const rows = [
     inventoryRow({ stringId: 'z', brand: 'Zeta', name: 'Z1', stockStatus: 'low-stock' }),
     inventoryRow({ stringId: 'a', brand: 'Alpha', name: 'A1', stockStatus: 'unavailable' }),
-    inventoryRow({ stringId: 'm', brand: 'Mid', name: 'M1', stockStatus: 'in-stock', quantity: null }),
+    inventoryRow({ stringId: 'm', brand: 'Mid', name: 'M1', stockStatus: 'in-stock', packageType: 'unknown' }),
     inventoryRow({ stringId: 'b', brand: 'Beta', name: 'B1', stockStatus: 'unavailable' }),
   ]
   const { items } = buildInventoryAttention(rows)
@@ -363,7 +359,7 @@ await test('buildInventoryAttention sorts unavailable before low-stock before da
   )
 })
 await test('a fully healthy in-stock row never appears in the attention list', () => {
-  const { items, totalNeedingAttention } = buildInventoryAttention([inventoryRow({ stockStatus: 'in-stock', quantity: 5, packageType: 'set' })])
+  const { items, totalNeedingAttention } = buildInventoryAttention([inventoryRow({ stockStatus: 'in-stock', packageType: 'set' })])
   assert.equal(items.length, 0)
   assert.equal(totalNeedingAttention, 0)
 })
@@ -474,7 +470,7 @@ await test('a catalog string with no matching inventory row is flagged critical'
 })
 await test('an issue with a zero count is never included in the list', () => {
   const catalog = [catalogRow({ id: 'a' })]
-  const inventory = [inventoryRow({ stringId: 'a', quantity: 5, packageType: 'set' })]
+  const inventory = [inventoryRow({ stringId: 'a', packageType: 'set' })]
   const coverage = buildCoverage(catalog, [specialistRow({ stringId: 'a', hasProfile: true })])
   const health = buildRetailerHealth([], [], NOW)
   const issues = buildDataQuality(catalog, inventory, coverage, health)
@@ -535,17 +531,17 @@ await test('the recent-updates list is capped at 10 records', () => {
 })
 
 // ---------------------------------------------------------------------------
-// 9. Resilience: fetchDashboardData() itself, in an environment with no
-//    Supabase configured (this sandbox) — proves the full-failure path
+// 9. Resilience: fetchDashboardData() itself, with nobody
+//    logged in — proves the full-failure path
 //    degrades gracefully rather than throwing.
 // ---------------------------------------------------------------------------
 
-console.log('\n=== fetchDashboardData resilience (no Supabase configured here) ===')
+console.log('\n=== fetchDashboardData resilience (not logged in) ===')
 
-await test('fetchDashboardData never throws, even with no Supabase configuration at all', async () => {
+await test('fetchDashboardData never throws, even when not logged in', async () => {
   const result = await fetchDashboardData()
   assert.ok(Array.isArray(result.errors))
-  assert.ok(result.errors.length > 0, 'expected every source to report an error without a configured Supabase client')
+  assert.ok(result.errors.length > 0, 'expected every source to report an error without a token')
   const sources: DashboardSourceId[] = ['catalog', 'inventory', 'specialists', 'retailers', 'retailerListings']
   for (const s of sources) assert.ok(result.errors.some((e) => e.source === s))
 })
@@ -656,10 +652,8 @@ await test('buildDataQuality and buildRecentUpdates never throw when fed shapes 
     brand: s.brand,
     name: s.name,
     stockStatus: s.stock,
-    quantity: s.setsAvailable ?? null,
     packageType: 'set',
     color: s.inventoryColor ?? null,
-    notes: null,
     updatedAt: NOW.toISOString(),
     isHybrid: Boolean(s.isHybrid),
   }))
