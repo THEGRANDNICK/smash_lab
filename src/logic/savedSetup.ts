@@ -11,7 +11,8 @@ export interface SavedSetup {
   stringBrand: string
   stringName: string
   tensionKg: number
-  matchPercent: number
+  /** Absent when the string had nothing to be ranked against. */
+  matchPercent?: number
   /** The human-readable data-source note shown alongside the result (e.g. "Calibrated with Smash Lab specialist data.") — captured at save time so re-requesting later reproduces the same enquiry message, without needing to re-run the quiz. */
   dataSourceLabel: string
   racketModel?: string
@@ -30,7 +31,7 @@ function isSavedSetup(value: unknown): value is SavedSetup {
     typeof v.stringBrand === 'string' &&
     typeof v.stringName === 'string' &&
     typeof v.tensionKg === 'number' &&
-    typeof v.matchPercent === 'number' &&
+    (v.matchPercent === undefined || typeof v.matchPercent === 'number') &&
     typeof v.dataSourceLabel === 'string' &&
     typeof v.savedAt === 'string' &&
     (v.racketModel === undefined || typeof v.racketModel === 'string')

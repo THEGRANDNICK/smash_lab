@@ -76,9 +76,9 @@ export default function StringKnowledge() {
         <h2 id="how-we-rate" className="mt-3 font-display text-xl font-bold text-ink-900 dark:text-shuttle-50">How Smash Lab rates strings</h2>
         <ul className="mt-3 space-y-2 list-disc pl-5">
           <li>
-            Find my string ranks strings on the <strong>manufacturer's published ratings</strong> only (0–11). Your wishes count for 80% of the score, and the average of all five ratings for 20%. Beginners only get strings of 0.68 mm or thicker.
+            Find my string ranks strings on the <strong>manufacturer's published ratings</strong> only. Your wishes count for 80% of the score, and the average of all its ratings for 20%. Beginners only get strings of 0.68 mm or thicker.
           </li>
-          <li>Only <strong>Yonex</strong> strings are ranked for now. Other makers rate on their own scale or publish no numbers, so comparing them would be guesswork.</li>
+          <li><strong>Each brand has its own list.</strong> Yonex rates up to 11, the others up to 10, and nobody has measured how those scales relate. Victor gives no comfort rating, and Ashaway gives none for comfort or sound.</li>
           <li>These are the maker's claims, not our test results. Equal scores are shown as a tie.</li>
           <li>String pages also show <strong>hands-on and community ratings</strong> (1–5), with their source. They don't affect the quiz.</li>
           <li>Smash Lab can put you in touch with its stringer — that's a personal interest, so the ranking never looks at stock or who strings your racket.</li>

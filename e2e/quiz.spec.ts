@@ -69,3 +69,14 @@ test('another brand can be chosen and left again', async ({ page }) => {
   await page.getByRole('region', { name: 'From other brands' }).getByRole('button').first().click()
   await expect(heading).toHaveText(first)
 })
+
+test('a brand with one string shows its numbers instead of a ranking', async ({ page }) => {
+  await open(page, '#finder')
+  await finishQuiz(page, 'last')
+  await page.getByRole('region', { name: 'From other brands' }).getByRole('button', { name: /Ashaway/ }).click()
+  const main = page.getByRole('main')
+  await expect(main).toContainText('Our only Ashaway string')
+  await expect(main).not.toContainText('Also a good fit')
+  await page.getByText(/^Why /).click()
+  await expect(main.getByRole('row', { name: /Comfort/ })).toContainText('not rated')
+})
