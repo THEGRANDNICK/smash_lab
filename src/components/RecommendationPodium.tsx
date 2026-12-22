@@ -161,7 +161,7 @@ function PodiumCard({ rank, scored, best, prominent, specialistProfiles, retaile
             <button
               type="button"
               onClick={onFeature}
-              className="focus-ring rounded-full bg-court-800 hover:bg-court-700 text-white text-xs font-semibold px-3 py-2 transition-colors cursor-pointer"
+              className="btn btn-outline focus-ring text-sm"
             >
               {isBest ? '↩ Back to this one' : '↑ Choose this one'}
             </button>
@@ -172,9 +172,7 @@ function PodiumCard({ rank, scored, best, prominent, specialistProfiles, retaile
           disabled={disabled}
           aria-pressed={selected}
           aria-label={selected ? `Remove ${item.name} from comparison` : `Add ${item.name} to comparison`}
-          className={`focus-ring rounded-full border-2 text-xs font-semibold px-3 py-2 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
-            selected ? 'border-shuttle-500 bg-shuttle-500 text-court-900' : 'border-court-900/15 dark:border-white/20 text-ink-900 dark:text-shuttle-50 hover:border-shuttle-400'
-          }`}
+          className="chip focus-ring"
         >
           {selected ? 'Comparing' : '+ Compare'}
         </button>
@@ -184,7 +182,7 @@ function PodiumCard({ rank, scored, best, prominent, specialistProfiles, retaile
             onClick={() => setExpanded((e) => !e)}
             aria-expanded={expanded}
             aria-label={expanded ? `Show less about ${item.name}` : `Read more about ${item.name}`}
-            className="focus-ring text-xs font-semibold text-shuttle-700 dark:text-shuttle-400 hover:underline cursor-pointer"
+            className="btn-text focus-ring text-shuttle-700 dark:text-shuttle-400 hover:underline"
         >
             {expanded ? 'Show less' : 'Read more'}
           </button>

@@ -60,7 +60,7 @@ export default function StringDetail({ stringId, strings, specialistProfiles, on
       <div className="max-w-2xl mx-auto px-4 py-16 text-center">
         <h1 className="font-display text-2xl font-bold text-ink-900 dark:text-shuttle-50">This string isn't in the lineup</h1>
         <p className="mt-2 text-ink-700/70 dark:text-shuttle-100/70">The link may be outdated. Browse the current lineup to find it or a close alternative.</p>
-        <button type="button" onClick={onBrowse} className="focus-ring mt-6 rounded-full bg-shuttle-500 hover:bg-shuttle-600 text-court-900 font-bold px-6 py-3 cursor-pointer">
+        <button type="button" onClick={onBrowse} className="btn btn-primary focus-ring mt-6">
           Browse strings
         </button>
       </div>
@@ -94,7 +94,7 @@ export default function StringDetail({ stringId, strings, specialistProfiles, on
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 sm:py-12">
-      <button type="button" onClick={onBrowse} className="focus-ring text-sm font-semibold text-ink-700/70 dark:text-shuttle-100/70 hover:text-ink-900 dark:hover:text-shuttle-50 cursor-pointer">
+      <button type="button" onClick={onBrowse} className="btn-text focus-ring text-ink-700/70 dark:text-shuttle-100/70 hover:text-ink-900 dark:hover:text-shuttle-50 cursor-pointer">
         ← All strings
       </button>
 
@@ -116,10 +116,10 @@ export default function StringDetail({ stringId, strings, specialistProfiles, on
           </p>
           {short && <p className="mt-3 text-ink-700/90 dark:text-shuttle-100/90">{short}</p>}
           <div className="mt-5 flex flex-wrap justify-center sm:justify-start gap-2">
-            <button type="button" onClick={tryInWorkshop} data-sound="pluck" className="press focus-ring rounded-full bg-shuttle-500 hover:bg-shuttle-400 text-court-900 font-bold px-5 py-2.5 cursor-pointer">
+            <button type="button" onClick={tryInWorkshop} data-sound="pluck" className="btn btn-primary press focus-ring">
               Try in Workshop
             </button>
-            <button type="button" onClick={onQuiz} className="press focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 font-semibold px-5 py-2.5 text-ink-900 dark:text-shuttle-50 cursor-pointer">
+            <button type="button" onClick={onQuiz} className="btn btn-outline press focus-ring">
               Find my string
             </button>
           </div>
@@ -197,7 +197,7 @@ export default function StringDetail({ stringId, strings, specialistProfiles, on
         <section className="paper mt-5 p-5" aria-labelledby="about-string">
           <h2 id="about-string" className="font-display font-bold text-ink-900 dark:text-shuttle-50">About {item.name}</h2>
           <p className="mt-2 text-sm text-ink-700/90 dark:text-shuttle-100/90">{moreText ? text : `${text.slice(0, 220).trimEnd()}…`}</p>
-          <button type="button" onClick={() => setMoreText((v) => !v)} className="focus-ring mt-2 text-sm font-semibold text-court-800 dark:text-shuttle-400 underline underline-offset-4 cursor-pointer">
+          <button type="button" onClick={() => setMoreText((v) => !v)} className="btn-text focus-ring mt-1 text-court-800 dark:text-shuttle-400 underline underline-offset-4">
             {moreText ? 'Show less' : 'Read more'}
           </button>
           {profile && (
@@ -210,11 +210,11 @@ export default function StringDetail({ stringId, strings, specialistProfiles, on
 
       <div className="mt-6 flex flex-wrap gap-3 justify-center">
         {whatsAppUrl && (
-          <a href={whatsAppUrl} target="_blank" rel="noopener noreferrer" className="press focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 font-semibold px-5 py-2.5 text-ink-900 dark:text-shuttle-50">
+          <a href={whatsAppUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline press focus-ring">
             💬 Ask {CONTACT.name} · WhatsApp
           </a>
         )}
-        <button type="button" onClick={copyLink} aria-live="polite" className="press focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 font-semibold px-5 py-2.5 text-ink-900 dark:text-shuttle-50 cursor-pointer">
+        <button type="button" onClick={copyLink} aria-live="polite" className="btn btn-outline press focus-ring">
           {copied ? '✓ Link copied' : 'Copy link'}
         </button>
       </div>

@@ -44,9 +44,9 @@ export default function QuizFeelMap({ answers, pool, specialistProfiles, compact
       <p className="mt-2 text-xs text-ink-700/80 dark:text-shuttle-100/80">Every string sits on the court by its feel. The ones that fit your answers stay; the rest fall off.</p>
       <div className={`felt relative overflow-hidden rounded-xl ${compact ? 'mt-3 h-28' : 'mt-3 aspect-[4/3]'}`}>
         {/* cream tape lines: the court, cut-out style */}
-        <span aria-hidden="true" className="absolute inset-2 rounded-md border-[3px] border-[#f3e3b5]/80" />
-        <span aria-hidden="true" className="absolute left-1/2 top-2 bottom-2 w-[3px] -translate-x-1/2 bg-[#f3e3b5]/80" />
-        <span aria-hidden="true" className="absolute top-1/2 left-2 right-2 h-[3px] -translate-y-1/2 bg-[#f3e3b5]/80" />
+        <span aria-hidden="true" className="absolute inset-2 rounded-md border-[3px] border-tape/80" />
+        <span aria-hidden="true" className="absolute left-1/2 top-2 bottom-2 w-[3px] -translate-x-1/2 bg-tape/80" />
+        <span aria-hidden="true" className="absolute top-1/2 left-2 right-2 h-[3px] -translate-y-1/2 bg-tape/80" />
         {!compact && (
           <>
             <span aria-hidden="true" className="map-axis top-3">↑ hard</span>
@@ -73,7 +73,7 @@ export default function QuizFeelMap({ answers, pool, specialistProfiles, compact
       </div>
 
       {!compact && (
-        <p aria-hidden="true" className="mt-1 flex justify-between text-[10px] font-bold uppercase tracking-wider text-ink-700/70 dark:text-shuttle-100/70">
+        <p aria-hidden="true" className="mt-1 flex justify-between text-[11px] font-bold uppercase tracking-wider text-ink-700/70 dark:text-shuttle-100/70">
           <span>← hold</span>
           <span>lively →</span>
         </p>

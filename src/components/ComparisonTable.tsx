@@ -89,7 +89,7 @@ export default function ComparisonTable({ items, specialistProfiles, retailerLis
   function renderSectionHeading(group: Exclude<ComparisonRowGroup, 'primary'>) {
     return (
       <tr key={`heading-${group}`} className="border-t border-court-900/10 dark:border-white/10">
-        <th scope="colgroup" colSpan={columnCount} className="text-left font-semibold uppercase tracking-wide text-[0.65rem] text-ink-700/70 dark:text-shuttle-100/60 px-3 pt-3 pb-1">
+        <th scope="colgroup" colSpan={columnCount} className="text-left font-semibold uppercase tracking-wide text-[11px] text-ink-700/70 dark:text-shuttle-100/60 px-3 pt-3 pb-1">
           {SECTION_LABEL[group]}
         </th>
       </tr>

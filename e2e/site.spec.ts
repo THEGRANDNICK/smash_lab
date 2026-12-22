@@ -49,3 +49,19 @@ test('the brand filter only leaves strings of that brand', async ({ page }) => {
   expect(texts.length).toBeGreaterThan(0)
   for (const text of texts) expect(text).toContain('Victor')
 })
+
+test('string tiles hold their buttons, and those are big enough to tap', async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 })
+    await open(page, '#compare')
+    const problems = await page.getByRole('article').evaluateAll((tiles) =>
+      tiles.flatMap((tile) => {
+        const edge = tile.getBoundingClientRect().right
+        return [...tile.querySelectorAll('a, button')]
+          .filter((el) => el.getBoundingClientRect().right > edge + 1 || el.getBoundingClientRect().height < 39.5)
+          .map((el) => el.textContent?.trim())
+      }),
+    )
+    expect(problems, `at ${width} px`).toEqual([])
+  }
+})

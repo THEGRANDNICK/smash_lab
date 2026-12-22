@@ -105,9 +105,7 @@ export default function Workshop({ pool, specialistProfiles }: WorkshopProps) {
               setPrevious(stats)
               setSource(id)
             }}
-            className={`focus-ring rounded-full border-2 px-4 py-1.5 text-sm font-semibold cursor-pointer ${
-              source === id ? 'border-court-800 bg-court-800 text-white dark:border-shuttle-500 dark:bg-shuttle-500 dark:text-court-900' : 'border-court-900/15 dark:border-white/20 text-ink-900 dark:text-shuttle-50'
-            }`}
+            className="chip focus-ring"
           >
             {text}
           </button>
@@ -133,7 +131,7 @@ export default function Workshop({ pool, specialistProfiles }: WorkshopProps) {
                   <span className="sr-only">Edit</span>
                   <WorkshopRacket balance={b.balance} gauge={stringGauge(s) ?? 0.66} shelf={shelfOfString[s.id] ?? 'allRound'} tensionKg={b.tensionKg} stringKey={s.id} className="h-20 sm:h-28 lg:h-36 w-auto mx-auto" />
                   {builds.length > 1 && (
-                    <span className="block text-[11px] font-bold" style={{ color: i === 0 ? '#ef7410' : '#2f63c9' }}>
+                    <span className="block text-[11px] font-bold" style={{ color: i === 0 ? 'var(--color-reel)' : 'var(--color-rival)' }}>
                       {i === 0 ? 'A' : 'B'} · {s.name}
                     </span>
                   )}
@@ -142,13 +140,13 @@ export default function Workshop({ pool, specialistProfiles }: WorkshopProps) {
             })}
           </div>
           <div className="min-w-0 flex-1">
-          <p className="lg:mt-2 lg:text-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-wide text-ink-700/70 dark:text-shuttle-100/70">
+          <p className="lg:mt-2 lg:text-center text-[11px] font-semibold uppercase tracking-wide text-ink-700/70 dark:text-shuttle-100/70">
             {builds.length > 1 ? `Editing racket ${active === 0 ? 'A' : 'B'} · ` : ''}
             {BALANCE_WORDS[build.balance]} · {string.name} · {formatKg(build.tensionKg)}
           </p>
           <ul className="mt-2 lg:mt-3 space-y-1 lg:space-y-1.5" aria-label="What this setup does">
             {STAT_ORDER.map(({ key, label }) => (
-              <li key={key} className="grid grid-cols-[4.25rem_1fr] sm:grid-cols-[4.75rem_1fr] items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px]">
+              <li key={key} className="grid grid-cols-[4.75rem_1fr] items-center gap-1.5 sm:gap-2 text-[11px]">
                 <span className="text-ink-700/80 dark:text-shuttle-100/80">
                   {label}
                   {stats.estimated.includes(key) && <span title="estimated from packet data">*</span>}
@@ -160,7 +158,7 @@ export default function Workshop({ pool, specialistProfiles }: WorkshopProps) {
                       label={`${label}${builds.length > 1 ? ` (${i === 0 ? 'A' : 'B'})` : ''}`}
                       now={st.segments[key]}
                       before={i === active ? previous?.segments[key] : undefined}
-                      color={builds.length > 1 ? (i === 0 ? 'bg-shuttle-500' : 'bg-[#2f63c9]') : 'bg-shuttle-500'}
+                      color={builds.length > 1 ? (i === 0 ? 'bg-shuttle-500' : 'bg-rival') : 'bg-shuttle-500'}
                     />
                   ))}
                 </span>
@@ -182,7 +180,7 @@ export default function Workshop({ pool, specialistProfiles }: WorkshopProps) {
                   setBuilds((all) => [...all, { ...all[0] }])
                   setActive(1)
                 }}
-                className="focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 px-4 py-1.5 text-xs font-semibold cursor-pointer"
+                className="btn btn-outline focus-ring"
               >
                 + Add a racket to compare
               </button>
@@ -193,7 +191,7 @@ export default function Workshop({ pool, specialistProfiles }: WorkshopProps) {
                   setBuilds((all) => [all[active === 1 ? 0 : 1]])
                   setActive(0)
                 }}
-                className="focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 px-4 py-1.5 text-xs font-semibold cursor-pointer"
+                className="btn btn-outline focus-ring"
               >
                 Remove racket {active === 0 ? 'A' : 'B'}
               </button>
@@ -226,9 +224,7 @@ export default function Workshop({ pool, specialistProfiles }: WorkshopProps) {
                     if (first) change({ stringId: first.id })
                   }}
                   aria-pressed={shelfOfString[string.id] === sh.id}
-                  className={`focus-ring shrink-0 whitespace-nowrap rounded-full border-2 px-3 py-1 text-xs font-semibold cursor-pointer ${
-                    shelfOfString[string.id] === sh.id ? 'border-court-800 bg-court-800 text-white dark:border-shuttle-500 dark:bg-shuttle-500 dark:text-court-900' : 'border-court-900/15 dark:border-white/20 text-ink-900 dark:text-shuttle-50'
-                  }`}
+                  className="chip focus-ring shrink-0"
                 >
                   <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full mr-1.5 align-middle" style={{ background: SHELF_COLOR[sh.id] }} />
                   {sh.label}
@@ -284,7 +280,7 @@ export default function Workshop({ pool, specialistProfiles }: WorkshopProps) {
                 type="button"
                 disabled={garage.length >= 3}
                 onClick={() => setGarage((g) => [...g, build].slice(-3))}
-                className="press focus-ring rounded-full border-2 border-court-900/20 dark:border-white/25 px-4 py-1.5 text-sm font-semibold cursor-pointer disabled:opacity-40"
+                className="btn btn-outline press focus-ring"
               >
                 + Save this build {garage.length >= 3 ? '(full)' : `(${garage.length}/3)`}
               </button>
@@ -302,17 +298,17 @@ export default function Workshop({ pool, specialistProfiles }: WorkshopProps) {
                       <p className="font-semibold text-ink-900 dark:text-shuttle-50">{s?.name}</p>
                       <ul className="mt-1 space-y-0.5">
                         {STAT_ORDER.map(({ key, label }) => (
-                          <li key={key} className="grid grid-cols-[4rem_1fr] items-center gap-1 text-[10px] text-ink-700/80 dark:text-shuttle-100/80">
+                          <li key={key} className="grid grid-cols-[4rem_1fr] items-center gap-1 text-[11px] text-ink-700/80 dark:text-shuttle-100/80">
                             {label}
                             <StatBar label={label} now={st.segments[key]} compact />
                           </li>
                         ))}
                       </ul>
                       <div className="mt-2 flex gap-3 text-xs font-semibold">
-                        <button type="button" onClick={() => change(g)} className="focus-ring underline cursor-pointer text-court-800 dark:text-shuttle-400">
+                        <button type="button" onClick={() => change(g)} className="btn-text focus-ring underline text-court-800 dark:text-shuttle-400">
                           Load
                         </button>
-                        <button type="button" onClick={() => setGarage((all) => all.filter((_, j) => j !== i))} className="focus-ring underline cursor-pointer text-ink-700/80 dark:text-shuttle-100/80">
+                        <button type="button" onClick={() => setGarage((all) => all.filter((_, j) => j !== i))} className="btn-text focus-ring underline text-ink-700/80 dark:text-shuttle-100/80">
                           Remove
                         </button>
                       </div>
@@ -329,7 +325,7 @@ export default function Workshop({ pool, specialistProfiles }: WorkshopProps) {
               target="_blank"
               rel="noopener noreferrer"
               data-sound="pluck"
-              className="press focus-ring block rounded-full bg-shuttle-500 hover:bg-shuttle-400 text-court-900 text-center font-bold py-3"
+              className="btn btn-primary press focus-ring w-full"
             >
               💬 Ask {CONTACT.name} about this setup · WhatsApp
             </a>

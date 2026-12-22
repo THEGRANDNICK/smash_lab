@@ -91,13 +91,7 @@ function StringChip({ id, name, featured, onFeature, muted = false }: { id: stri
       onClick={() => onFeature(id)}
       aria-pressed={featured}
       title={featured ? 'Shown at the top' : `Show ${name} at the top`}
-      className={`focus-ring rounded-full border-2 px-2.5 py-0.5 text-sm font-semibold transition-colors cursor-pointer ${
-        featured
-          ? 'border-shuttle-500 text-ink-900 dark:text-shuttle-50'
-          : muted
-            ? 'border-court-900/10 dark:border-white/10 text-ink-700/70 dark:text-shuttle-100/70 hover:border-shuttle-400'
-            : 'border-court-900/20 dark:border-white/25 text-ink-900 dark:text-shuttle-50 hover:border-shuttle-400'
-      }`}
+      className={`chip focus-ring ${muted ? 'text-ink-700/70 dark:text-shuttle-100/70' : ''}`}
     >
       {name}
     </button>

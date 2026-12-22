@@ -128,7 +128,7 @@ export default function StringCard({ item, view = 'bars', compareSelected = fals
               type="button"
               onClick={() => setDescriptionExpanded((e) => !e)}
               aria-expanded={descriptionExpanded}
-              className="focus-ring mt-1 text-xs font-semibold text-shuttle-700 dark:text-shuttle-400 hover:underline cursor-pointer"
+              className="btn-text focus-ring text-shuttle-700 dark:text-shuttle-400 hover:underline"
             >
               {descriptionExpanded ? 'Show less' : 'Read more'}
             </button>
@@ -162,11 +162,7 @@ export default function StringCard({ item, view = 'bars', compareSelected = fals
             onClick={() => onToggleCompare(item.id)}
             disabled={compareDisabled && !compareSelected}
             aria-pressed={compareSelected}
-            className={`focus-ring rounded-full border-2 text-xs font-semibold px-3 py-2 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
-              compareSelected
-                ? 'border-shuttle-500 bg-shuttle-500 text-court-900'
-                : 'border-court-900/15 dark:border-white/20 text-ink-900 dark:text-shuttle-50 hover:border-shuttle-400'
-            }`}
+            className="chip focus-ring"
           >
             {compareSelected ? '✓ Comparing' : '+ Compare'}
           </button>
@@ -174,7 +170,7 @@ export default function StringCard({ item, view = 'bars', compareSelected = fals
         {/* A question is always possible, whatever the stock — Smash Lab is a guide, not a shop. */}
         <a
           href={buildRequestMailto(item.name)}
-          className="focus-ring shrink-0 rounded-full border-2 border-court-900/15 dark:border-white/20 text-ink-900 dark:text-shuttle-50 text-sm font-semibold px-4 py-2 hover:border-shuttle-500 transition-colors cursor-pointer"
+          className="btn btn-outline focus-ring"
         >
           Ask about it
         </a>

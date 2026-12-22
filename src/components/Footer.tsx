@@ -17,16 +17,16 @@ export default function Footer() {
             href="https://github.com/THEGRANDNICK/smash_lab/blob/main/COPYRIGHT.md"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline hover:text-ink-900 dark:hover:text-shuttle-50"
+            className="btn-text underline hover:text-ink-900 dark:hover:text-shuttle-50"
           >
             Copyright
           </a>
         </p>
         <p className="flex items-center gap-3">
-          <a href={`${import.meta.env.BASE_URL}#impressum`} className="underline hover:text-ink-900 dark:hover:text-shuttle-50">
+          <a href={`${import.meta.env.BASE_URL}#impressum`} className="btn-text underline hover:text-ink-900 dark:hover:text-shuttle-50">
             Impressum (DE)
           </a>
-          <a href={`${import.meta.env.BASE_URL}#datenschutz`} className="underline hover:text-ink-900 dark:hover:text-shuttle-50">
+          <a href={`${import.meta.env.BASE_URL}#datenschutz`} className="btn-text underline hover:text-ink-900 dark:hover:text-shuttle-50">
             Privacy Policy (DE)
           </a>
         </p>

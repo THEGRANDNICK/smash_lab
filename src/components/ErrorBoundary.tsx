@@ -43,14 +43,14 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="focus-ring rounded-full bg-shuttle-500 hover:bg-shuttle-400 text-court-900 font-bold px-5 py-2 cursor-pointer"
+              className="btn btn-primary focus-ring"
             >
               Reload
             </button>
             <button
               type="button"
               onClick={() => void navigator.clipboard?.writeText(details)}
-              className="focus-ring rounded-full border-2 border-court-900/20 dark:border-white/30 font-semibold px-5 py-2 cursor-pointer"
+              className="btn btn-outline focus-ring"
             >
               Copy message
             </button>

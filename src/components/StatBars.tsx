@@ -21,9 +21,9 @@ export default function StatBars({ item, compact = false }: { item: StringItem; 
               onClick={() => setExplained((cur) => (cur === axis.key ? null : axis.key))}
               aria-expanded={explained === axis.key}
               title={AXIS_EXPLANATION[axis.key]}
-              className="focus-ring w-32 shrink-0 rounded text-left text-ink-700/70 dark:text-shuttle-100/70 hover:text-ink-900 dark:hover:text-shuttle-50 cursor-help"
+              className="focus-ring min-h-10 w-32 shrink-0 rounded text-left text-ink-700/70 dark:text-shuttle-100/70 hover:text-ink-900 dark:hover:text-shuttle-50 cursor-help"
             >
-              {axis.label} <span aria-hidden="true" className="text-[10px]">ⓘ</span>
+              {axis.label} <span aria-hidden="true" className="text-[11px]">ⓘ</span>
               <span className="sr-only"> (what does this mean?)</span>
             </button>
             <span

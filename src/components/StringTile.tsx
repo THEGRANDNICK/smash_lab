@@ -53,7 +53,7 @@ export default function StringTile({ item, view = 'bars', onTryInWorkshop, index
         <p className="text-[11px] font-semibold uppercase tracking-wide text-shuttle-700 dark:text-shuttle-400">{item.brand}</p>
         <h3 className="font-display text-base sm:text-lg font-semibold leading-tight text-ink-900 dark:text-shuttle-50">
           {/* The whole tile's main link — "Details" below goes to the same page. */}
-          <a href={href} className="focus-ring rounded hover:underline decoration-shuttle-500 decoration-2 underline-offset-4">
+          <a href={href} className="focus-ring inline-flex min-h-10 min-w-10 items-center rounded hover:underline decoration-shuttle-500 decoration-2 underline-offset-4">
             {item.name}
           </a>
         </h3>
@@ -95,14 +95,14 @@ export default function StringTile({ item, view = 'bars', onTryInWorkshop, index
           <button
             type="button"
             onClick={() => onTryInWorkshop(item.id)}
-            className="focus-ring shrink-0 whitespace-nowrap rounded-full border-2 border-court-900/15 dark:border-white/20 px-2 py-1 text-xs font-semibold text-ink-900 dark:text-shuttle-50 hover:border-shuttle-400 cursor-pointer"
+            className="chip focus-ring px-2.5"
           >
             Try in Workshop
           </button>
         ) : (
           <span />
         )}
-        <a href={href} className="focus-ring shrink-0 whitespace-nowrap rounded text-xs font-semibold text-shuttle-700 dark:text-shuttle-400 hover:underline" aria-label={`Details about ${item.brand} ${item.name}`}>
+        <a href={href} className="btn-text focus-ring shrink-0 rounded text-shuttle-700 dark:text-shuttle-400 hover:underline" aria-label={`Details about ${item.brand} ${item.name}`}>
           Details →
         </a>
       </div>
