@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { buildEnquiryWhatsAppUrl } from '../logic/contactMessage'
 import { encodeResultShareState } from '../logic/resultShareState'
 import { play } from '../logic/sound'
-import { RANKED_BRAND, rankByMakerData, wishedRatings, type MakerRanking } from '../logic/makerFinder'
+import { BRAND_SCALE, RANKED_BRANDS, rankEachBrand, wishedRatings, type MakerRanking } from '../logic/makerFinder'
 import { knowsTensionAndFeel, recommendTension, type TensionRecommendation } from '../logic/tensionRecommendation'
 import { formatKg, formatLbs } from '../logic/units'
 import { formatGauge } from '../logic/formatGauge'
@@ -38,8 +38,8 @@ const DATA_SOURCE = 'manufacturer-only'
 
 export default function RecommendationResult(props: RecommendationResultProps) {
   const { answers, pool, onCompare } = props
-  const rec = useMemo(() => rankByMakerData(answers, pool), [answers, pool])
-  if (rec) return <Result {...props} rec={rec} />
+  const rankings = useMemo(() => rankEachBrand(answers, pool), [answers, pool])
+  if (rankings.length > 0) return <Result {...props} rankings={rankings} />
   return (
     <div className="max-w-2xl mx-auto text-center py-16">
       <p className="text-lg font-semibold text-ink-900 dark:text-shuttle-50">No recommendations available right now.</p>
@@ -51,11 +51,15 @@ export default function RecommendationResult(props: RecommendationResultProps) {
   )
 }
 
-function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, rec }: RecommendationResultProps & { rec: MakerRanking }) {
+function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, rankings }: RecommendationResultProps & { rankings: MakerRanking[] }) {
   const wishes = wishedRatings(answers)
   // The string shown at the top. Defaults to the recommendation; tapping another match "features" it instead — its tension, reasoning and the WhatsApp/email message all
   // follow — until "Back to recommended". Scored against the player's OWN answers via rec.ranked.
   const [featuredId, setFeaturedId] = useState<string | null>(initialFeaturedId ?? null)
+  // The shown string also decides the brand: choosing one from another brand shows that brand's list.
+  const rec = rankings.find((r) => r.ranked.some((s) => s.string.id === featuredId)) ?? rankings[0]
+  const otherBrands = rankings.filter((r) => r !== rec)
+  const isDefault = (id: string) => id === rankings[0].best.string.id
   const featured = (featuredId ? rec.ranked.find((s) => s.string.id === featuredId) : undefined) ?? rec.best
   const isRecommended = featured.string.id === rec.best.string.id
   const featuredRank = rec.ranked.findIndex((s) => s.string.id === featured.string.id) + 1
@@ -65,13 +69,13 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, rec }: 
   const heroReason = isRecommended ? buildPodiumBestReason(rec.best) : buildPodiumAlternativeReason(featured, rec.best, undefined, undefined)
 
   function feature(id: string) {
-    setFeaturedId(id === rec.best.string.id ? null : id)
+    setFeaturedId(isDefault(id) ? null : id)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   // A short two-note pluck when a result is revealed.
   const encodedResult = useMemo(
-    () => encodeResultShareState(answers, DATA_SOURCE, featuredId && featuredId !== rec.best.string.id ? featuredId : undefined),
-    [answers, featuredId, rec.best.string.id],
+    () => encodeResultShareState(answers, DATA_SOURCE, featured.string.id !== rankings[0].best.string.id ? featured.string.id : undefined),
+    [answers, featured.string.id, rankings],
   )
   useEffect(() => {
     play('reveal')
@@ -118,10 +122,10 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, rec }: 
   const rankingLabel = wishes.length === 0
     ? 'A general starting point'
     : lead === 0
-      ? 'Tied for best match'
+      ? `Tied for best ${rec.brand} match`
       : lead <= 2
-        ? 'Best match, very close'
-        : 'Best match'
+        ? `Best ${rec.brand} match, very close`
+        : `Best ${rec.brand} match`
 
   const others = rec.topThree.filter((s) => s.string.id !== featured.string.id)
 
@@ -160,7 +164,7 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, rec }: 
         </div>
         <p className="mt-3 text-ink-700/90 dark:text-shuttle-100/90">{heroReason}</p>
         <p className="mt-2 text-xs text-ink-700/80 dark:text-shuttle-100/80">
-          Ranked on {RANKED_BRAND}'s own published ratings, not on our testing. Other brands aren't ranked yet, because their makers don't rate on the same scale.
+          Ranked among {rec.brand} strings on {rec.brand}'s own published ratings, not on our testing.
         </p>
 
         <div className="mt-5 flex flex-wrap items-baseline gap-x-3 border-t border-dashed border-court-900/20 dark:border-white/20 pt-4">
@@ -234,34 +238,31 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, rec }: 
         <ul className="mt-2 space-y-2.5">
           {others.map((s, i) => {
             const isBest = s.string.id === rec.best.string.id
-            const why = isBest ? 'Your best match overall.' : buildPodiumAlternativeReason(s, rec.best, undefined, undefined)
+            const why = isBest ? `Your best ${rec.brand} match.` : buildPodiumAlternativeReason(s, rec.best, undefined, undefined)
             return (
-              <li key={s.string.id} className="deal" style={{ ['--deal-i' as string]: i + 2 }}>
-                <button
-                  type="button"
-                  onClick={() => feature(s.string.id)}
-                  data-sound="flick"
-                  className="paper press focus-ring w-full rounded-2xl px-4 py-3 text-left flex items-center gap-3 cursor-pointer"
-                >
-                  <span className="reel block h-12 w-12 shrink-0 !p-[10px]" aria-hidden="true">
-                    <span className="reel-core grid place-items-center overflow-hidden">
-                      {s.string.imageUrl ? <img src={s.string.imageUrl} alt="" className="h-full w-full object-contain p-[12%]" loading="lazy" /> : <span className="font-display text-[11px] font-bold text-ink-900 whitespace-nowrap">{s.string.name.split(' ')[0]}</span>}
-                    </span>
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-baseline justify-between gap-2">
-                      <span className="font-display font-bold text-ink-900 dark:text-shuttle-50">{s.string.name}</span>
-                      <span className="text-xs tabular-nums text-ink-700/70 dark:text-shuttle-100/70" title="Model score — a ranking score, not a probability">
-                        {s.matchPercent === rec.best.matchPercent ? 'tied · ' : rec.best.matchPercent - s.matchPercent <= 2 ? 'close · ' : ''}score {s.matchPercent}
-                      </span>
-                    </span>
-                    <span className="block text-sm text-ink-700/80 dark:text-shuttle-100/80 truncate">{why}</span>
-                  </span>
-                </button>
-              </li>
+              <MatchRow key={s.string.id} string={s.string} why={why} index={i} onSelect={() => feature(s.string.id)}>
+                {s.matchPercent === rec.best.matchPercent ? 'tied · ' : rec.best.matchPercent - s.matchPercent <= 2 ? 'close · ' : ''}score {s.matchPercent}
+              </MatchRow>
             )
           })}
         </ul>
+      </section>
+
+      {/* Other brands: each maker's own best match, without a score, because the scales can't be compared */}
+      <section aria-labelledby="other-brands-heading" className="mt-6">
+        <h2 id="other-brands-heading" className="px-1 text-xs font-semibold uppercase tracking-wide text-ink-700/70 dark:text-shuttle-100/70">
+          From other brands
+        </h2>
+        <ul className="mt-2 space-y-2.5">
+          {otherBrands.map((r, i) => (
+            <MatchRow key={r.brand} string={r.best.string} why={`The best ${r.brand} match for your answers.`} index={others.length + i} onSelect={() => feature(r.best.string.id)}>
+              {r.brand}
+            </MatchRow>
+          ))}
+        </ul>
+        <p className="mt-2 px-1 text-xs text-ink-700/80 dark:text-shuttle-100/80">
+          Each maker rates only its own strings, so we don't rank {RANKED_BRANDS.join(' and ')} against each other. Victor and Ashaway aren't ranked, because we found no complete ratings from them.
+        </p>
       </section>
 
       {/* 3 — everything else, closed until asked for */}
@@ -272,7 +273,7 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, rec }: 
           </Fold>
         )}
         <Fold title={isRecommended ? `Why ${featured.string.name}?` : 'Details and comparison'}>
-          <MakerRatingsTable strings={rec.topThree} wishes={wishes} />
+          <MakerRatingsTable strings={rec.topThree} wishes={wishes} outOf={BRAND_SCALE[rec.brand]} />
           <div className="mt-4 text-center">
             <button type="button" onClick={handleCompareClick} className="btn btn-outline focus-ring">
               Compare in the Workshop
@@ -305,6 +306,28 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, rec }: 
       </div>
 
     </div>
+  )
+}
+
+/** One other string to choose, with a short note (its score or its brand) on the right. */
+function MatchRow({ string, why, index, onSelect, children }: { string: StringItem; why: string; index: number; onSelect: () => void; children: ReactNode }) {
+  return (
+    <li className="deal" style={{ ['--deal-i' as string]: index + 2 }}>
+      <button type="button" onClick={onSelect} data-sound="flick" className="paper press focus-ring w-full rounded-2xl px-4 py-3 text-left flex items-center gap-3 cursor-pointer">
+        <span className="reel block h-12 w-12 shrink-0 !p-[10px]" aria-hidden="true">
+          <span className="reel-core grid place-items-center overflow-hidden">
+            {string.imageUrl ? <img src={string.imageUrl} alt="" className="h-full w-full object-contain p-[12%]" loading="lazy" /> : <span className="font-display text-[11px] font-bold text-ink-900 whitespace-nowrap">{string.name.split(' ')[0]}</span>}
+          </span>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-baseline justify-between gap-2">
+            <span className="font-display font-bold text-ink-900 dark:text-shuttle-50">{string.name}</span>
+            <span className="text-xs tabular-nums text-ink-700/70 dark:text-shuttle-100/70">{children}</span>
+          </span>
+          <span className="block text-sm text-ink-700/80 dark:text-shuttle-100/80 truncate">{why}</span>
+        </span>
+      </button>
+    </li>
   )
 }
 

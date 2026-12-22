@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DIMENSIONS } from '../config/recommendationWeights'
 import { strings } from '../../scripts/fixtures/catalog' // frozen, so editing a rating can't fail these tests
-import { finderQuestion, rankByMakerData, WISHES } from './makerFinder'
+import { finderQuestion, rankByMakerData, rankEachBrand, WISHES } from './makerFinder'
 import type { QuizAnswers } from './types'
 
 const wishes = Object.keys(WISHES)
@@ -32,14 +32,30 @@ describe('finder on manufacturer data', () => {
   })
 
   it('leaves out strings without comparable or complete ratings', () => {
-    expect(rankByMakerData({}, strings)!.ranked.every((s) => s.string.brand === 'Yonex')).toBe(true)
+    expect(rankEachBrand({}, strings).map((r) => r.brand)).toEqual(['Yonex', 'Li-Ning'])
     const incomplete = strings.map((s) => (s.id === 'yonex-skyarc' ? { ...s, shockAbsorption: null } : s))
     expect(ratingOf({}, 'yonex-skyarc', incomplete)).toBeUndefined()
     expect(rankByMakerData({}, [])).toBeNull()
   })
 
   it('only recommends beginners strings of at least 0.68 mm', () => {
-    for (const a of everyAnswer.filter((x) => x.level === 'beginner')) for (const s of rankByMakerData(a, strings)!.ranked) expect(s.string.tension?.gauge).toBeGreaterThanOrEqual(0.68)
+    for (const a of everyAnswer.filter((x) => x.level === 'beginner')) for (const r of rankEachBrand(a, strings)) for (const s of r.ranked) expect(s.string.tension?.gauge).toBeGreaterThanOrEqual(0.68)
+  })
+
+  it("ranks each brand on its own, so a generous maker's scale never affects another brand", () => {
+    const generous = strings.map((s) => (s.brand === 'Li-Ning' ? { ...s, ...Object.fromEntries(DIMENSIONS.map((d) => [d, 10])) } : s))
+    for (const a of everyAnswer) {
+      const [yonex, liNing] = rankEachBrand(a, strings)
+      expect(yonex.ranked.every((s) => s.string.brand === 'Yonex')).toBe(true)
+      expect(liNing.ranked.every((s) => s.string.brand === 'Li-Ning')).toBe(true)
+      expect(rankEachBrand(a, generous)[0].ranked).toEqual(yonex.ranked)
+    }
+  })
+
+  it('gives the Li-Ning string with the highest rating for a wish', () => {
+    const liNing = (wish: string) => rankByMakerData({ level: 'advanced', priorities: [wish] }, strings, 'Li-Ning')!.best.string.id
+    expect(liNing('durability')).toBe('lining-no7')
+    expect(liNing('sound')).toBe('lining-no1-boost')
   })
 
   it('ignores wishes from old links that no rating can answer', () => {

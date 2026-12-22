@@ -10,15 +10,15 @@ const LABEL: Record<Dimension, string> = {
 }
 
 /** The manufacturer's own numbers behind the ranking, with the player's wishes marked. */
-export default function MakerRatingsTable({ strings, wishes }: { strings: ScoredString[]; wishes: Dimension[] }) {
+export default function MakerRatingsTable({ strings, wishes, outOf }: { strings: ScoredString[]; wishes: Dimension[]; outOf: number }) {
   const rows = [...DIMENSIONS].sort((a, b) => Number(wishes.includes(b)) - Number(wishes.includes(a)))
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm text-ink-900 dark:text-shuttle-50">
-        <caption className="sr-only">Manufacturer ratings out of 11 for your top strings</caption>
+        <caption className="sr-only">Manufacturer ratings out of {outOf} for your top strings</caption>
         <thead>
           <tr>
-            <th scope="col" className="py-2 pr-2 text-left font-semibold">Out of 11</th>
+            <th scope="col" className="py-2 pr-2 text-left font-semibold">Out of {outOf}</th>
             {strings.map((s) => (
               <th key={s.string.id} scope="col" className="px-2 py-2 text-right font-semibold">{s.string.name}</th>
             ))}

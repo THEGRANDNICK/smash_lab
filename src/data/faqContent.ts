@@ -24,7 +24,7 @@ export const FAQS: FaqItem[] = [
   {
     group: 'recommendations',
     q: 'How does the recommendation work?',
-    a: "You choose what matters most: power, control, durability, comfort or sound. The quiz ranks Yonex strings by Yonex's own published ratings for those points, and gives beginners only strings of 0.68 mm or thicker. Other brands aren't ranked yet, because their makers don't rate on the same scale. It's a personalised starting point, not a single \"correct\" answer — you're always free to browse the full lineup directly instead.",
+    a: "You choose what matters most, such as power or durability. The quiz ranks Yonex and Li-Ning strings by their makers' own ratings, and gives beginners only strings of 0.68 mm or thicker. Each brand has its own list, because each maker rates only its own strings. Victor and Ashaway aren't ranked, because we found no complete ratings from them. It's a personalised starting point, not a single \"correct\" answer — you're always free to browse the full lineup directly instead.",
   },
   {
     group: 'recommendations',
