@@ -8,6 +8,10 @@ updates:
       interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 5
+    ignore:
+      # Type definitions for Node must not run ahead of the Node version in the workflows.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       # Minor/patch bumps across the board land as one grouped PR instead of
       # flooding the repo with a separate PR per package — a low-noise
