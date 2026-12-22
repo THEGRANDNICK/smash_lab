@@ -72,7 +72,7 @@ export default function AdminLogin({ onSignIn }: AdminLoginProps) {
         <button
           type="submit"
           disabled={busy}
-          className="focus-ring w-full rounded-full bg-shuttle-500 hover:bg-shuttle-600 disabled:opacity-60 disabled:cursor-not-allowed text-court-900 font-bold px-6 py-3 transition-colors cursor-pointer"
+          className="focus-ring btn btn-primary w-full"
         >
           {busy ? 'Connecting…' : 'Connect'}
         </button>
