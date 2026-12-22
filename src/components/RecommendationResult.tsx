@@ -2,61 +2,57 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { buildEnquiryWhatsAppUrl } from '../logic/contactMessage'
 import { encodeResultShareState } from '../logic/resultShareState'
 import { play } from '../logic/sound'
-import { recommendStrings } from '../logic/recommendationEngine'
+import { RANKED_BRAND, rankByMakerData, wishedRatings, type MakerRanking } from '../logic/makerFinder'
 import { recommendTension } from '../logic/tensionRecommendation'
 import { formatKg, formatLbs } from '../logic/units'
 import { formatGauge } from '../logic/formatGauge'
 import { buildPodiumAlternativeReason, buildPodiumBestReason } from '../logic/recommendationExplanation'
-import { getSpecialistProfile } from '../data/stringSpecialistProfiles'
-import { DATA_SOURCE_NOTE, type DataSource } from '../logic/dataSourcePreference'
+import { DATA_SOURCE_NOTE } from '../logic/dataSourcePreference'
 import ImageSwiper from './ImageSwiper'
 import RacketMaxInput from './RacketMaxInput'
 import { writeWorkshopPreset } from '../logic/workshopPreset'
-import { HANDS_ON_PROPERTY_COUNT, provenanceOf } from '../logic/provenance'
 import { CONTACT } from '../data/contact'
-import { hasScoringAnswer } from '../logic/inTheRunning'
 import { getQuestion } from '../data/quizQuestions'
 import { TensionFields } from './TensionTuner'
-import type { StringSpecialistProfile } from '../data/stringSpecialistProfiles'
 import type { QuizAnswers } from '../logic/types'
 import type { StringItem } from '../data/strings'
-import type { RetailerListing } from '../services/retailerPriceService'
 import DisclaimerBox from './DisclaimerBox'
-import StringMap from './StringMap'
-import RecommendationPodium, { PODIUM_COMPARE_LIMIT } from './RecommendationPodium'
+import MakerRatingsTable from './MakerRatingsTable'
 import StringingEnquiry from './StringingEnquiry'
 import StringBasics from './StringBasics'
-import AnswerTree from './AnswerTree'
 
 interface RecommendationResultProps {
   answers: QuizAnswers
   /** Lets the optional tension panel update racket details; omitted → the panel isn't shown (e.g. opened from a share link). */
   onChangeAnswers?: (next: QuizAnswers) => void
-  /** Set after the quick quiz: offers the four extra questions of the detailed quiz. */
-  onGoDetailed?: () => void
   /** From a shared link: the string the sender had chosen to show. */
   initialFeaturedId?: string
   onRetake: () => void
   onCompare: () => void
-  dataSource: DataSource
-  /** Defaults to the full static catalog (recommendStrings' own default) when omitted — pass the live, Supabase-merged array from useStringPool() to reflect current stock. Never affects scoring, only which stock values are attached to each candidate. */
+  /** The live catalog; the built-in one when omitted. */
   pool?: StringItem[]
-  /** Defaults to the local stringSpecialistProfiles.ts lookup (recommendStrings' own default) when omitted — pass the live, Supabase-merged map from useSpecialistProfiles(). Never affects the scoring math itself, only where the specialist-layer data comes from. */
-  specialistProfiles?: Record<string, StringSpecialistProfile>
-  /** Purchase options, keyed by string id, from useRetailerPrices(). Display only — never passed to recommendStrings() and never affects scoring. */
-  retailerListingsByStringId?: Record<string, RetailerListing[]>
 }
 
-export default function RecommendationResult({ answers, onChangeAnswers, onGoDetailed, initialFeaturedId, onRetake, onCompare, dataSource, pool, specialistProfiles, retailerListingsByStringId }: RecommendationResultProps) {
-  // useMemo avoids recomputing the (pure, but non-trivial) recommendation
-  // whenever this component re-renders for an unrelated reason (e.g. the
-  // retailer listings map updating after the initial paint) — the inputs
-  // here are exactly recommendStrings()'s own parameters, so the result is
-  // always identical to calling it directly; this is a rendering
-  // optimization only, never a change to what gets computed.
-  const rec = useMemo(() => recommendStrings(answers, pool, specialistProfiles), [answers, pool, specialistProfiles])
-  // The string shown at the top. Defaults to the recommendation; tapping another match (podium or
-  // answer tree) "features" it instead — its tension, reasoning and the WhatsApp/email message all
+const DATA_SOURCE = 'manufacturer-only'
+
+export default function RecommendationResult(props: RecommendationResultProps) {
+  const { answers, pool, onCompare } = props
+  const rec = useMemo(() => rankByMakerData(answers, pool), [answers, pool])
+  if (rec) return <Result {...props} rec={rec} />
+  return (
+    <div className="max-w-2xl mx-auto text-center py-16">
+      <p className="text-lg font-semibold text-ink-900 dark:text-shuttle-50">No recommendations available right now.</p>
+      <p className="mt-2 text-ink-700/70 dark:text-shuttle-100/70">Please try again in a moment, or browse the full lineup directly.</p>
+      <button type="button" onClick={onCompare} className="focus-ring mt-6 rounded-full bg-shuttle-500 hover:bg-shuttle-600 text-court-900 font-bold px-6 py-3 transition-colors cursor-pointer">
+        Browse strings
+      </button>
+    </div>
+  )
+}
+
+function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, rec }: RecommendationResultProps & { rec: MakerRanking }) {
+  const wishes = wishedRatings(answers)
+  // The string shown at the top. Defaults to the recommendation; tapping another match "features" it instead — its tension, reasoning and the WhatsApp/email message all
   // follow — until "Back to recommended". Scored against the player's OWN answers via rec.ranked.
   const [featuredId, setFeaturedId] = useState<string | null>(initialFeaturedId ?? null)
   const featured = (featuredId ? rec.ranked.find((s) => s.string.id === featuredId) : undefined) ?? rec.best
@@ -64,12 +60,8 @@ export default function RecommendationResult({ answers, onChangeAnswers, onGoDet
   const featuredRank = rec.ranked.findIndex((s) => s.string.id === featured.string.id) + 1
   const tension = useMemo(() => recommendTension(answers, featured.string), [answers, featured.string])
 
-  const profileOf = (id: string) => (specialistProfiles ? specialistProfiles[id] : getSpecialistProfile(id))
-  const bestProfile = profileOf(rec.best.string.id)
-  const featuredProfile = profileOf(featured.string.id)
   const featuredGauge = formatGauge(featured.string)
-  const bestReason = useMemo(() => buildPodiumBestReason(rec.best, bestProfile), [rec.best, bestProfile])
-  const heroReason = isRecommended ? bestReason : buildPodiumAlternativeReason(featured, rec.best, featuredProfile, bestProfile)
+  const heroReason = isRecommended ? buildPodiumBestReason(rec.best) : buildPodiumAlternativeReason(featured, rec.best, undefined, undefined)
 
   function feature(id: string) {
     setFeaturedId(id === rec.best.string.id ? null : id)
@@ -77,8 +69,8 @@ export default function RecommendationResult({ answers, onChangeAnswers, onGoDet
   }
   // A short two-note pluck when a result is revealed.
   const encodedResult = useMemo(
-    () => encodeResultShareState(answers, dataSource, featuredId && featuredId !== rec.best.string.id ? featuredId : undefined),
-    [answers, dataSource, featuredId, rec.best.string.id],
+    () => encodeResultShareState(answers, DATA_SOURCE, featuredId && featuredId !== rec.best.string.id ? featuredId : undefined),
+    [answers, featuredId, rec.best.string.id],
   )
   useEffect(() => {
     play('reveal')
@@ -101,56 +93,12 @@ export default function RecommendationResult({ answers, onChangeAnswers, onGoDet
   }
 
 
-  const [selectedForCompare, setSelectedForCompare] = useState<Set<string>>(new Set())
-
-  function toggleCompare(id: string) {
-    setSelectedForCompare((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else if (next.size < PODIUM_COMPARE_LIMIT) next.add(id)
-      return next
-    })
-  }
-
-  /** Comparing happens in the Setup Workshop now: racket A with the shown string, racket B with the first other pick. */
+  /** Comparing happens in the Setup Workshop now: racket A with the shown string, racket B with the next best one. */
   function handleCompareClick() {
-    const picked = [...selectedForCompare]
-    const a = picked[0] ?? featured.string.id
-    const b = picked.find((id) => id !== a) ?? rec.topThree.map((s) => s.string.id).find((id) => id !== a)
+    const a = featured.string.id
+    const b = rec.topThree.map((s) => s.string.id).find((id) => id !== a)
     writeWorkshopPreset(typeof window === 'undefined' ? null : window.sessionStorage, { stringId: a, compareStringId: b, tensionKg: tension.recommendedKg, racketMaxKg })
     window.location.hash = 'workshop'
-  }
-
-  // Availability is presentation only — never a filter on the podium
-  // itself. Only surfaced as a small secondary note when the best
-  // available string isn't already one of the top 3 shown (each podium
-  // card already carries its own stock badge otherwise).
-  const bestAvailableOutsidePodium = rec.bestAvailable && !rec.topThree.some((s) => s.string.id === rec.bestAvailable?.string.id) ? rec.bestAvailable : undefined
-
-  // Context for the "where it sits" map: the full candidate pool (so the
-  // top 3 are shown against real neighbors, never an isolated point), with
-  // the podium's own ranks 1-3 highlighted distinctly from everything else.
-  const mapPool = pool ?? rec.topThree.map((s) => s.string)
-  const topThreeIds = useMemo(() => rec.topThree.map((s) => s.string.id), [rec.topThree])
-
-  if (rec.best.string == null) {
-    // Defensive only — recommendStrings() always returns a `best` when given
-    // a non-empty pool, and the app never renders the quiz with an empty
-    // one. Kept as a graceful message instead of a crash if that ever
-    // changes upstream.
-    return (
-      <div className="max-w-2xl mx-auto text-center py-16">
-        <p className="text-lg font-semibold text-ink-900 dark:text-shuttle-50">No recommendations available right now.</p>
-        <p className="mt-2 text-ink-700/70 dark:text-shuttle-100/70">Please try again in a moment, or browse the full lineup directly.</p>
-        <button
-          type="button"
-          onClick={onCompare}
-          className="focus-ring mt-6 rounded-full bg-shuttle-500 hover:bg-shuttle-600 text-court-900 font-bold px-6 py-3 transition-colors cursor-pointer"
-        >
-          Browse strings
-        </button>
-      </div>
-    )
   }
 
   const racketMaxKg = answers.maxTensionKnown === 'yes' && typeof answers.maxTensionValue === 'number' ? answers.maxTensionValue : undefined
@@ -160,22 +108,21 @@ export default function RecommendationResult({ answers, onChangeAnswers, onGoDet
     tensionKg: tension.recommendedKg,
     racketMaxKg,
     matchPercent: featured.matchPercent,
-    dataSourceLabel: DATA_SOURCE_NOTE[dataSource],
+    dataSourceLabel: DATA_SOURCE_NOTE[DATA_SOURCE],
     rank: featuredRank,
   })
 
-  // Honest ranking language: a score gap, not a probability (gap thresholds from scripts/analysis/robustness.mts).
+  // Honest ranking language: an exact tie is called a tie, never settled silently.
   const lead = rec.ranked.length > 1 ? rec.ranked[0].matchPercent - rec.ranked[1].matchPercent : 99
-  const rankingLabel = !hasScoringAnswer(answers)
+  const rankingLabel = wishes.length === 0
     ? 'A general starting point'
-    : lead >= 6
-      ? 'Clear best match'
-      : lead >= 3
-        ? 'Best match, ahead of the rest'
-        : 'Almost tied with the next one'
+    : lead === 0
+      ? 'Tied for best match'
+      : lead <= 2
+        ? 'Best match, very close'
+        : 'Best match'
 
   const others = rec.topThree.filter((s) => s.string.id !== featured.string.id)
-  const featuredProvenance = provenanceOf(specialistProfiles?.[featured.string.id])
 
   return (
     <div className="max-w-2xl mx-auto pb-16">
@@ -211,11 +158,9 @@ export default function RecommendationResult({ answers, onChangeAnswers, onGoDet
           </div>
         </div>
         <p className="mt-3 text-ink-700/90 dark:text-shuttle-100/90">{heroReason}</p>
-        {featuredProvenance.thin && (
-          <p className="mt-2 text-xs text-ink-700/80 dark:text-shuttle-100/80">
-            Mostly based on manufacturer data — only {featuredProvenance.ratedCount} of {HANDS_ON_PROPERTY_COUNT} properties have hands-on ratings so far.
-          </p>
-        )}
+        <p className="mt-2 text-xs text-ink-700/80 dark:text-shuttle-100/80">
+          Ranked on {RANKED_BRAND}'s own published ratings, not on our testing. Other brands aren't ranked yet, because their makers don't rate on the same scale.
+        </p>
 
         <div className="mt-5 flex flex-wrap items-baseline gap-x-3 border-t border-dashed border-court-900/20 dark:border-white/20 pt-4">
           <span className="text-xs font-semibold uppercase tracking-wide text-ink-700/70 dark:text-shuttle-100/70">Tension{tensionIsProvisional ? ' · check your racket first' : ''}</span>
@@ -288,7 +233,7 @@ export default function RecommendationResult({ answers, onChangeAnswers, onGoDet
         <ul className="mt-2 space-y-2.5">
           {others.map((s, i) => {
             const isBest = s.string.id === rec.best.string.id
-            const why = isBest ? 'Your best match overall.' : buildPodiumAlternativeReason(s, rec.best, profileOf(s.string.id), bestProfile)
+            const why = isBest ? 'Your best match overall.' : buildPodiumAlternativeReason(s, rec.best, undefined, undefined)
             return (
               <li key={s.string.id} className="deal" style={{ ['--deal-i' as string]: i + 2 }}>
                 <button
@@ -306,7 +251,7 @@ export default function RecommendationResult({ answers, onChangeAnswers, onGoDet
                     <span className="flex items-baseline justify-between gap-2">
                       <span className="font-display font-bold text-ink-900 dark:text-shuttle-50">{s.string.name}</span>
                       <span className="text-xs tabular-nums text-ink-700/70 dark:text-shuttle-100/70" title="Model score — a ranking score, not a probability">
-                        {rec.ranked[0].matchPercent - s.matchPercent <= 2 ? 'close · ' : ''}score {s.matchPercent}
+                        {s.matchPercent === rec.best.matchPercent ? 'tied · ' : rec.best.matchPercent - s.matchPercent <= 2 ? 'close · ' : ''}score {s.matchPercent}
                       </span>
                     </span>
                     <span className="block text-sm text-ink-700/80 dark:text-shuttle-100/80 truncate">{why}</span>
@@ -319,53 +264,19 @@ export default function RecommendationResult({ answers, onChangeAnswers, onGoDet
       </section>
 
       {/* 3 — everything else, closed until asked for */}
-      {onGoDetailed && (
-        <button
-          type="button"
-          onClick={onGoDetailed}
-          className="paper press focus-ring mt-6 w-full px-4 py-3 text-left flex items-center justify-between gap-3 cursor-pointer"
-        >
-          <span>
-            <span className="block font-semibold text-ink-900 dark:text-shuttle-50">Want it more precise?</span>
-            <span className="block text-sm text-ink-700/80 dark:text-shuttle-100/80">4 more questions — your answers so far are kept.</span>
-          </span>
-          <span aria-hidden="true" className="text-xl text-shuttle-700 dark:text-shuttle-400">→</span>
-        </button>
-      )}
-
       <div className="mt-6 space-y-2.5">
         {onChangeAnswers && (
-          <Fold title="Fine-tune your result">
+          <Fold title="Fine-tune your tension">
             <FineTune answers={answers} onChange={onChangeAnswers} />
           </Fold>
         )}
         <Fold title={isRecommended ? `Why ${featured.string.name}?` : 'Details and comparison'}>
-          <RecommendationPodium
-            topThree={rec.topThree}
-            specialistProfiles={specialistProfiles}
-            retailerListingsByStringId={retailerListingsByStringId}
-            selectedForCompare={selectedForCompare}
-            compareFull={selectedForCompare.size >= PODIUM_COMPARE_LIMIT}
-            onToggleCompare={toggleCompare}
-            featuredId={featured.string.id}
-            onFeature={feature}
-          />
+          <MakerRatingsTable strings={rec.topThree} wishes={wishes} />
           <div className="mt-4 text-center">
             <button type="button" onClick={handleCompareClick} className="focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 px-5 py-2 text-sm font-semibold cursor-pointer">
-              {selectedForCompare.size > 0 ? `Compare ${selectedForCompare.size} selected in the Workshop` : 'Compare in the Workshop'}
+              Compare in the Workshop
             </button>
           </div>
-          <h3 className="mt-6 font-display font-bold text-ink-900 dark:text-shuttle-50">How your answers led here</h3>
-          <AnswerTree answers={answers} pool={pool} specialistProfiles={specialistProfiles} featuredId={featured.string.id} onFeature={feature} />
-          {mapPool.length > 1 && (
-            <>
-              <h3 className="mt-6 font-display font-bold text-ink-900 dark:text-shuttle-50">Where they sit on the feel map</h3>
-              <p className="text-xs text-ink-700/70 dark:text-shuttle-100/70">Hard ↔ soft, and how much the string holds or launches the shuttle.</p>
-              <div className="max-w-md mx-auto">
-                <StringMap items={mapPool} specialistProfiles={specialistProfiles} useSpecialistData={dataSource === 'manufacturer-specialist'} rankedIds={topThreeIds} />
-              </div>
-            </>
-          )}
         </Fold>
         <Fold title={`Ask ${CONTACT.name} · how this works`}>
           <StringingEnquiry
@@ -375,17 +286,12 @@ export default function RecommendationResult({ answers, onChangeAnswers, onGoDet
             tensionKg={tension.recommendedKg}
             matchPercent={featured.matchPercent}
             rank={featuredRank}
-            dataSourceLabel={DATA_SOURCE_NOTE[dataSource]}
+            dataSourceLabel={DATA_SOURCE_NOTE[DATA_SOURCE]}
             answers={answers}
-            dataSource={dataSource}
+            dataSource={DATA_SOURCE}
           />
           <h3 className="mt-6 font-display font-bold text-ink-900 dark:text-shuttle-50">How this result is made</h3>
-          <p className="text-sm">{DATA_SOURCE_NOTE[dataSource]}</p>
-          {bestAvailableOutsidePodium && (
-            <p className="mt-3 text-sm text-ink-700/80 dark:text-shuttle-100/80">
-              Best available right now: <strong>{bestAvailableOutsidePodium.string.name}</strong> — {rec.explanations.bestAvailable}
-            </p>
-          )}
+          <p className="text-sm">{DATA_SOURCE_NOTE[DATA_SOURCE]}</p>
           <StringBasics className="mt-4" />
           <DisclaimerBox className="mt-4" />
         </Fold>
@@ -401,10 +307,7 @@ export default function RecommendationResult({ answers, onChangeAnswers, onGoDet
   )
 }
 
-/**
- * The questions the 4-round quiz leaves out — optional, here on the result, updating it live:
- * own power, mishit breakage, and the racket/tension details.
- */
+/** Optional details that change the tension, never the string. */
 function FineTune({ answers, onChange }: { answers: QuizAnswers; onChange: (next: QuizAnswers) => void }) {
   const power = getQuestion('powerGeneration')
   return (

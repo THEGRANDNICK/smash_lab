@@ -6,7 +6,6 @@ import ImageSwiper from './ImageSwiper'
 interface HomeBasicsProps {
   strings: StringItem[]
   onQuiz: () => void
-  onDetailedQuiz: () => void
 }
 
 /**
@@ -14,7 +13,7 @@ interface HomeBasicsProps {
  * Not sure → a thicker, durable string (BG65). A bit more advanced → thinner, harder, more control
  * (BG80). Everything else → the quiz, which tries its best and shows its reasoning.
  */
-export default function HomeBasics({ strings, onQuiz, onDetailedQuiz }: HomeBasicsProps) {
+export default function HomeBasics({ strings, onQuiz }: HomeBasicsProps) {
   const bg65 = strings.find((s) => s.id === 'yonex-bg65')
   const bg80 = strings.find((s) => s.id === 'yonex-bg80')
 
@@ -52,18 +51,11 @@ export default function HomeBasics({ strings, onQuiz, onDetailedQuiz }: HomeBasi
         <article className="paper deal p-4 sm:p-5 flex flex-col" style={{ ['--deal-i' as string]: 2 }}>
           <h3 className="font-display text-xl font-bold text-ink-900 dark:text-shuttle-50">Everything else: take the quiz</h3>
           <p className="mt-2 text-sm text-ink-700/90 dark:text-shuttle-100/90">
-            Four quick questions about how you play. It can't promise to be perfect — but it tries, shows its reasoning, and you can fine-tune the result afterwards.
+            Two quick questions: your level and what matters most to you. You see the manufacturer's numbers behind the result, and you can fine-tune the tension afterwards.
           </p>
           <div className="mt-auto pt-5 flex flex-col gap-2">
             <button type="button" onClick={onQuiz} data-sound="pluck" className="press focus-ring rounded-full bg-shuttle-500 hover:bg-shuttle-400 text-court-900 font-bold px-5 py-2.5 cursor-pointer">
               Find my string
-            </button>
-            <button
-              type="button"
-              onClick={onDetailedQuiz}
-              className="press focus-ring rounded-full border-2 border-shuttle-500 bg-shuttle-100 hover:bg-shuttle-400/40 dark:bg-shuttle-500/15 px-5 py-2 text-sm font-bold text-court-900 dark:text-shuttle-50 cursor-pointer"
-            >
-              Detailed quiz (8 questions)
             </button>
           </div>
         </article>

@@ -1,5 +1,23 @@
 # Recommendation engine
 
+## What the site uses now: manufacturer data only
+
+Since December 2026, Find my string uses `src/logic/makerFinder.ts`. It asks two questions (level
+and up to two wishes) and ranks Yonex strings on Yonex's published ratings. Wishes count for 80%
+and the average of all five ratings for 20%. Beginners only get strings of 0.68 mm or
+thicker.
+
+Hands-on ratings, web research, the detailed quiz, the feel map, the answer tree and the engine
+described below are kept in the code but don't decide the result. They can come back one at a time.
+
+Known limits of the manufacturer data:
+
+- BG80 and BG65 can never come first, because Exbolt 68 has equal or higher ratings on all five points.
+- It has no rating for mishits, tension loss, shuttle grip, net play or suitability for beginners.
+- Li-Ning and Ashaway rate up to 10, Yonex up to 11, and Victor publishes no numbers. Only Yonex is ranked.
+
+# The earlier engine (paused)
+
 `src/logic/recommendationEngine.ts`'s `recommendStrings(answers, pool?,
 specialistProfiles?)` is a pure function — same inputs always produce the
 same output, no network calls, no side effects. This is what makes
