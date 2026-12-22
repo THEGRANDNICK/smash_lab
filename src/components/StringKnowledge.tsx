@@ -51,7 +51,7 @@ export default function StringKnowledge() {
         <KnowledgeCard title="Tension — tighter isn't better" art={<TensionArt />} index={3} source={{ href: `${VIDEO}&t=371s`, at: '6:11' }}>
           <p>Lower tension gives a bigger sweet spot and easier power and forgives off-centre hits. Higher tension gives more control — if you hit the centre consistently.</p>
           <p>
-            <strong>Club players (Smash Lab's stringing practice):</strong> around {formatKg(club.target)}, at most {formatKg(club.max)} — most Yonex rackets allow {formatKg(DEFAULT_RACKET_MAX_KG)}, so that leaves a little safety room. A thinner string goes a little lower. <strong>Tournament players:</strong> from 27 lb (≈12.3 kg) — the video's presenters string at 29–30 lb (≈13.2–13.6 kg) — but only if your racket's maximum allows it. Not sure? Start lower and add 0.5 kg per restring.
+            <strong>Club players (Smash Lab's stringing practice):</strong> usually {formatKg(10)} to {formatKg(club.max)}, and we start at {formatKg(club.target)}. Most Yonex rackets allow {formatKg(DEFAULT_RACKET_MAX_KG)}, so that leaves a little safety room. Going higher is your own choice, as long as your racket's maximum allows it. A thinner string goes a little lower. <strong>Tournament players:</strong> from 27 lb (≈12.3 kg) — the video's presenters string at 29–30 lb (≈13.2–13.6 kg) — but only if your racket's maximum allows it. Not sure? Start lower and add 0.5 kg per restring.
           </p>
         </KnowledgeCard>
 

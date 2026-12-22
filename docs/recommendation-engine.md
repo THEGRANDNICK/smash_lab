@@ -41,7 +41,10 @@ manufacturer source with a tension per level was found (checked December 2026).
   player is happy with it. Level, goal, power and string gauge don't move it.
 - Otherwise it starts from the level and adjusts for goal, power, gauge and mishits.
 - Upper limits come from the racket (12.5 kg assumed when unknown; the crosses are strung 0.5 kg above
-  the stated number), the level and, for some strings, the catalogue.
+  the stated number), the level and, if one is set, the string's own maximum in the catalogue. 15.4 kg
+  is the ceiling for everyone.
+- With a checked racket, the level limit doesn't apply to players who enter their tension and how it
+  feels: it is their own choice. Beginners keep it unless they are happy as they are.
 - When a limit changes the number, `limit` says which one, and the page shows its message. It asks for
   the racket's maximum only when entering it can really change the result.
 
