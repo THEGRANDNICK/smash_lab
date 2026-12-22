@@ -7,9 +7,13 @@
 //     five, so that equal strings are separated by how good they are overall;
 //   - beginners: only strings of 0.68 mm or thicker (the only rule that isn't a rating).
 //
-// Only brands whose ratings can be compared are ranked. Makers use their own scales (Yonex goes up
-// to 11, Li-Ning and Ashaway up to 10, Victor publishes no numbers), so ranking them against each
-// other would be guesswork. The other strings stay in the lineup.
+// Each brand is ranked on its own: makers rate their own strings on their own scale, and nobody has
+// measured how the scales relate. A joint list would be decided by the scale, not by the string: read
+// as "share of the maximum" Li-Ning wins 11 of the 16 wish combinations, read as plain numbers Yonex
+// wins 15 (Dec 2026, players who aren't beginners).
+//
+// Victor and Ashaway aren't ranked. No Victor page with numbers was found, and Ashaway rates power,
+// control and durability but not comfort or sound. They stay in the lineup.
 
 import { DIMENSIONS, type Dimension } from '../config/recommendationWeights'
 import { getQuestion, type QuizQuestionDef } from '../data/quizQuestions'
@@ -17,8 +21,9 @@ import { strings as builtInStrings, type StringItem } from '../data/strings'
 import { BEGINNER_MIN_GAUGE, type ScoredString } from './recommendationEngine'
 import type { QuizAnswers } from './types'
 
-export const RANKED_BRAND = 'Yonex'
-const MAX_RATING = 11
+/** The highest rating each ranked maker gives. The first brand is shown first: it has the widest choice. */
+export const BRAND_SCALE: Record<string, number> = { Yonex: 11, 'Li-Ning': 10 }
+export const RANKED_BRANDS = Object.keys(BRAND_SCALE)
 /** How much the average of all five ratings counts next to the player's wishes. */
 const OVERALL_SHARE = 0.2
 
@@ -48,7 +53,7 @@ export function wishedRatings(answers: QuizAnswers): Dimension[] {
 
 /** Ranked only with all five ratings: a missing one must never help or hurt a string. */
 export function canBeRanked(item: StringItem): boolean {
-  return item.brand === RANKED_BRAND && DIMENSIONS.every((d) => typeof item[d] === 'number')
+  return item.brand in BRAND_SCALE && DIMENSIONS.every((d) => typeof item[d] === 'number')
 }
 
 /** Hybrids count by their thinner side; an unknown thickness is not recommended to beginners. */
@@ -60,6 +65,7 @@ function thickEnoughForBeginners(item: StringItem): boolean {
 const average = (item: StringItem, dims: readonly Dimension[]) => dims.reduce((sum, d) => sum + (item[d] as number), 0) / dims.length
 
 export interface MakerRanking {
+  brand: string
   best: ScoredString
   topThree: ScoredString[]
   ranked: ScoredString[]
@@ -67,15 +73,15 @@ export interface MakerRanking {
   bestAvailable?: ScoredString
 }
 
-/** Null when the pool holds no string that can be ranked. */
-export function rankByMakerData(answers: QuizAnswers, pool: readonly StringItem[] = builtInStrings): MakerRanking | null {
+/** One brand's strings, best first. Null when the pool holds no string of that brand that can be ranked. */
+export function rankByMakerData(answers: QuizAnswers, pool: readonly StringItem[] = builtInStrings, brand = RANKED_BRANDS[0]): MakerRanking | null {
   const wishes = wishedRatings(answers)
   const ranked = pool
-    .filter((item) => canBeRanked(item) && (answers.level !== 'beginner' || thickEnoughForBeginners(item)))
+    .filter((item) => item.brand === brand && canBeRanked(item) && (answers.level !== 'beginner' || thickEnoughForBeginners(item)))
     .map((item) => {
       const overall = average(item, DIMENSIONS)
       const rating = wishes.length ? average(item, wishes) * (1 - OVERALL_SHARE) + overall * OVERALL_SHARE : overall
-      const string: ScoredString = { string: item, matchPercent: Math.round((rating / MAX_RATING) * 100), topDimensions: wishes, topSpecialistDims: [], specialistInfluence: 0 }
+      const string: ScoredString = { string: item, matchPercent: Math.round((rating / BRAND_SCALE[brand]) * 100), topDimensions: wishes, topSpecialistDims: [], specialistInfluence: 0 }
       return { string, rating }
     })
     .sort((a, b) => b.rating - a.rating || a.string.string.name.localeCompare(b.string.string.name))
@@ -83,9 +89,15 @@ export function rankByMakerData(answers: QuizAnswers, pool: readonly StringItem[
   if (ranked.length === 0) return null
   const best = ranked[0]
   return {
+    brand,
     best,
     topThree: ranked.slice(0, 3),
     ranked,
     bestAvailable: best.string.stock === 'unavailable' ? ranked.find((s) => s.string.stock !== 'unavailable') : undefined,
   }
+}
+
+/** Every ranked brand's own list. Their scores can't be compared with each other. */
+export function rankEachBrand(answers: QuizAnswers, pool?: readonly StringItem[]): MakerRanking[] {
+  return RANKED_BRANDS.map((brand) => rankByMakerData(answers, pool, brand)).filter((r) => r !== null)
 }

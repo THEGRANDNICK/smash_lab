@@ -58,3 +58,14 @@ test('fine-tuning says when a limit stops the tension, not the answers', async (
   await page.getByRole('button', { name: /more control/ }).click()
   await expect(status).toContainText('Your answers point to')
 })
+
+test('another brand can be chosen and left again', async ({ page }) => {
+  await open(page, '#finder')
+  await finishQuiz(page, 'first')
+  const heading = page.getByRole('main').getByRole('heading', { level: 1 })
+  const first = (await heading.textContent()) ?? ''
+  await page.getByRole('region', { name: 'From other brands' }).getByRole('button').first().click()
+  await expect(heading).not.toHaveText(first)
+  await page.getByRole('region', { name: 'From other brands' }).getByRole('button').first().click()
+  await expect(heading).toHaveText(first)
+})
