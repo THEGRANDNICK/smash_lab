@@ -4,13 +4,17 @@ import SoundToggle from './SoundToggle'
 import ThemeToggle from './ThemeToggle'
 
 interface NavProps {
+  /** The view on screen, marked in the menu. */
+  current: string
   onOpenFinder: () => void
   onOpenCompare: () => void
   onHome: () => void
 }
 
-export default function Nav({ onOpenFinder, onOpenCompare, onHome }: NavProps) {
+export default function Nav({ current, onOpenFinder, onOpenCompare, onHome }: NavProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  // The look of the current page hangs on aria-current, so sighted and screen-reader users get the same marker.
+  const currentPage = (page: string) => (current === page ? ('page' as const) : undefined)
   // Any page change closes the phone menu — also when it happens through a button in the page itself.
   useEffect(() => {
     const close = () => setMobileMenuOpen(false)
@@ -29,14 +33,14 @@ export default function Nav({ onOpenFinder, onOpenCompare, onHome }: NavProps) {
           <Shuttlecock className="w-6 h-6 sm:w-7 sm:h-7 text-shuttle-500" />
           Smash Lab
         </button>
-        <nav aria-label="Main" className="hidden sm:flex items-center gap-6 text-sm font-semibold text-ink-700/70 dark:text-shuttle-100/70">
-          <button type="button" onClick={onOpenCompare} className="focus-ring hover:text-court-800 dark:hover:text-shuttle-50 cursor-pointer">
+        <nav aria-label="Main" className="hidden md:flex items-center gap-6 text-sm font-semibold text-ink-700/70 dark:text-shuttle-100/70">
+          <button type="button" onClick={onOpenCompare} aria-current={currentPage('compare')} className="focus-ring hover:text-court-800 dark:hover:text-shuttle-50 cursor-pointer aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8">
             Strings
           </button>
-          <a href={`${import.meta.env.BASE_URL}#workshop`} className="focus-ring hover:text-court-800 dark:hover:text-shuttle-50">
+          <a href={`${import.meta.env.BASE_URL}#workshop`} aria-current={currentPage('workshop')} className="focus-ring hover:text-court-800 dark:hover:text-shuttle-50 aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8">
             Workshop
           </a>
-          <a href={`${import.meta.env.BASE_URL}#knowledge`} className="focus-ring hover:text-court-800 dark:hover:text-shuttle-50">
+          <a href={`${import.meta.env.BASE_URL}#knowledge`} aria-current={currentPage('knowledge')} className="focus-ring hover:text-court-800 dark:hover:text-shuttle-50 aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8">
             Knowledge
           </a>
           <a href={`${import.meta.env.BASE_URL}#knowledge-contact`} className="focus-ring hover:text-court-800 dark:hover:text-shuttle-50">
@@ -44,7 +48,7 @@ export default function Nav({ onOpenFinder, onOpenCompare, onHome }: NavProps) {
           </a>
         </nav>
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <span className="hidden sm:contents">
+          <span className="hidden md:contents">
             <ThemeToggle />
             <SoundToggle />
           </span>
@@ -53,8 +57,7 @@ export default function Nav({ onOpenFinder, onOpenCompare, onHome }: NavProps) {
             onClick={onOpenFinder}
             className="focus-ring rounded-full bg-court-800 hover:bg-court-700 text-white text-sm font-bold px-3 sm:px-4 py-2 transition-colors cursor-pointer whitespace-nowrap"
           >
-            🏸 <span className="min-[400px]:hidden">Find String</span>
-            <span className="hidden min-[400px]:inline">Find My String</span>
+            Find my string
           </button>
           <button
             type="button"
@@ -62,7 +65,7 @@ export default function Nav({ onOpenFinder, onOpenCompare, onHome }: NavProps) {
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-menu"
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-            className="focus-ring sm:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-court-900/15 dark:border-white/20 text-ink-900 dark:text-shuttle-50 cursor-pointer shrink-0"
+            className="focus-ring md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-court-900/15 dark:border-white/20 text-ink-900 dark:text-shuttle-50 cursor-pointer shrink-0"
           >
             <span aria-hidden="true">{mobileMenuOpen ? '✕' : '☰'}</span>
           </button>
@@ -70,21 +73,22 @@ export default function Nav({ onOpenFinder, onOpenCompare, onHome }: NavProps) {
       </div>
 
       {mobileMenuOpen && (
-        <nav id="mobile-nav-menu" aria-label="Main mobile" className="sm:hidden border-t border-court-900/10 dark:border-white/10 px-4 py-3 flex flex-col gap-1 text-sm font-semibold text-ink-700/80 dark:text-shuttle-100/80">
+        <nav id="mobile-nav-menu" aria-label="Main mobile" className="md:hidden border-t border-court-900/10 dark:border-white/10 px-4 py-3 flex flex-col gap-1 text-sm font-semibold text-ink-700/80 dark:text-shuttle-100/80">
           <button
             type="button"
             onClick={() => {
               setMobileMenuOpen(false)
               onOpenCompare()
             }}
-            className="focus-ring text-left py-2.5 px-2 rounded-lg hover:bg-court-900/5 dark:hover:bg-white/5 cursor-pointer"
+            aria-current={currentPage('compare')}
+            className="focus-ring text-left py-2.5 px-2 rounded-lg hover:bg-court-900/5 dark:hover:bg-white/5 cursor-pointer aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8"
           >
             Strings
           </button>
-          <a href={`${import.meta.env.BASE_URL}#workshop`} onClick={() => setMobileMenuOpen(false)} className="focus-ring py-2.5 px-2 rounded-lg hover:bg-court-900/5 dark:hover:bg-white/5">
+          <a href={`${import.meta.env.BASE_URL}#workshop`} onClick={() => setMobileMenuOpen(false)} aria-current={currentPage('workshop')} className="focus-ring py-2.5 px-2 rounded-lg hover:bg-court-900/5 dark:hover:bg-white/5 aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8">
             Workshop
           </a>
-          <a href={`${import.meta.env.BASE_URL}#knowledge`} onClick={() => setMobileMenuOpen(false)} className="focus-ring py-2.5 px-2 rounded-lg hover:bg-court-900/5 dark:hover:bg-white/5">
+          <a href={`${import.meta.env.BASE_URL}#knowledge`} onClick={() => setMobileMenuOpen(false)} aria-current={currentPage('knowledge')} className="focus-ring py-2.5 px-2 rounded-lg hover:bg-court-900/5 dark:hover:bg-white/5 aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8">
             Knowledge
           </a>
           <a href={`${import.meta.env.BASE_URL}#knowledge-contact`} onClick={() => setMobileMenuOpen(false)} className="focus-ring py-2.5 px-2 rounded-lg hover:bg-court-900/5 dark:hover:bg-white/5">
