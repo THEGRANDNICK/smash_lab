@@ -64,7 +64,7 @@ export default function PublishBar({ onDiscarded }: { onDiscarded: () => void })
                     onDiscarded()
                   }, 'Edits discarded.')
                 }
-                className="focus-ring rounded-full border-2 border-red-600 text-red-700 dark:text-red-400 font-semibold px-4 py-2 cursor-pointer disabled:opacity-60"
+                className="focus-ring btn btn-outline text-red-700 dark:text-red-400"
               >
                 Yes, discard all
               </button>
@@ -73,7 +73,7 @@ export default function PublishBar({ onDiscarded }: { onDiscarded: () => void })
                 type="button"
                 disabled={busy}
                 onClick={() => setConfirmDiscard(true)}
-                className="focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 font-semibold px-4 py-2 cursor-pointer disabled:opacity-60"
+                className="focus-ring btn btn-outline"
               >
                 Discard
               </button>
@@ -82,7 +82,7 @@ export default function PublishBar({ onDiscarded }: { onDiscarded: () => void })
               type="button"
               disabled={busy}
               onClick={() => void run(publish, 'Published. The site shows it in a few minutes.')}
-              className="focus-ring rounded-full bg-shuttle-500 hover:bg-shuttle-600 text-court-900 font-bold px-5 py-2 cursor-pointer disabled:opacity-60"
+              className="focus-ring btn btn-primary"
             >
               {busy ? 'Working…' : 'Publish'}
             </button>
