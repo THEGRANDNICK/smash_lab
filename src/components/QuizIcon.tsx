@@ -170,6 +170,7 @@ const ICONS: Record<string, ReactNode> = {
   'priorities:hardAttack': burst,
   'priorities:fastDrives': bolt,
   'priorities:directPrecision': target,
+  'priorities:control': target,
   'priorities:shuttleGrip': gripShuttle,
   'priorities:netTechnical': net,
   'priorities:durability': spool,
