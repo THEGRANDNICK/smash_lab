@@ -12,7 +12,8 @@
     "test": "tsx scripts/runAllTests.ts",
     "test:all": "tsx scripts/runAllTests.ts",
     "test:unit": "vitest run",
-    "verify": "npm test && npm run lint && npm run build",
+    "e2e": "playwright test",
+    "verify": "npm test && npm run lint && npm run build && npm run e2e",
     "verify:supabase": "tsx scripts/verifySupabase.ts",
     "verify:catalog": "tsx scripts/verifyCatalog.ts",
     "migrate:inventory": "tsx scripts/migrateInventory.ts",
@@ -48,6 +49,8 @@
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.63.0",
     "@types/node": "^24.13.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",

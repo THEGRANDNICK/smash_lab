@@ -48,7 +48,8 @@ npm run build      # type-check + production build to dist/
 npm run preview    # preview the production build
 npm run lint        # oxlint
 npm test            # the complete test suite (see "Testing" below)
-npm run verify      # test + lint + build — the full pre-push check
+npm run e2e         # browser tests against the last build
+npm run verify      # test + lint + build + browser tests — the full pre-push check
 ```
 
 ## Architecture
@@ -117,11 +118,22 @@ See `docs/testing.md` for the full suite inventory, what each covers, and
 the ongoing incremental migration off the older plain-assert
 `scripts/testX.ts` pattern onto Vitest.
 
+## Issues and board
+
+Work is tracked in GitHub issues, with the same rules as Carnivinion.
+
+- **Title:** what should happen, as an instruction ("Show the current string in the quiz").
+- **Body:** `## Goal`, `## Tasks`, `## Done when`, `## Notes`. It must be clear enough to start work from the issue alone.
+- **Labels:** one of `type:feature`, `type:bug`, `type:task`, `type:qa`, `type:docs`; one of `P1` (now), `P2` (next), `P3` (some day); `idea` if not decided; `blocked` if it waits on someone.
+- **Milestones** are themes, named `N · Name`.
+- **Board columns:** Ideas → Backlog → Ready → In progress → In review → Blocked → Done.
+- Every bug fix comes with a test that failed before the fix.
+
 ## Deployment
 
 Deployed to GitHub Pages via `.github/workflows/deploy.yml` on every push
 to `main`. `.github/workflows/ci.yml` runs type-check/lint/test/build on
-every pull request and push to `main`. See `docs/deployment.md` for the
+every pull request, plus browser tests; a push to `main` is only published when they all pass. See `docs/deployment.md` for the
 full walkthrough, including how to set `VITE_SUPABASE_URL`/
 `VITE_SUPABASE_ANON_KEY` as repository variables so the deployed build
 uses live data.

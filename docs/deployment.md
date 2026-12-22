@@ -3,7 +3,9 @@
 ## GitHub Pages
 
 `.github/workflows/deploy.yml` builds and deploys on every push to
-`main` (and via manual `workflow_dispatch`). It runs `npm ci` then
+`main` (and via manual `workflow_dispatch`). It first runs every check
+from `ci.yml`; if one fails, nothing is published and the live site keeps
+its last good version. Then it runs `npm ci` and
 `npm run build`, uploads `dist/` as a Pages artifact, and deploys it —
 `contents: read`, `pages: write`, `id-token: write` permissions only,
 concurrency-grouped so overlapping deploys don't race.
@@ -28,8 +30,9 @@ form.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request and every push to
-`main`: `npm ci`, type-check (`tsc -b`), lint, the full test suite
+`.github/workflows/ci.yml` runs on every pull request, and on every push to
+`main` as the first step of `deploy.yml`. It has two jobs. `browser` opens
+the built site in a real browser (see `docs/testing.md`). `verify` runs `npm ci`, type-check (`tsc -b`), lint, the full test suite
 (`npm test`), and a production build — as separate steps so a failure's
 category is obvious. `contents: read` only, third-party actions pinned to
 full commit SHAs, dependency caching via `setup-node`'s built-in `cache:

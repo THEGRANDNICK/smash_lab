@@ -10,20 +10,41 @@ Runs every real test suite in the project — the Vitest suites
 (`src/**/*.test.ts`) and every remaining legacy `scripts/testX.ts` suite —
 via `scripts/runAllTests.ts`. `npm run test:all` is an exact alias (kept
 for anyone who types the more explicit name). `npm run verify` runs
-`npm test`, then lint, then the production build — the full pre-push
-check.
+`npm test`, then lint, then the production build, then the browser tests —
+the full pre-push check.
 
 ```
 npm test           # everything
 npm run test:all   # same as above
 npm run test:unit  # only the Vitest suites
-npm run verify     # test + lint + build
+npm run e2e        # browser tests, against the last `npm run build`
+npm run verify     # test + lint + build + browser tests
 ```
+
+The browser tests need a browser once: `npx playwright install chromium`.
 
 Excluded from `npm test` on purpose: `verify:supabase` and
 `verify:catalog` are diagnostics against a **real** Supabase project —
 they need live credentials and can't run in a fresh checkout or CI
 without secrets, so they stay separate, manually-run commands.
+
+## Browser tests (`e2e/`, Playwright)
+
+They open the production build like a visitor, on a desktop and a phone
+screen, and fail on any error in the browser console.
+
+| File | Covers |
+|---|---|
+| `site.spec.ts` | Every public page opens, fits the screen and has no serious accessibility problem in light and dark; list, brand filter, Back, unknown address |
+| `quiz.spec.ts` | Both quizzes always reach a result with a tension; Back, reload, same answers give the same result, broken share link |
+| `google.spec.ts` | Every sitemap address is a real page with its own title; string pages show content without JavaScript |
+
+They check what a visitor can do, not how it is built. The quiz tests read
+the questions off the screen and never name a recommended string, so the
+recommendation logic, the questions and the data source can all change
+without touching them. Which string is *right* for which player belongs in
+the recommendation suites below. They run without Supabase, on the local
+data, so the admin area and live data are not covered.
 
 ## Suite inventory
 
