@@ -39,7 +39,7 @@ export default function RacketMaxInput({ valueKg, onChange, className = '' }: Ra
             if (e.key === 'Enter') commit((e.target as HTMLInputElement).value)
           }}
           onBlur={(e) => commit(e.target.value)}
-          className="focus-ring w-20 rounded-lg border-2 border-court-900/20 dark:border-white/25 card-stock px-2 py-1 text-ink-900 dark:text-shuttle-50"
+          className="focus-ring w-20 rounded-lg border-2 border-court-900/20 dark:border-white/25 card-stock min-h-10 px-2 py-1 text-ink-900 dark:text-shuttle-50"
         />
       </label>
       <span className="flex rounded-full border-2 border-court-900/15 dark:border-white/20 overflow-hidden" role="group" aria-label="Unit">
@@ -49,7 +49,7 @@ export default function RacketMaxInput({ valueKg, onChange, className = '' }: Ra
             type="button"
             aria-pressed={unit === u}
             onClick={() => setUnit(u)}
-            className={`focus-ring px-2.5 py-0.5 text-xs font-semibold cursor-pointer ${unit === u ? 'bg-court-800 text-white dark:bg-shuttle-500 dark:text-court-900' : 'text-ink-900 dark:text-shuttle-50'}`}
+            className={`focus-ring min-h-10 min-w-10 px-2.5 text-sm font-semibold cursor-pointer ${unit === u ? 'bg-court-800 text-white' : 'text-ink-900 dark:text-shuttle-50'}`}
           >
             {u}
           </button>

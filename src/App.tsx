@@ -262,7 +262,7 @@ function App() {
                     <button
                       type="button"
                       onClick={() => goTo('finder')}
-                      className="focus-ring mt-6 rounded-full bg-shuttle-500 hover:bg-shuttle-600 text-court-900 font-bold px-6 py-3 transition-colors cursor-pointer"
+                      className="btn btn-primary focus-ring mt-6"
                     >
                       Find my string
                     </button>
@@ -289,10 +289,10 @@ function App() {
             <h1 className="font-display text-2xl font-bold text-ink-900 dark:text-shuttle-50">This page doesn't exist</h1>
             <p className="mt-2 text-ink-700/70 dark:text-shuttle-100/70">The link may be mistyped or outdated. Find your string with the quiz, or browse the full lineup.</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <button type="button" onClick={() => goTo('finder')} className="focus-ring rounded-full bg-shuttle-500 hover:bg-shuttle-600 text-court-900 font-bold px-6 py-3 cursor-pointer">
+              <button type="button" onClick={() => goTo('finder')} className="btn btn-primary focus-ring">
                 Find my string
               </button>
-              <button type="button" onClick={() => goTo('compare')} className="focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 font-semibold px-6 py-3 text-ink-900 dark:text-shuttle-50 cursor-pointer">
+              <button type="button" onClick={() => goTo('compare')} className="btn btn-outline focus-ring">
                 Browse strings
               </button>
             </div>
@@ -319,7 +319,7 @@ function App() {
               <button
                 type="button"
                 onClick={() => goTo('finder')}
-                className="focus-ring rounded-full bg-shuttle-500 hover:bg-shuttle-600 text-court-900 font-bold px-6 py-3 transition-colors cursor-pointer"
+                className="btn btn-primary focus-ring"
               >
                 Find my string
               </button>

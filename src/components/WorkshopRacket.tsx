@@ -69,10 +69,6 @@ export default function WorkshopRacket({ balance, gauge, shelf, tensionKg, strin
       {/* the balance point: a brass split pin that slides along the shaft */}
       <g className="ws-pin" style={{ transform: `translateY(${pinY}px)` }}>
         <circle cx="70" cy="0" r="5" fill="#c9a227" stroke="rgba(0,0,0,0.35)" strokeWidth="1" />
-        <path d="M80 0 H 94" stroke="#c9a227" strokeWidth="1.5" />
-        <text x="96" y="3" fontSize="8" fontWeight="700" className="fill-ink-700 dark:fill-shuttle-100">
-          balance
-        </text>
       </g>
     </svg>
   )

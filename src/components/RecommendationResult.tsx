@@ -145,7 +145,7 @@ export default function RecommendationResult({ answers, onChangeAnswers, onGoDet
         <button
           type="button"
           onClick={onCompare}
-          className="focus-ring mt-6 rounded-full bg-shuttle-500 hover:bg-shuttle-600 text-court-900 font-bold px-6 py-3 transition-colors cursor-pointer"
+          className="btn btn-primary focus-ring mt-6"
         >
           Browse strings
         </button>
@@ -195,7 +195,7 @@ export default function RecommendationResult({ answers, onChangeAnswers, onGoDet
                 <span className="pop-in rounded-md border-2 border-court-800/40 dark:border-white/30 px-2 py-0.5 text-xs font-bold uppercase tracking-widest text-ink-700 dark:text-shuttle-100">
                   Your #{featuredRank} pick
                 </span>
-                <button type="button" onClick={() => feature(rec.best.string.id)} className="focus-ring text-xs font-semibold text-court-800 dark:text-shuttle-400 underline underline-offset-4 cursor-pointer">
+                <button type="button" onClick={() => feature(rec.best.string.id)} className="btn-text focus-ring text-court-800 dark:text-shuttle-400 underline underline-offset-4">
                   ↩ Back to recommended
                 </button>
               </div>
@@ -250,14 +250,14 @@ export default function RecommendationResult({ answers, onChangeAnswers, onGoDet
         {/* The action that matters sits in the card itself — visible as soon as the result appears, no scrolling. */}
         <div className="mt-5 flex gap-2">
           {whatsAppUrl && (
-            <a href={whatsAppUrl} target="_blank" rel="noopener noreferrer" data-sound="pluck" className="press focus-ring flex-1 rounded-full bg-shuttle-500 hover:bg-shuttle-400 text-court-900 text-center font-bold py-3">
+            <a href={whatsAppUrl} target="_blank" rel="noopener noreferrer" data-sound="pluck" className="btn btn-primary press focus-ring flex-1 px-3">
               💬 Ask {CONTACT.name} · WhatsApp
             </a>
           )}
           <button
             type="button"
             onClick={shareResult}
-            className="press focus-ring rounded-full border-2 border-court-900/20 dark:border-white/25 px-4 font-semibold text-ink-900 dark:text-shuttle-50 cursor-pointer"
+            className="btn btn-outline press focus-ring"
           >
             {shareState === 'copied' ? '✓ Link copied' : '↗ Share'}
           </button>
@@ -299,7 +299,7 @@ export default function RecommendationResult({ answers, onChangeAnswers, onGoDet
                 >
                   <span className="reel block h-12 w-12 shrink-0 !p-[10px]" aria-hidden="true">
                     <span className="reel-core grid place-items-center overflow-hidden">
-                      {s.string.imageUrl ? <img src={s.string.imageUrl} alt="" className="h-full w-full object-contain p-[12%]" loading="lazy" /> : <span className="font-display text-[9px] font-bold text-ink-900 whitespace-nowrap">{s.string.name.split(' ')[0]}</span>}
+                      {s.string.imageUrl ? <img src={s.string.imageUrl} alt="" className="h-full w-full object-contain p-[12%]" loading="lazy" /> : <span className="font-display text-[11px] font-bold text-ink-900 whitespace-nowrap">{s.string.name.split(' ')[0]}</span>}
                     </span>
                   </span>
                   <span className="min-w-0 flex-1">
@@ -351,7 +351,7 @@ export default function RecommendationResult({ answers, onChangeAnswers, onGoDet
             onFeature={feature}
           />
           <div className="mt-4 text-center">
-            <button type="button" onClick={handleCompareClick} className="focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 px-5 py-2 text-sm font-semibold cursor-pointer">
+            <button type="button" onClick={handleCompareClick} className="btn btn-outline focus-ring">
               {selectedForCompare.size > 0 ? `Compare ${selectedForCompare.size} selected in the Workshop` : 'Compare in the Workshop'}
             </button>
           </div>
@@ -392,7 +392,7 @@ export default function RecommendationResult({ answers, onChangeAnswers, onGoDet
       </div>
 
       <div className="mt-8 text-center">
-        <button type="button" onClick={onRetake} className="focus-ring text-sm font-semibold text-court-800 dark:text-shuttle-400 underline underline-offset-4 cursor-pointer">
+        <button type="button" onClick={onRetake} className="btn-text focus-ring text-court-800 dark:text-shuttle-400 underline underline-offset-4">
           Retake the quiz
         </button>
       </div>
@@ -419,9 +419,7 @@ function FineTune({ answers, onChange }: { answers: QuizAnswers; onChange: (next
                 type="button"
                 aria-pressed={answers.powerGeneration === o.id}
                 onClick={() => onChange({ ...answers, powerGeneration: answers.powerGeneration === o.id ? undefined : o.id })}
-                className={`press focus-ring rounded-full border-2 px-3 py-1.5 text-sm font-semibold cursor-pointer ${
-                  answers.powerGeneration === o.id ? 'border-shuttle-500 bg-shuttle-500 text-court-900' : 'border-court-900/15 dark:border-white/20 text-ink-900 dark:text-shuttle-50'
-                }`}
+                className="chip focus-ring"
               >
                 {o.label}
               </button>
@@ -429,7 +427,7 @@ function FineTune({ answers, onChange }: { answers: QuizAnswers; onChange: (next
           </div>
         </fieldset>
       )}
-      <label className="flex items-center gap-2 text-sm font-semibold text-ink-900 dark:text-shuttle-50 cursor-pointer">
+      <label className="min-h-10 flex items-center gap-2 text-sm font-semibold text-ink-900 dark:text-shuttle-50 cursor-pointer">
         <input
           type="checkbox"
           checked={answers.restringReason === 'mishitBreakage'}

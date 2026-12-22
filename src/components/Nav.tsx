@@ -27,23 +27,23 @@ export default function Nav({ current, onOpenFinder, onOpenCompare, onHome }: Na
   }, [])
 
   return (
-    <header className="sticky top-0 z-40 backdrop-blur-md bg-shuttle-50/80 dark:bg-[#1e201f]/80 border-b border-court-900/10 dark:border-white/10">
+    <header className="sticky top-0 z-40 backdrop-blur-md bg-shuttle-50/80 dark:bg-charcoal/80 border-b border-court-900/10 dark:border-white/10">
       <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-        <button type="button" onClick={onHome} className="focus-ring flex items-center gap-1.5 sm:gap-2 font-display font-bold text-base sm:text-lg text-court-800 dark:text-shuttle-50 cursor-pointer whitespace-nowrap shrink-0">
+        <button type="button" onClick={onHome} className="focus-ring min-h-10 flex items-center gap-1.5 sm:gap-2 font-display font-bold text-base sm:text-lg text-court-800 dark:text-shuttle-50 cursor-pointer whitespace-nowrap shrink-0">
           <Shuttlecock className="w-6 h-6 sm:w-7 sm:h-7 text-shuttle-500" />
           Smash Lab
         </button>
         <nav aria-label="Main" className="hidden md:flex items-center gap-6 text-sm font-semibold text-ink-700/70 dark:text-shuttle-100/70">
-          <button type="button" onClick={onOpenCompare} aria-current={currentPage('compare')} className="focus-ring hover:text-court-800 dark:hover:text-shuttle-50 cursor-pointer aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8">
+          <button type="button" onClick={onOpenCompare} aria-current={currentPage('compare')} className="btn-text focus-ring hover:text-court-800 dark:hover:text-shuttle-50 cursor-pointer aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8">
             Strings
           </button>
-          <a href={`${import.meta.env.BASE_URL}#workshop`} aria-current={currentPage('workshop')} className="focus-ring hover:text-court-800 dark:hover:text-shuttle-50 aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8">
+          <a href={`${import.meta.env.BASE_URL}#workshop`} aria-current={currentPage('workshop')} className="btn-text focus-ring hover:text-court-800 dark:hover:text-shuttle-50 aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8">
             Workshop
           </a>
-          <a href={`${import.meta.env.BASE_URL}#knowledge`} aria-current={currentPage('knowledge')} className="focus-ring hover:text-court-800 dark:hover:text-shuttle-50 aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8">
+          <a href={`${import.meta.env.BASE_URL}#knowledge`} aria-current={currentPage('knowledge')} className="btn-text focus-ring hover:text-court-800 dark:hover:text-shuttle-50 aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8">
             Knowledge
           </a>
-          <a href={`${import.meta.env.BASE_URL}#knowledge-contact`} className="focus-ring hover:text-court-800 dark:hover:text-shuttle-50">
+          <a href={`${import.meta.env.BASE_URL}#knowledge-contact`} className="btn-text focus-ring hover:text-court-800 dark:hover:text-shuttle-50">
             Contact
           </a>
         </nav>
@@ -52,13 +52,16 @@ export default function Nav({ current, onOpenFinder, onOpenCompare, onHome }: Na
             <ThemeToggle />
             <SoundToggle />
           </span>
-          <button
-            type="button"
-            onClick={onOpenFinder}
-            className="focus-ring rounded-full bg-court-800 hover:bg-court-700 text-white text-sm font-bold px-3 sm:px-4 py-2 transition-colors cursor-pointer whitespace-nowrap"
-          >
-            Find my string
-          </button>
+          {/* The start page and the quiz have their own main button. */}
+          {current !== 'home' && current !== 'finder' && (
+            <button
+              type="button"
+              onClick={onOpenFinder}
+              className="btn btn-outline focus-ring px-3 sm:px-4 text-sm whitespace-nowrap"
+            >
+              Find my string
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((open) => !open)}
@@ -81,17 +84,17 @@ export default function Nav({ current, onOpenFinder, onOpenCompare, onHome }: Na
               onOpenCompare()
             }}
             aria-current={currentPage('compare')}
-            className="focus-ring text-left py-2.5 px-2 rounded-lg hover:bg-court-900/5 dark:hover:bg-white/5 cursor-pointer aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8"
+            className="focus-ring min-h-10 text-left py-2.5 px-2 rounded-lg hover:bg-court-900/5 dark:hover:bg-white/5 cursor-pointer aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8"
           >
             Strings
           </button>
-          <a href={`${import.meta.env.BASE_URL}#workshop`} onClick={() => setMobileMenuOpen(false)} aria-current={currentPage('workshop')} className="focus-ring py-2.5 px-2 rounded-lg hover:bg-court-900/5 dark:hover:bg-white/5 aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8">
+          <a href={`${import.meta.env.BASE_URL}#workshop`} onClick={() => setMobileMenuOpen(false)} aria-current={currentPage('workshop')} className="focus-ring min-h-10 py-2.5 px-2 rounded-lg hover:bg-court-900/5 dark:hover:bg-white/5 aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8">
             Workshop
           </a>
-          <a href={`${import.meta.env.BASE_URL}#knowledge`} onClick={() => setMobileMenuOpen(false)} aria-current={currentPage('knowledge')} className="focus-ring py-2.5 px-2 rounded-lg hover:bg-court-900/5 dark:hover:bg-white/5 aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8">
+          <a href={`${import.meta.env.BASE_URL}#knowledge`} onClick={() => setMobileMenuOpen(false)} aria-current={currentPage('knowledge')} className="focus-ring min-h-10 py-2.5 px-2 rounded-lg hover:bg-court-900/5 dark:hover:bg-white/5 aria-[current=page]:text-court-800 dark:aria-[current=page]:text-shuttle-50 aria-[current=page]:underline decoration-shuttle-500 decoration-2 underline-offset-8">
             Knowledge
           </a>
-          <a href={`${import.meta.env.BASE_URL}#knowledge-contact`} onClick={() => setMobileMenuOpen(false)} className="focus-ring py-2.5 px-2 rounded-lg hover:bg-court-900/5 dark:hover:bg-white/5">
+          <a href={`${import.meta.env.BASE_URL}#knowledge-contact`} onClick={() => setMobileMenuOpen(false)} className="focus-ring min-h-10 py-2.5 px-2 rounded-lg hover:bg-court-900/5 dark:hover:bg-white/5">
             Contact
           </a>
           {/* on phones the theme and sound switches live here, keeping the header to three items */}

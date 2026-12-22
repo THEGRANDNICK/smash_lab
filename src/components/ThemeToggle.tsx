@@ -18,7 +18,7 @@ export default function ThemeToggle() {
       aria-label={`Theme: ${LABEL[pref]} — switch to ${LABEL[next]}`}
       title={`Theme: ${LABEL[pref]}`}
       data-sound="flick"
-      className="focus-ring shrink-0 inline-flex items-center gap-1.5 rounded-full border-2 border-court-900/15 dark:border-white/20 p-2 lg:px-3 text-ink-700/80 dark:text-shuttle-100/80 hover:text-ink-900 dark:hover:text-shuttle-50 cursor-pointer"
+      className="focus-ring shrink-0 inline-flex items-center gap-1.5 min-h-10 min-w-10 justify-center rounded-full border-2 border-court-900/15 dark:border-white/20 p-2 lg:px-3 text-ink-700/80 dark:text-shuttle-100/80 hover:text-ink-900 dark:hover:text-shuttle-50 cursor-pointer"
     >
       {pref === 'auto' && (
         <svg {...icon}>

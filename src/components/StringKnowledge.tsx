@@ -114,7 +114,7 @@ function KnowledgeCard({ title, art, children, index, wide = false, source }: { 
         {children}
         {source && (
           <p className="text-xs">
-            <a href={source.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 text-ink-700/70 dark:text-shuttle-100/70 hover:text-ink-900 dark:hover:text-shuttle-50">
+            <a href={source.href} target="_blank" rel="noopener noreferrer" className="btn-text underline underline-offset-2 text-ink-700/70 dark:text-shuttle-100/70 hover:text-ink-900 dark:hover:text-shuttle-50">
               ▶ In the video at {source.at}
             </a>
           </p>
@@ -130,7 +130,7 @@ const svg = { viewBox: '0 0 80 80', width: '100%', height: '100%' }
 function GaugeArt() {
   return (
     <svg {...svg}>
-      <path d={cutEllipse(40, 40, 36, 36, 901, 14, 0.04)} className="fill-[#f3e3b5]" />
+      <path d={cutEllipse(40, 40, 36, 36, 901, 14, 0.04)} className="fill-tape" />
       <path d={cutPolygon([[18, 14], [21, 14], [21, 66], [18, 66]], 902, 0.4)} className="fill-court-700" />
       <path d={cutPolygon([[36, 14], [44, 14], [44, 66], [36, 66]], 903, 0.6)} className="fill-court-700" />
       <path d={cutPolygon([[56, 14], [66, 14], [66, 66], [56, 66]], 904, 0.8)} className="fill-court-700" />
@@ -141,9 +141,9 @@ function GaugeArt() {
 function FeelArt() {
   return (
     <svg {...svg}>
-      <path d={cutEllipse(40, 40, 36, 36, 911, 14, 0.04)} className="fill-[#f3e3b5]" />
-      <path d={cutPolygon([[14, 52], [30, 52], [30, 58], [14, 58]], 912, 0.6)} className="fill-[#d5523b]" />
-      <path d={cutPolygon([[32, 50], [48, 50], [48, 58], [32, 58]], 913, 0.6)} className="fill-[#ffb830]" />
+      <path d={cutEllipse(40, 40, 36, 36, 911, 14, 0.04)} className="fill-tape" />
+      <path d={cutPolygon([[14, 52], [30, 52], [30, 58], [14, 58]], 912, 0.6)} className="fill-frame" />
+      <path d={cutPolygon([[32, 50], [48, 50], [48, 58], [32, 58]], 913, 0.6)} className="fill-shuttle-500" />
       <path d={cutEllipse(58, 50, 9, 6, 914, 9, 0.05)} className="fill-court-600" />
       <path d={cutPolygon([[20, 22], [24, 22], [24, 46], [20, 46]], 915, 0.5)} className="fill-ink-700" />
     </svg>
@@ -153,7 +153,7 @@ function FeelArt() {
 function TextureArt() {
   return (
     <svg {...svg}>
-      <path d={cutEllipse(40, 40, 36, 36, 921, 14, 0.04)} className="fill-[#f3e3b5]" />
+      <path d={cutEllipse(40, 40, 36, 36, 921, 14, 0.04)} className="fill-tape" />
       <path d={cutPolygon([[10, 30], [70, 30], [70, 36], [10, 36]], 922, 0.4)} className="fill-court-700" />
       <path d="M10 48 l5 -4 l5 4 l5 -4 l5 4 l5 -4 l5 4 l5 -4 l5 4 l5 -4 l5 4 l5 -4 l5 4" className="stroke-court-700 fill-none" strokeWidth="5" strokeLinejoin="round" />
     </svg>
@@ -163,8 +163,8 @@ function TextureArt() {
 function TensionArt() {
   return (
     <svg {...svg}>
-      <path d={cutEllipse(40, 34, 24, 30, 931, 14, 0.04)} className="fill-[#d5523b]" />
-      <path d={cutEllipse(40, 34, 18, 24, 932, 12, 0.03)} className="fill-[#fffaf0]" />
+      <path d={cutEllipse(40, 34, 24, 30, 931, 14, 0.04)} className="fill-frame" />
+      <path d={cutEllipse(40, 34, 18, 24, 932, 12, 0.03)} className="fill-card" />
       {[30, 36, 42, 48].map((x) => (
         <path key={x} d={`M${x} 12 L${x} 56`} className="stroke-ink-700/60" strokeWidth="1.4" />
       ))}
@@ -179,8 +179,8 @@ function TensionArt() {
 function AgeingArt() {
   return (
     <svg {...svg}>
-      <path d={cutPolygon([[12, 16], [68, 16], [68, 70], [12, 70]], 941, 1.2)} className="fill-[#fffaf0] stroke-ink-700/30" strokeWidth="1.5" />
-      <path d={cutPolygon([[12, 16], [68, 16], [68, 28], [12, 28]], 942, 0.8)} className="fill-[#d5523b]" />
+      <path d={cutPolygon([[12, 16], [68, 16], [68, 70], [12, 70]], 941, 1.2)} className="fill-card stroke-ink-700/30" strokeWidth="1.5" />
+      <path d={cutPolygon([[12, 16], [68, 16], [68, 28], [12, 28]], 942, 0.8)} className="fill-frame" />
       {[0, 1, 2].map((r) =>
         [0, 1, 2, 3].map((c) => <rect key={`${r}${c}`} x={18 + c * 12} y={34 + r * 11} width="8" height="7" rx="1.5" className={r * 4 + c < 3 ? 'fill-court-600' : 'fill-ink-700/15'} />),
       )}

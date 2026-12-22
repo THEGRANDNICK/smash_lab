@@ -20,7 +20,7 @@ export default function Hero({ onOpenFinder, onOpenCompare, onOpenDetailed }: He
       <div
         className="hero-drop paper relative z-10 w-full max-w-xl px-5 py-5 sm:px-10 sm:py-12 text-center"
       >
-        <p className="text-xs sm:text-sm font-semibold tracking-widest uppercase text-shuttle-700 dark:text-shuttle-400">The independent badminton string finder</p>
+        <p className="text-[11px] sm:text-sm font-semibold tracking-widest uppercase text-shuttle-700 dark:text-shuttle-400">The independent badminton string finder</p>
         <h1 className="font-display text-[1.9rem] sm:text-5xl font-bold mt-2 sm:mt-3 leading-[1.05] text-ink-900 dark:text-shuttle-50">Not sure which string fits your game?</h1>
         <p className="hidden sm:block mt-4 text-ink-700/80 dark:text-shuttle-100/80">Four quick questions for a string and tension built around how you actually play.</p>
 
@@ -29,14 +29,14 @@ export default function Hero({ onOpenFinder, onOpenCompare, onOpenDetailed }: He
             type="button"
             onClick={onOpenFinder}
             data-sound="pluck"
-            className="press focus-ring flex-1 sm:flex-none rounded-full bg-shuttle-500 hover:bg-shuttle-400 text-court-900 font-bold px-4 sm:px-8 py-3 sm:py-3.5 text-base sm:text-lg shadow-[3px_3px_0_0_rgba(11,61,46,0.25)] cursor-pointer"
+            className="btn btn-primary press focus-ring flex-1 sm:flex-none sm:px-8 sm:py-3 sm:text-lg shadow-[3px_3px_0_0_rgba(11,61,46,0.25)]"
           >
             Find my string
           </button>
           <button
             type="button"
             onClick={onOpenCompare}
-            className="hidden sm:inline-flex sm:items-center sm:justify-center press focus-ring flex-1 sm:flex-none rounded-full border-2 border-court-900/20 dark:border-white/25 font-semibold px-4 sm:px-8 py-3 sm:py-3.5 text-base sm:text-lg text-ink-900 dark:text-shuttle-50 cursor-pointer"
+            className="btn btn-outline max-sm:hidden press focus-ring sm:px-8 sm:py-3 sm:text-lg"
           >
             Browse strings
           </button>
@@ -46,7 +46,7 @@ export default function Hero({ onOpenFinder, onOpenCompare, onOpenDetailed }: He
           <button
             type="button"
             onClick={onOpenDetailed}
-            className="press focus-ring mt-3 rounded-full border-2 border-shuttle-500 bg-shuttle-100 text-xs sm:text-sm hover:bg-shuttle-400/40 dark:bg-shuttle-500/15 px-4 py-1.5 text-sm font-bold text-court-900 dark:text-shuttle-50 cursor-pointer"
+            className="btn-text focus-ring mt-2 underline underline-offset-4 text-court-800 dark:text-shuttle-400"
           >
             More precise: detailed quiz (8 questions)
           </button>

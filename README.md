@@ -113,6 +113,8 @@ npm run test:all    # exact alias for npm test
 npm run test:unit   # only the Vitest suites
 ```
 
+How the site looks and speaks: `docs/DESIGN.md`.
+
 See `docs/testing.md` for the full suite inventory, what each covers, and
 the ongoing incremental migration off the older plain-assert
 `scripts/testX.ts` pattern onto Vitest.

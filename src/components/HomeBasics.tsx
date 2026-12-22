@@ -55,13 +55,13 @@ export default function HomeBasics({ strings, onQuiz, onDetailedQuiz }: HomeBasi
             Four quick questions about how you play. It can't promise to be perfect — but it tries, shows its reasoning, and you can fine-tune the result afterwards.
           </p>
           <div className="mt-auto pt-5 flex flex-col gap-2">
-            <button type="button" onClick={onQuiz} data-sound="pluck" className="press focus-ring rounded-full bg-shuttle-500 hover:bg-shuttle-400 text-court-900 font-bold px-5 py-2.5 cursor-pointer">
+            <button type="button" onClick={onQuiz} data-sound="pluck" className="btn btn-primary press focus-ring">
               Find my string
             </button>
             <button
               type="button"
               onClick={onDetailedQuiz}
-              className="press focus-ring rounded-full border-2 border-shuttle-500 bg-shuttle-100 hover:bg-shuttle-400/40 dark:bg-shuttle-500/15 px-5 py-2 text-sm font-bold text-court-900 dark:text-shuttle-50 cursor-pointer"
+              className="btn btn-outline press focus-ring"
             >
               Detailed quiz (8 questions)
             </button>
@@ -86,12 +86,12 @@ function BasicsCard({ index, title, item, text, pick, onTry }: { index: number; 
       </p>
       <div className="mt-auto pt-4 sm:pt-5 flex flex-wrap gap-2">
         {item && (
-          <a href={`${import.meta.env.BASE_URL}${stringPagePath(item.id)}`} className="press focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 px-4 py-2 text-sm font-semibold text-ink-900 dark:text-shuttle-50">
+          <a href={`${import.meta.env.BASE_URL}${stringPagePath(item.id)}`} className="btn btn-outline press focus-ring">
             About {item.name}
           </a>
         )}
         {onTry && (
-          <button type="button" onClick={onTry} className="press focus-ring rounded-full bg-shuttle-500 hover:bg-shuttle-400 text-court-900 px-4 py-2 text-sm font-bold cursor-pointer">
+          <button type="button" onClick={onTry} className="btn btn-outline press focus-ring">
             Try in Workshop
           </button>
         )}

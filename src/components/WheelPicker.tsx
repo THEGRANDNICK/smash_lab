@@ -106,10 +106,10 @@ export default function WheelPicker({ items, value, onChange, label, rows = 3 }:
         </div>
       </div>
       <div className="flex flex-col justify-center gap-2">
-        <button type="button" onClick={() => goTo(index - 1)} disabled={index === 0} aria-label={`Previous ${label}`} className="focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 h-9 w-9 font-bold cursor-pointer disabled:opacity-30">
+        <button type="button" onClick={() => goTo(index - 1)} disabled={index === 0} aria-label={`Previous ${label}`} className="focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 h-10 w-10 font-bold cursor-pointer disabled:opacity-30">
           ▲
         </button>
-        <button type="button" onClick={() => goTo(index + 1)} disabled={index === items.length - 1} aria-label={`Next ${label}`} className="focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 h-9 w-9 font-bold cursor-pointer disabled:opacity-30">
+        <button type="button" onClick={() => goTo(index + 1)} disabled={index === items.length - 1} aria-label={`Next ${label}`} className="focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 h-10 w-10 font-bold cursor-pointer disabled:opacity-30">
           ▼
         </button>
       </div>

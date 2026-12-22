@@ -132,9 +132,7 @@ export default function StringFeedback({ stringId, stringName }: { stringId: str
                           type="button"
                           aria-pressed={input.ratings[key] === n}
                           onClick={() => set({ ratings: { ...input.ratings, [key]: input.ratings[key] === n ? undefined : n } })}
-                          className={`focus-ring h-8 w-8 rounded-full border-2 text-xs font-bold cursor-pointer ${
-                            input.ratings[key] === n ? 'border-shuttle-500 bg-shuttle-500 text-court-900' : 'border-court-900/15 dark:border-white/20 text-ink-900 dark:text-shuttle-50'
-                          }`}
+                          className="chip focus-ring w-10 px-0"
                         >
                           {n}
                         </button>
@@ -166,7 +164,7 @@ export default function StringFeedback({ stringId, stringName }: { stringId: str
               </p>
             )}
             <div className="flex flex-wrap items-center gap-3">
-              <button type="button" onClick={send} disabled={state === 'sending'} className="press focus-ring rounded-full bg-shuttle-500 hover:bg-shuttle-400 text-court-900 font-bold px-5 py-2.5 cursor-pointer disabled:opacity-50">
+              <button type="button" onClick={send} disabled={state === 'sending'} className="btn btn-primary press focus-ring">
                 {state === 'sending' ? 'Sending…' : 'Send feedback'}
               </button>
               <span className="text-xs text-ink-700/70 dark:text-shuttle-100/70">No name or e-mail — just what you tell us here.</span>
@@ -187,9 +185,7 @@ function Chips<T extends string>({ options, value, onChange, label, required = f
           type="button"
           aria-pressed={value === id}
           onClick={() => onChange(value === id && !required ? undefined : id)}
-          className={`focus-ring rounded-full border-2 px-3 py-1 text-xs font-semibold cursor-pointer ${
-            value === id ? 'border-shuttle-500 bg-shuttle-500 text-court-900' : 'border-court-900/15 dark:border-white/20 text-ink-900 dark:text-shuttle-50'
-          }`}
+          className="chip focus-ring"
         >
           {text}
         </button>

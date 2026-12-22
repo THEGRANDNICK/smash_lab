@@ -122,30 +122,28 @@ export default function StringingEnquiry({ stringBrand, stringName, tensionKg, m
             href={whatsAppUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="focus-ring text-center rounded-full bg-shuttle-500 hover:bg-shuttle-600 text-court-900 font-bold px-6 py-3 transition-colors cursor-pointer"
+            className="btn btn-primary focus-ring"
           >
             💬 Send via WhatsApp
           </a>
         )}
         <a
           href={mailtoUrl}
-          className={`focus-ring text-center rounded-full font-bold px-6 py-3 transition-colors cursor-pointer ${
-            whatsAppUrl ? 'border-2 border-court-900/15 dark:border-white/20 hover:bg-court-900/5 dark:hover:bg-white/5' : 'bg-shuttle-500 hover:bg-shuttle-600 text-court-900'
-          }`}
+          className={`btn focus-ring ${whatsAppUrl ? 'btn-outline' : 'btn-primary'}`}
         >
           ✉️ Send via Email
         </a>
         <button
           type="button"
           onClick={handleCopy}
-          className="focus-ring text-center rounded-full border-2 border-court-900/15 dark:border-white/20 font-semibold px-6 py-3 hover:bg-court-900/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+          className="btn btn-outline focus-ring"
         >
           {copied ? '✓ Copied' : 'Copy result summary'}
         </button>
         <button
           type="button"
           onClick={handleShare}
-          className="focus-ring text-center rounded-full border-2 border-court-900/15 dark:border-white/20 font-semibold px-6 py-3 hover:bg-court-900/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+          className="btn btn-outline focus-ring"
         >
           {shareCopied ? '✓ Link copied' : '🔗 Share result'}
         </button>
@@ -156,7 +154,7 @@ export default function StringingEnquiry({ stringBrand, stringName, tensionKg, m
           type="button"
           onClick={handleSaveSetup}
           disabled={saved}
-          className="focus-ring text-sm font-semibold text-shuttle-700 dark:text-shuttle-400 hover:underline cursor-pointer disabled:no-underline disabled:cursor-default disabled:opacity-70"
+          className="btn-text focus-ring text-shuttle-700 dark:text-shuttle-400 hover:underline disabled:no-underline disabled:cursor-default disabled:opacity-70"
         >
           {saved ? '✓ Setup saved for next time' : '💾 Save this setup for next time'}
         </button>

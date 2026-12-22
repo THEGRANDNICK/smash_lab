@@ -40,7 +40,7 @@ export default function SpecialistPanel({ profile, defaultOpen = false }: { prof
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="focus-ring w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left cursor-pointer"
+        className="focus-ring w-full flex items-center justify-between gap-2 min-h-10 px-4 py-2.5 text-left cursor-pointer"
       >
         <span className="text-xs font-semibold text-court-800 dark:text-shuttle-400">🔬 Smash Lab Experience</span>
         <span className={`text-xs transition-transform shrink-0 ${open ? 'rotate-180' : ''}`} aria-hidden="true">
