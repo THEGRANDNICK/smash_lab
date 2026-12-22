@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { changes, discardEdits, publish, unpublishedEdits } from '../../lib/githubStore'
 
-/** Saved edits wait on GitHub until they are published together. Shown only while there are some. */
-export default function PublishBar({ onDiscarded }: { onDiscarded: () => void }) {
+/**
+ * Saved edits wait on GitHub until they are published together. Shown only while there are some.
+ * `paused`: a form has changes that aren't saved yet, so saving comes first.
+ */
+export default function PublishBar({ paused, onDiscarded }: { paused: boolean; onDiscarded: () => void }) {
   const [edits, setEdits] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
@@ -40,12 +43,12 @@ export default function PublishBar({ onDiscarded }: { onDiscarded: () => void })
   if (edits.length === 0 && !message && !error) return null
 
   return (
-    <section aria-label="Publish" className="mb-5 rounded-2xl border-2 border-court-900/15 dark:border-white/20 card-stock p-4 text-sm">
+    <section aria-label="Publish" className={`${paused ? '' : 'sticky top-2'} z-30 mb-4 rounded-2xl border-2 border-court-900/15 dark:border-white/20 card-stock px-4 py-2 text-sm`}>
       {edits.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3">
           <details>
-            <summary className="focus-ring cursor-pointer font-semibold">
-              {edits.length} saved edit{edits.length === 1 ? '' : 's'}, not on the site yet
+            <summary className="focus-ring min-h-10 cursor-pointer py-2 font-semibold">
+              {edits.length} edit{edits.length === 1 ? '' : 's'} not published
             </summary>
             <ul className="mt-2 list-disc pl-5">
               {edits.map((edit, i) => (
@@ -53,7 +56,7 @@ export default function PublishBar({ onDiscarded }: { onDiscarded: () => void })
               ))}
             </ul>
           </details>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-4">
             {confirmDiscard ? (
               <button
                 type="button"
@@ -64,25 +67,25 @@ export default function PublishBar({ onDiscarded }: { onDiscarded: () => void })
                     onDiscarded()
                   }, 'Edits discarded.')
                 }
-                className="focus-ring btn btn-outline text-red-700 dark:text-red-400"
+                className="focus-ring btn-text underline underline-offset-4 disabled:opacity-40 text-red-700 dark:text-red-400"
               >
                 Yes, discard all
               </button>
             ) : (
               <button
                 type="button"
-                disabled={busy}
+                disabled={busy || paused}
                 onClick={() => setConfirmDiscard(true)}
-                className="focus-ring btn btn-outline"
+                className="focus-ring btn-text underline underline-offset-4 disabled:opacity-40"
               >
                 Discard
               </button>
             )}
             <button
               type="button"
-              disabled={busy}
+              disabled={busy || paused}
               onClick={() => void run(publish, 'Published. The site shows it in a few minutes.')}
-              className="focus-ring btn btn-primary"
+              className={`focus-ring btn ${paused ? 'btn-outline' : 'btn-primary'}`}
             >
               {busy ? 'Working…' : 'Publish'}
             </button>

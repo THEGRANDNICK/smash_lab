@@ -110,17 +110,7 @@ function viewFromHash(): View {
   // Not linked from the public nav — a direct URL is the entry point.
   // Security: nothing can be saved without a GitHub token (lib/githubStore.ts);
   // this route being hard to find is not a protection.
-  if (
-    hash === 'admin' ||
-    hash === 'admin/dashboard' ||
-    hash === 'admin/inventory' ||
-    hash === 'admin/catalog' ||
-    hash === 'admin/specialists' ||
-    hash === 'admin/retailers' ||
-    hash === 'admin/retailer-listings' ||
-    hash === 'admin/imports'
-  )
-    return 'admin'
+  if (hash === 'admin' || hash.startsWith('admin/')) return 'admin'
   return 'home'
 }
 

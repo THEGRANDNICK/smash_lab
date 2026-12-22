@@ -5,8 +5,8 @@ import { useStringPool } from '../../hooks/useStringPool'
 import { useSpecialistProfiles } from '../../hooks/useSpecialistProfiles'
 import { computeStringMapPosition } from '../../logic/stringMapPosition'
 import { computeLabelOffsets } from '../../logic/stringMapLabelLayout'
-import { deriveDimensions, type MapPlacement, type MishitBehaviour } from '../../logic/mapPlacement'
-import { DIMENSION_OPTIONS } from '../../services/specialistAdminService'
+import { type MapPlacement, type MishitBehaviour } from '../../logic/mapPlacement'
+import { ChoiceField } from './fields'
 
 interface SpecialistMapPlacerProps {
   stringId: string
@@ -97,7 +97,6 @@ export default function SpecialistMapPlacer({ stringId, value, onChange, manualD
   }, [self, manualDimensions, feel])
 
   const pin = value ? toSvg(value.holdRepulsion, value.softHard) : null
-  const derived = value ? deriveDimensions(value) : null
 
   function placementFromEvent(e: React.PointerEvent<SVGSVGElement>): { holdRepulsion: number; softHard: number } | null {
     const svg = svgRef.current
@@ -145,13 +144,10 @@ export default function SpecialistMapPlacer({ stringId, value, onChange, manualD
   }
 
   return (
-    <section className="rounded-xl border-2 border-shuttle-500/40 p-4 space-y-4">
-      <div>
-        <h4 className="font-semibold text-ink-900 dark:text-shuttle-50">Place it on the map</h4>
-        <p className="text-xs text-ink-700/70 dark:text-shuttle-100/60 mt-1">
-          Click or drag where this string sits compared to the others. That plus the two durability answers fills in feel, liveliness and durability — anything you type by hand still wins.
-        </p>
-      </div>
+    <div className="space-y-4">
+      <p className="text-xs text-ink-700/80 dark:text-shuttle-100/70">
+        Tap where this string sits compared to the others. The pin and the two questions fill in feel, liveliness and durability wherever the single values are empty. The dashed ring shows where it lands without a pin.
+      </p>
 
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
         <div>
@@ -215,105 +211,40 @@ export default function SpecialistMapPlacer({ stringId, value, onChange, manualD
           </svg>
 
           <div className="flex flex-wrap items-center justify-between gap-2 mt-1 text-xs">
-            <label className="inline-flex items-center gap-1.5 text-ink-700/70 dark:text-shuttle-100/60 cursor-pointer">
+            <label className="inline-flex min-h-10 items-center gap-1.5 text-ink-700/80 dark:text-shuttle-100/70 cursor-pointer">
               <input type="checkbox" checked={showNames} onChange={(e) => setShowNames(e.target.checked)} /> Show names
             </label>
             {value && (
-              <button type="button" onClick={() => onChange(null)} disabled={disabled} className="focus-ring font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer">
-                Remove placement
+              <button type="button" onClick={() => onChange(null)} disabled={disabled} className="focus-ring btn-text underline underline-offset-4">
+                Remove pin
               </button>
             )}
           </div>
         </div>
 
         <div className="space-y-4">
-          <SegmentedChoice
+          <StepChoice
             label="Everyday wear durability"
             options={DURABILITY_STEPS}
             selected={value?.durability}
             disabled={disabled}
             onSelect={(v) => update({ durability: v })}
-            onClear={() => value && onChange({ ...value, durability: undefined })}
           />
-          <SegmentedChoice
+          <StepChoice
             label="Mishits"
             options={MISHIT_STEPS}
             selected={value?.mishit}
             disabled={disabled}
             onSelect={(v) => update({ mishit: v })}
-            onClear={() => value && onChange({ ...value, mishit: undefined })}
           />
 
-          {derived ? (
-            <div>
-              <p className="text-xs font-semibold text-ink-900 dark:text-shuttle-50 mb-1.5">What the engine will use</p>
-              <ul className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
-                {DIMENSION_OPTIONS.map(({ key, label }) => {
-                  const manual = (manualDimensions[key] ?? '').trim()
-                  const auto = derived[key]
-                  if (manual === '' && auto == null) return null
-                  return (
-                    <li key={key} className="flex justify-between gap-2 text-ink-700/70 dark:text-shuttle-100/70">
-                      <span className="truncate">{label}</span>
-                      <span className={manual !== '' ? 'font-bold text-ink-900 dark:text-shuttle-50' : 'tabular-nums'} title={manual !== '' ? 'Typed by hand — overrides the map' : 'Derived from the map'}>
-                        {manual !== '' ? `${manual}✎` : auto}
-                      </span>
-                    </li>
-                  )
-                })}
-              </ul>
-              <p className="text-[10px] text-ink-700/70 dark:text-shuttle-100/50 mt-1.5">✎ = typed by hand, overrides the map. The map only knows feel, liveliness and durability — set grip, net play, control, attack and beginner-friendliness by hand in Dimensions below.</p>
-            </div>
-          ) : (
-            <p className="text-xs text-ink-700/70 dark:text-shuttle-100/50">No placement — the dashed ring shows where the string lands from manufacturer data and any values typed by hand.</p>
-          )}
         </div>
       </div>
-    </section>
+    </div>
   )
 }
 
-function SegmentedChoice<T extends string | number>({
-  label,
-  options,
-  selected,
-  disabled,
-  onSelect,
-  onClear,
-}: {
-  label: string
-  options: { value: T; label: string }[]
-  selected: T | undefined
-  disabled: boolean
-  onSelect: (v: T) => void
-  onClear: () => void
-}) {
-  return (
-    <fieldset>
-      <legend className="flex w-full items-center justify-between text-xs font-semibold text-ink-900 dark:text-shuttle-50 mb-1.5">
-        {label}
-        {selected != null && (
-          <button type="button" onClick={onClear} disabled={disabled} className="font-normal text-ink-700/70 dark:text-shuttle-100/50 hover:underline cursor-pointer">
-            clear
-          </button>
-        )}
-      </legend>
-      <div className="flex flex-wrap gap-1">
-        {options.map((o) => (
-          <button
-            key={String(o.value)}
-            type="button"
-            disabled={disabled}
-            aria-pressed={selected === o.value}
-            onClick={() => onSelect(o.value)}
-            className={`focus-ring rounded-full border-2 text-[11px] font-semibold px-2.5 py-1 transition-colors cursor-pointer disabled:opacity-60 ${
-              selected === o.value ? 'border-shuttle-500 bg-shuttle-500 text-court-900' : 'border-court-900/15 dark:border-white/20 text-ink-900 dark:text-shuttle-50 hover:border-shuttle-400'
-            }`}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  )
+function StepChoice<T extends string | number>({ label, options, selected, disabled, onSelect }: { label: string; options: { value: T; label: string }[]; selected: T | undefined; disabled: boolean; onSelect: (v: T | undefined) => void }) {
+  // A second tap on the chosen answer takes it back.
+  return <ChoiceField label={label} value={selected} options={options.map((o) => [o.value, o.label] as const)} disabled={disabled} onChange={(v) => onSelect(v === selected ? undefined : v)} />
 }

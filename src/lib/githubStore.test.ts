@@ -3,10 +3,11 @@ import type { Content } from '../types/content.js'
 import { content as live } from './content.js'
 import { FakeGithub } from './fakeGithub.testing.js'
 import { DRAFT, changeContent, connect, discardEdits, forgetToken, getToken, publish, readContent, unpublishedEdits } from './githubStore.js'
-import { createString, deleteString } from '../services/catalogAdminService.js'
+import { deleteString } from '../services/catalogAdminService.js'
 import { createRetailer, deleteRetailer, updateRetailer } from '../services/retailerAdminService.js'
 import { createRetailerListing } from '../services/retailerListingAdminService.js'
-import { deleteSpecialistProfile, upsertSpecialistProfile } from '../services/specialistAdminService.js'
+import { deleteSpecialistProfile, type SpecialistUpsertFields } from '../services/specialistAdminService.js'
+import { fetchAdminStrings, saveString, setStockLevel } from '../services/stringAdminService.js'
 
 let github: FakeGithub
 const parse = (text: string | undefined) => JSON.parse(text!) as Content
@@ -93,16 +94,44 @@ describe('admin services', () => {
   const base = { brand: 'Test', name: 'One', category: 'control', repulsion: 5, durability: 5, hitting_sound: 5, control: 5 } as const
 
   it('adds a string with ratings and a price, then deletes all of it', async () => {
-    expect((await createString({ id: 'test-one', ...base })).ok).toBe(true)
-    expect(await createString({ id: 'test-one', ...base })).toMatchObject({ ok: false, error: expect.stringContaining('already exists') })
-    expect((await upsertSpecialistProfile('test-one', { experience_source: 'club', confidence: 'low', dimensions: { comfort: 3 } } as Parameters<typeof upsertSpecialistProfile>[1])).ok).toBe(true)
+    const add = () => saveString('test-one', 'One', { insert: { id: 'test-one', ...base }, stock: { status: 'low-stock', packageType: 'set', color: ' White ' } })
+    expect((await add()).ok).toBe(true)
+    expect(await add()).toMatchObject({ ok: false, error: expect.stringContaining('already exists') })
+    const ratings = { experience_source: 'club', confidence: 'low', dimensions: { comfort: 3 } } as SpecialistUpsertFields
+    expect((await saveString('test-one', 'One', { ratings })).ok).toBe(true)
     expect((await createRetailerListing({ string_id: 'test-one', retailer_id: live.retailers[0].id, price: 9.5 })).ok).toBe(true)
     const added = await readContent()
     expect(added.strings.find((r) => r.id === 'test-one')).toMatchObject({ name: 'One', shock_absorption: null })
+    expect(added.inventory.find((r) => r.string_id === 'test-one')).toMatchObject({ stock_status: 'low-stock', color: 'White' })
 
     expect((await deleteString('test-one')).ok).toBe(true)
     expect(JSON.stringify(await readContent())).not.toContain('test-one')
     expect((await readContent()).strings).toEqual(live.strings)
+  })
+
+  it('saves all changed parts of a string as one edit and leaves the rest alone', async () => {
+    const { id, name } = live.strings[0]
+    const stock = { status: 'low-stock', packageType: 'reel', color: '' } as const
+    expect((await saveString(id, name, { update: { control: 7.5 }, stock })).ok).toBe(true)
+    expect(await unpublishedEdits()).toEqual([`${name}: details, stock`])
+    const after = await readContent()
+    expect(after.strings[0]).toMatchObject({ ...live.strings[0], control: 7.5, updated_at: expect.any(String) })
+    expect(after.specialist_profiles).toEqual(live.specialist_profiles)
+    expect(after.strings.slice(1)).toEqual(live.strings.slice(1))
+  })
+
+  it('changes a stock level, also for a string that had no stock row', async () => {
+    const without = live.strings[1]
+    await changeContent('Remove row', (c) => {
+      c.inventory = c.inventory.filter((r) => r.string_id !== without.id)
+    })
+    const color = live.inventory.find((r) => r.string_id === live.strings[2].id)?.color
+    expect((await setStockLevel(without.id, without.name, 'in-stock')).ok).toBe(true)
+    expect((await setStockLevel(live.strings[2].id, live.strings[2].name, 'low-stock')).ok).toBe(true)
+    const listed = await fetchAdminStrings()
+    const stock = (id: string) => listed.ok && listed.data.find((s) => s.catalog.id === id)!.stock
+    expect(stock(without.id)).toEqual({ status: 'in-stock', packageType: 'unknown', color: '' })
+    expect(stock(live.strings[2].id)).toMatchObject({ status: 'low-stock', color: color ?? '' })
   })
 
   it('removes only the ratings of one string', async () => {

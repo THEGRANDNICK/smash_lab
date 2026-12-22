@@ -25,7 +25,6 @@
     "test:color-resolver-v2": "tsx scripts/testColorResolverV2.ts",
     "test:color-removal-overlay": "tsx scripts/testColorRemovalAndOverlay.ts",
     "test:comparison-experience": "tsx scripts/testComparisonExperience.ts",
-    "test:admin-dashboard": "tsx scripts/testAdminDashboard.ts",
     "test:calibration": "tsx scripts/testCalibration.ts",
     "test:price-per-metre": "tsx scripts/testPricePerMetre.ts",
     "test:retail-sync-foundation": "tsx scripts/testRetailSyncFoundation.ts",

@@ -5,8 +5,8 @@
 // so an admin can never save something the public read-path would then
 // reject as invalid.
 
-import { changeContent, readContent } from '../lib/githubStore.js'
-import type { StringInsert, StringRow, StringUpdate } from '../types/content.js'
+import { changeContent } from '../lib/githubStore.js'
+import type { Content, StringInsert, StringRow, StringUpdate } from '../types/content.js'
 import { attempt, type AdminResult } from './adminResult.js'
 import type { StringCategory } from '../data/strings.js'
 import { VALID_CATEGORIES, RATING_MIN, RATING_MAX, SAFE_URL_PATTERN, isImageAddress, isFiniteNumber, inRange, hasDecimalPrecision } from './catalogService.js'
@@ -50,7 +50,7 @@ interface HybridMeta {
   color?: string
 }
 
-function fromRow(row: StringRow): AdminCatalogRow {
+export function fromRow(row: StringRow): AdminCatalogRow {
   return {
     id: row.id,
     brand: row.brand,
@@ -74,11 +74,6 @@ function fromRow(row: StringRow): AdminCatalogRow {
     crossStringMeta: row.cross_string_meta,
     updatedAt: row.updated_at,
   }
-}
-
-/** Fetches every catalog row for the admin list, sorted by brand then name (matches the inventory admin page's convention). */
-export function fetchAdminCatalog(): Promise<AdminResult<AdminCatalogRow[]>> {
-  return attempt(async () => (await readContent()).strings.map(fromRow).sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name)))
 }
 
 // ---------------------------------------------------------------------------
@@ -445,45 +440,27 @@ export function validateCatalogInput(input: CatalogFormInput, context: Validatio
 // Writes
 // ---------------------------------------------------------------------------
 
-/** Adds a string together with an empty stock row, so it shows up in the inventory page at once. */
-export function createString(insert: StringInsert): Promise<AdminResult<AdminCatalogRow>> {
-  return attempt(() =>
-    changeContent(`Add string: ${insert.brand} ${insert.name}`, (content) => {
-      if (content.strings.some((s) => s.id === insert.id)) throw new Error(`"${insert.id}" already exists.`)
-      const now = new Date().toISOString()
-      const row: StringRow = {
-        gauge_mm: null,
-        shock_absorption: null,
-        string_cost_eur: null,
-        description: null,
-        tension_meta: null,
-        popularity_rank: null,
-        product_url: null,
-        image_url: null,
-        colors: null,
-        is_hybrid: false,
-        main_string_meta: null,
-        cross_string_meta: null,
-        ...insert,
-        updated_at: now,
-      }
-      content.strings.push(row)
-      content.inventory.push({ string_id: insert.id, stock_status: 'unavailable', package_type: 'unknown', color: null, updated_at: now })
-      return fromRow(row)
-    }),
-  )
-}
-
-/** Updates an existing catalog row. Does not touch inventory. */
-export function updateString(id: string, update: StringUpdate): Promise<AdminResult<AdminCatalogRow>> {
-  return attempt(() =>
-    changeContent(`Edit string: ${id}`, (content) => {
-      const row = content.strings.find((s) => s.id === id)
-      if (!row) throw new Error(`"${id}" is not in the catalog.`)
-      Object.assign(row, update, { updated_at: new Date().toISOString() })
-      return fromRow(row)
-    }),
-  )
+/** Adds a string together with an empty stock row. */
+export function insertString(content: Content, insert: StringInsert): void {
+  if (content.strings.some((s) => s.id === insert.id)) throw new Error(`"${insert.id}" already exists.`)
+  const now = new Date().toISOString()
+  content.strings.push({
+    gauge_mm: null,
+    shock_absorption: null,
+    string_cost_eur: null,
+    description: null,
+    tension_meta: null,
+    popularity_rank: null,
+    product_url: null,
+    image_url: null,
+    colors: null,
+    is_hybrid: false,
+    main_string_meta: null,
+    cross_string_meta: null,
+    ...insert,
+    updated_at: now,
+  })
+  content.inventory.push({ string_id: insert.id, stock_status: 'unavailable', package_type: 'unknown', color: null, updated_at: now })
 }
 
 /** Deletes a string and everything that belongs to it: stock, ratings and shop prices. Can be undone from the GitHub history. */
