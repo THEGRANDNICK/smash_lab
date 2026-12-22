@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { readSavedSetup, clearSavedSetup, type SavedSetup } from '../logic/savedSetup'
 import { buildEnquiryMailto, buildEnquiryWhatsAppUrl } from '../logic/contactMessage'
 import { formatKg } from '../logic/units'
+import Icon from './Icon'
 
 /**
  * Product feedback: "Save my setup" — a return visitor with a
@@ -39,7 +40,8 @@ export default function SavedSetupBanner() {
     <div className="bg-court-900 text-white border-b border-white/10 px-4 py-3">
       <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm min-w-0">
-          <span className="font-semibold">💾 Your saved setup:</span> {setup.stringBrand} {setup.stringName} · {formatKg(setup.tensionKg)}
+          <span className="font-semibold"><Icon name="save" className="mr-1 inline align-[-0.2em]" />
+            Your saved setup:</span> {setup.stringBrand} {setup.stringName} · {formatKg(setup.tensionKg)}
           {setup.racketModel && <> · {setup.racketModel}</>}
         </p>
         <div className="flex items-center gap-3 shrink-0">

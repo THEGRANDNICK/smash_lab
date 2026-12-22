@@ -3,6 +3,7 @@ import Nav from './components/Nav'
 import OfflineBanner from './components/OfflineBanner'
 import Hero from './components/Hero'
 import HomeBasics from './components/HomeBasics'
+import PopularStrings from './components/PopularStrings'
 import StringComparison from './components/StringComparison'
 import Footer from './components/Footer'
 import SavedSetupBanner from './components/SavedSetupBanner'
@@ -154,7 +155,7 @@ function App() {
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
-  // In-page anchors (#faq, #contact, #strings) opened from another page load the home page
+  // In-page anchors (#faq, #contact) opened from another page load the home page
   // first; scroll to them once it has rendered, since the browser's own jump happened too early.
   useEffect(() => {
     const anchor = window.location.hash.replace('#', '')
@@ -220,7 +221,7 @@ function App() {
             <SavedSetupBanner />
             <Hero onOpenFinder={() => goTo('finder')} onOpenCompare={() => goTo('compare')} />
             <HomeBasics strings={liveStrings} onQuiz={() => goTo('finder')} />
-            <StringComparison strings={liveStrings} specialistProfiles={specialistProfiles} />
+            <PopularStrings strings={liveStrings} onBrowse={() => goTo('compare')} />
           </>
         )}
 

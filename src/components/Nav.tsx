@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Shuttlecock from './Shuttlecock'
 import SoundToggle from './SoundToggle'
 import ThemeToggle from './ThemeToggle'
+import Icon from './Icon'
 
 interface NavProps {
   /** The view on screen, marked in the menu. */
@@ -70,7 +71,7 @@ export default function Nav({ current, onOpenFinder, onOpenCompare, onHome }: Na
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             className="focus-ring md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-court-900/15 dark:border-white/20 text-ink-900 dark:text-shuttle-50 cursor-pointer shrink-0"
           >
-            <span aria-hidden="true">{mobileMenuOpen ? '✕' : '☰'}</span>
+            <Icon name={mobileMenuOpen ? 'close' : 'menu'} size={20} />
           </button>
         </div>
       </div>

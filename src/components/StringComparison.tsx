@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useSessionState } from '../hooks/useSessionState'
-import { writeWorkshopPreset } from '../logic/workshopPreset'
+import { openInWorkshop } from '../logic/workshopPreset'
 import { strings as defaultStrings, type StringItem } from '../data/strings'
 import type { StringSpecialistProfile } from '../data/stringSpecialistProfiles'
 import type { RetailerListing } from '../services/retailerPriceService'
@@ -8,6 +8,8 @@ import { sortStrings, SORT_OPTIONS, type SortOption } from '../logic/sortStrings
 import { type PerformanceView } from './StringCard'
 import StringTile from './StringTile'
 import StringBasics from './StringBasics'
+import Icon from './Icon'
+import type { IconName } from './iconPaths'
 
 type CategoryFilter = 'all' | 'repulsion' | 'control' | 'durability'
 
@@ -66,9 +68,9 @@ export default function StringComparison({ strings: stringsProp, retailerListing
             onChange={setCategory}
             options={[
               { id: 'all', label: 'All' },
-              { id: 'repulsion', label: '🚀 Repulsion' },
-              { id: 'control', label: '🎯 Control' },
-              { id: 'durability', label: '🧵 Durability' },
+              { id: 'repulsion', label: 'Repulsion', icon: 'bolt' },
+              { id: 'control', label: 'Control', icon: 'target' },
+              { id: 'durability', label: 'Durability', icon: 'shield' },
             ]}
           />
           <label className="chip card-stock shrink-0">
@@ -134,10 +136,7 @@ export default function StringComparison({ strings: stringsProp, retailerListing
               index={index}
               item={item}
               view={view}
-              onTryInWorkshop={(id) => {
-                writeWorkshopPreset(typeof window === 'undefined' ? null : window.sessionStorage, { stringId: id, tensionKg: 11.5 })
-                window.location.hash = 'workshop'
-              }}
+              onTryInWorkshop={openInWorkshop}
             />
           ))}
         </div>
@@ -154,7 +153,7 @@ function FilterPills<T extends string>({
 }: {
   value: T
   onChange: (v: T) => void
-  options: { id: T; label: string }[]
+  options: { id: T; label: string; icon?: IconName }[]
 }) {
   return (
     <>
@@ -166,6 +165,7 @@ function FilterPills<T extends string>({
           aria-pressed={value === opt.id}
           className="chip focus-ring shrink-0"
         >
+          {opt.icon && <Icon name={opt.icon} />}
           {opt.label}
         </button>
       ))}

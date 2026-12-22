@@ -42,6 +42,18 @@ Classes in `src/index.css`. Use these before inventing one. Add `focus-ring` to 
 - The header's "Find my string" is an outline button, and is hidden on the start page and in the quiz.
 - Deleting takes two taps: the button asks "Really delete?" for four seconds. No browser dialogs.
 
+## Icons
+
+- One family: `Icon.tsx`, 24 grid, 1.8 outline, round ends, in the colour of the text. Need another? Add it to `iconPaths.ts`.
+- An icon comes with a word. Only the menu button stands alone, and it has an `aria-label`.
+- No emoji on buttons, filters, headings or ratings. The cut-paper pictures in the quiz are art, not icons.
+- A rating always shows its name, never just a symbol.
+
+## Start page
+
+It answers "what do I tap?" and stays short: the opening card, the two classics, the strings with a
+popularity rank, and "Browse all strings". The whole lineup lives on its own page only.
+
 ## Type
 
 Space Grotesk everywhere. Body text 14 to 16 px, secondary text 13 px (`text-xs`), capital tags and

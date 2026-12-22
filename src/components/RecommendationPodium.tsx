@@ -91,7 +91,6 @@ interface PodiumCardProps {
   className?: string
 }
 
-const RANK_MEDAL = ['🥇', '🥈', '🥉']
 
 function PodiumCard({ rank, scored, best, prominent, specialistProfiles, retailerListings, selected, disabled, onToggleCompare, featured = false, onFeature, className = '' }: PodiumCardProps) {
   const isBest = rank === 1
@@ -129,7 +128,7 @@ function PodiumCard({ rank, scored, best, prominent, specialistProfiles, retaile
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-shuttle-700 dark:text-shuttle-400">
-              {RANK_MEDAL[rank - 1] ?? `#${rank}`} Rank {rank}
+              Rank {rank}
             </p>
             <p className="text-xs uppercase tracking-wide text-ink-700/70 dark:text-shuttle-100/50 mt-1">{item.brand}</p>
             <h3 className={`font-display font-bold text-ink-900 dark:text-shuttle-50 ${prominent ? 'text-2xl sm:text-3xl' : 'text-lg'}`}>
@@ -209,7 +208,7 @@ function PodiumCard({ rank, scored, best, prominent, specialistProfiles, retaile
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               {structured.strengths.length > 0 && (
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-700/70 dark:text-shuttle-100/50 mb-2">✅ Strengths</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-700/70 dark:text-shuttle-100/50 mb-2">Strengths</p>
                   <ul className="space-y-1 text-sm text-ink-700/80 dark:text-shuttle-100/80">
                     {structured.strengths.map((s) => (
                       <li key={s} className="flex gap-2">
@@ -222,7 +221,7 @@ function PodiumCard({ rank, scored, best, prominent, specialistProfiles, retaile
               )}
               {structured.tradeoffs.length > 0 && (
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-700/70 dark:text-shuttle-100/50 mb-2">⚖️ Trade-offs</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-700/70 dark:text-shuttle-100/50 mb-2">Trade-offs</p>
                   <ul className="space-y-1 text-sm text-ink-700/80 dark:text-shuttle-100/80">
                     {structured.tradeoffs.map((t) => (
                       <li key={t} className="flex gap-2">

@@ -69,7 +69,7 @@ export default function WheelPicker({ items, value, onChange, label, rows = 3 }:
 
   return (
     <div className="relative flex items-stretch gap-2">
-      <div className="relative flex-1" style={{ height: rows * ROW }}>
+      <div className="relative min-w-0 flex-1" style={{ height: rows * ROW }}>
         {/* the selection frame in the middle */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 z-10 rounded-xl border-2 border-shuttle-500 bg-shuttle-500/10" style={{ top: pad, height: ROW }} />
         <div

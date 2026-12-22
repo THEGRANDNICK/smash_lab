@@ -20,6 +20,7 @@ import DisclaimerBox from './DisclaimerBox'
 import MakerRatingsTable from './MakerRatingsTable'
 import StringingEnquiry from './StringingEnquiry'
 import StringBasics from './StringBasics'
+import Icon from './Icon'
 
 interface RecommendationResultProps {
   answers: QuizAnswers
@@ -196,7 +197,7 @@ function Result({ answers, onChangeAnswers, initialFeaturedId, onRetake, rec }: 
         <div className="mt-5 flex gap-2">
           {whatsAppUrl && (
             <a href={whatsAppUrl} target="_blank" rel="noopener noreferrer" data-sound="pluck" className="btn btn-primary press focus-ring flex-1 px-3">
-              💬 Ask {CONTACT.name} · WhatsApp
+              <Icon name="chat" /> Ask {CONTACT.name} · WhatsApp
             </a>
           )}
           <button

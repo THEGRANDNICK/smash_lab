@@ -4,6 +4,7 @@
 // from the exact same underlying string data. Neither view stores its own
 // copy of the numbers.
 
+import type { IconName } from './iconPaths.js'
 import type { StringItem } from '../data/strings.js'
 
 export type PerformanceDimension = 'repulsion' | 'control' | 'durability' | 'hittingSound' | 'shockAbsorption'
@@ -13,15 +14,15 @@ export interface PerformanceAxis {
   label: string
   /** Compact label for tight spaces (radar chart axis tips) — kept short so it never overflows the chart. */
   shortLabel: string
-  emoji: string
+  icon: IconName
 }
 
 export const PERFORMANCE_AXES: PerformanceAxis[] = [
-  { key: 'repulsion', label: 'Repulsion', shortLabel: 'Rep', emoji: '🚀' },
-  { key: 'control', label: 'Control', shortLabel: 'Ctrl', emoji: '🎯' },
-  { key: 'durability', label: 'Durability', shortLabel: 'Dur', emoji: '🧵' },
-  { key: 'hittingSound', label: 'Hitting sound', shortLabel: 'Snd', emoji: '🔊' },
-  { key: 'shockAbsorption', label: 'Shock absorption', shortLabel: 'Abs', emoji: '🤲' },
+  { key: 'repulsion', label: 'Repulsion', shortLabel: 'Repulsion', icon: 'bolt' },
+  { key: 'control', label: 'Control', shortLabel: 'Control', icon: 'target' },
+  { key: 'durability', label: 'Durability', shortLabel: 'Durability', icon: 'shield' },
+  { key: 'hittingSound', label: 'Hitting sound', shortLabel: 'Sound', icon: 'sound' },
+  { key: 'shockAbsorption', label: 'Shock absorption', shortLabel: 'Absorption', icon: 'feather' },
 ]
 
 /** Plain-language meaning of each rating, keyed like PERFORMANCE_AXES. */

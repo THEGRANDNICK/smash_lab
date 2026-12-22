@@ -1,4 +1,6 @@
 import { CONTACT } from '../data/contact'
+import Icon from './Icon'
+import type { IconName } from './iconPaths'
 
 const WHATSAPP_URL = `https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent('Hi Nick! I have a question about Smash Lab.')}`
 
@@ -15,10 +17,10 @@ export default function Contact() {
 
       <div className="rounded-2xl border-2 border-court-900/10 dark:border-white/10 card-stock p-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <ContactRow emoji="👤" label="Name" value={CONTACT.name} />
-          <ContactRow emoji="📍" label="Location" value={CONTACT.location} />
-          <ContactRow emoji="✉️" label="Email" value={CONTACT.email} href={`mailto:${CONTACT.email}`} />
-          <ContactRow emoji="💬" label="WhatsApp" value="Message on WhatsApp" href={WHATSAPP_URL} external />
+          <ContactRow icon="user" label="Name" value={CONTACT.name} />
+          <ContactRow icon="pin" label="Location" value={CONTACT.location} />
+          <ContactRow icon="mail" label="Email" value={CONTACT.email} href={`mailto:${CONTACT.email}`} />
+          <ContactRow icon="chat" label="WhatsApp" value="Message on WhatsApp" href={WHATSAPP_URL} external />
         </div>
 
       </div>
@@ -26,12 +28,10 @@ export default function Contact() {
   )
 }
 
-function ContactRow({ emoji, label, value, href, external }: { emoji: string; label: string; value: string; href?: string; external?: boolean }) {
+function ContactRow({ icon, label, value, href, external }: { icon: IconName; label: string; value: string; href?: string; external?: boolean }) {
   return (
     <div className="flex items-start gap-3 min-w-0">
-      <span className="text-2xl shrink-0" aria-hidden="true">
-        {emoji}
-      </span>
+      <Icon name={icon} size={24} className="mt-1 text-shuttle-700 dark:text-shuttle-400" />
       <div className="min-w-0">
         <p className="text-xs font-semibold uppercase tracking-wide text-ink-700/70 dark:text-shuttle-100/50">{label}</p>
         {href ? (

@@ -3,6 +3,7 @@ import type { StringItem } from '../data/strings'
 import type { StringSpecialistProfile } from '../data/stringSpecialistProfiles'
 import { buildAnswerTree } from '../logic/answerTree'
 import type { QuizAnswers } from '../logic/types'
+import Icon from './Icon'
 
 interface AnswerTreeProps {
   answers: QuizAnswers
@@ -74,7 +75,7 @@ export default function AnswerTree({ answers, pool, specialistProfiles, featured
           )
         })}
         <li className="relative ml-2 pl-5">
-          <span aria-hidden="true" className="absolute -left-[9px] top-0.5 text-base">🏆</span>
+          <Icon name="trophy" className="absolute -left-[9px] top-0.5 text-shuttle-700 dark:text-shuttle-400" />
           <p className="text-sm font-semibold text-ink-900 dark:text-shuttle-50">
             Your best match: <StringChip id={tree.bestId} name={tree.bestName} featured={featuredId === tree.bestId} onFeature={onFeature} />
           </p>
