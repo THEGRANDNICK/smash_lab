@@ -30,3 +30,9 @@ export function readWorkshopPreset(storage: Pick<Storage, 'getItem' | 'removeIte
     return null
   }
 }
+
+/** "Try in Workshop" on a string tile: opens the workshop with that string at a middle-of-the-road tension. */
+export function openInWorkshop(stringId: string): void {
+  writeWorkshopPreset(window.sessionStorage, { stringId, tensionKg: 11.5 })
+  window.location.hash = 'workshop'
+}

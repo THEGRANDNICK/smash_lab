@@ -5,6 +5,7 @@ import { writeSavedSetup, type SavedSetup } from '../logic/savedSetup'
 import { encodeResultShareState } from '../logic/resultShareState'
 import type { DataSource } from '../logic/dataSourcePreference'
 import type { QuizAnswers } from '../logic/types'
+import Icon from './Icon'
 
 interface StringingEnquiryProps {
   stringBrand: string
@@ -124,14 +125,14 @@ export default function StringingEnquiry({ stringBrand, stringName, tensionKg, m
             rel="noopener noreferrer"
             className="btn btn-primary focus-ring"
           >
-            💬 Send via WhatsApp
+            <Icon name="chat" /> Send via WhatsApp
           </a>
         )}
         <a
           href={mailtoUrl}
           className={`btn focus-ring ${whatsAppUrl ? 'btn-outline' : 'btn-primary'}`}
         >
-          ✉️ Send via Email
+          <Icon name="mail" /> Send via Email
         </a>
         <button
           type="button"
@@ -145,7 +146,7 @@ export default function StringingEnquiry({ stringBrand, stringName, tensionKg, m
           onClick={handleShare}
           className="btn btn-outline focus-ring"
         >
-          {shareCopied ? '✓ Link copied' : '🔗 Share result'}
+          {shareCopied ? '✓ Link copied' : <><Icon name="link" /> Share result</>}
         </button>
       </div>
 
@@ -154,9 +155,9 @@ export default function StringingEnquiry({ stringBrand, stringName, tensionKg, m
           type="button"
           onClick={handleSaveSetup}
           disabled={saved}
-          className="btn-text focus-ring text-shuttle-700 dark:text-shuttle-400 hover:underline disabled:no-underline disabled:cursor-default disabled:opacity-70"
+          className="btn-text gap-1.5 focus-ring text-shuttle-700 dark:text-shuttle-400 hover:underline disabled:no-underline disabled:cursor-default disabled:opacity-70"
         >
-          {saved ? '✓ Setup saved for next time' : '💾 Save this setup for next time'}
+          {saved ? '✓ Setup saved for next time' : <><Icon name="save" /> Save this setup for next time</>}
         </button>
       </div>
     </section>

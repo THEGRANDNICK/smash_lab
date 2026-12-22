@@ -23,6 +23,9 @@ function pointAt(index: number, ratio: number, center: number, radius: number) {
   }
 }
 
+/** Extra width on both sides, so the axis words ("Durability", "Absorption") fit beside the shape. */
+const LABEL_ROOM = 16
+
 const RING_VALUES = [5, 7, 9, PERFORMANCE_MAX]
 
 function polygonPoints(values: Record<PerformanceDimension, number | null>, center: number, radius: number): string {
@@ -83,7 +86,7 @@ export default function RadarChart({ series, size = 220, showValues = false, max
           sizes this wrapper by that intrinsic default instead of the
           w-full/max-w classes below unless the wrapper itself is forced to
           fill its container. `w-full` here makes this correct in both. */}
-      <svg viewBox={`0 0 ${size} ${size}`} className={`w-full h-auto mx-auto ${maxWidthClassName}`} role="img" aria-label={ariaLabel}>
+      <svg viewBox={`${-LABEL_ROOM} 0 ${size + 2 * LABEL_ROOM} ${size}`} className={`w-full h-auto mx-auto ${maxWidthClassName}`} role="img" aria-label={ariaLabel}>
         <title>{ariaLabel}</title>
 
         {/* Board: a softly tinted plot area, so the shapes sit on something instead of floating */}
@@ -151,7 +154,7 @@ export default function RadarChart({ series, size = 220, showValues = false, max
               className="fill-ink-700/70 dark:fill-shuttle-100/70 text-[11px] font-medium"
               aria-hidden="true"
             >
-              {axis.emoji} {axis.shortLabel}
+              {axis.shortLabel}
             </text>
           )
         })}

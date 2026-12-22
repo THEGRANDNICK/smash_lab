@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { StringItem } from '../data/strings'
 import { AXIS_EXPLANATION, PERFORMANCE_AXES, PERFORMANCE_MAX, getPerformanceValues } from './performanceAxes'
+import Icon from './Icon'
 
 export default function StatBars({ item, compact = false }: { item: StringItem; compact?: boolean }) {
   const values = getPerformanceValues(item)
@@ -13,9 +14,7 @@ export default function StatBars({ item, compact = false }: { item: StringItem; 
         return (
           <div key={axis.key}>
           <div className="flex items-center gap-2 text-sm">
-            <span className={`w-6 text-center shrink-0 ${compact ? 'text-xs' : ''}`} aria-hidden="true">
-              {axis.emoji}
-            </span>
+            <Icon name={axis.icon} className="w-6 text-ink-700/70 dark:text-shuttle-100/70" />
             <button
               type="button"
               onClick={() => setExplained((cur) => (cur === axis.key ? null : axis.key))}

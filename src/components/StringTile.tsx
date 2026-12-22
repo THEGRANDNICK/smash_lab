@@ -69,15 +69,14 @@ export default function StringTile({ item, view = 'bars', onTryInWorkshop, index
           {PERFORMANCE_AXES.map((axis) => {
             const v = values[axis.key]
             return (
-              <li key={axis.key} className="flex items-center gap-1.5 text-xs" title={`${axis.label}: ${AXIS_EXPLANATION[axis.key]}`}>
-                <span aria-hidden="true" className="w-4 text-center">
-                  {axis.emoji}
+              <li key={axis.key} className="text-[11px] sm:text-xs" title={`${axis.label}: ${AXIS_EXPLANATION[axis.key]}`}>
+                <span className="flex justify-between gap-1 text-ink-700/80 dark:text-shuttle-100/80">
+                  <span>{axis.label}</span>
+                  <span className="tabular-nums">{v ?? '—'}</span>
                 </span>
-                <span className="sr-only">{axis.label}</span>
-                <span className="relative h-1.5 flex-1 rounded-full bg-court-900/10 dark:bg-white/10 overflow-hidden">
+                <span className="relative block h-1.5 rounded-full bg-court-900/10 dark:bg-white/10 overflow-hidden">
                   <span className="absolute inset-y-0 left-0 rounded-full bg-shuttle-500" style={{ width: `${v == null ? 0 : (v / PERFORMANCE_MAX) * 100}%` }} />
                 </span>
-                <span className="w-5 text-right tabular-nums text-ink-700/80 dark:text-shuttle-100/80">{v ?? '—'}</span>
               </li>
             )
           })}

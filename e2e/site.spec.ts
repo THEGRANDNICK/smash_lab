@@ -65,3 +65,15 @@ test('string tiles hold their buttons, and those are big enough to tap', async (
     expect(problems, `at ${width} px`).toEqual([])
   }
 })
+
+test('the start page shows a few strings and leads to all of them', async ({ page }) => {
+  await open(page, '')
+  const tiles = page.locator('section[aria-labelledby="popular-heading"]').getByRole('article')
+  const few = await tiles.count()
+  expect(few).toBeGreaterThan(0)
+  expect(few).toBeLessThanOrEqual(4)
+  await expect(tiles.first()).toContainText('Shock absorption')
+  await page.getByRole('button', { name: /^Browse all/ }).click()
+  await expect(page.getByRole('heading', { name: 'Browse every string' })).toBeVisible()
+  expect(await page.getByRole('article').count()).toBeGreaterThan(few)
+})

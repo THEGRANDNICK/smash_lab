@@ -8,6 +8,7 @@ import {
   type RetailerListing,
 } from '../services/retailerPriceService'
 import { SAFE_URL_PATTERN } from '../services/catalogService'
+import Icon from './Icon'
 
 interface PurchaseOptionsProps {
   listings: RetailerListing[]
@@ -36,7 +37,8 @@ export default function PurchaseOptions({ listings }: PurchaseOptionsProps) {
   return (
     <details className="text-sm">
       <summary className="cursor-pointer select-none font-semibold text-shuttle-700 dark:text-shuttle-400 focus-ring rounded">
-        🛒 Purchase options ({ordered.length})
+        <Icon name="cart" className="mr-1 inline align-[-0.2em]" />
+        Purchase options ({ordered.length})
       </summary>
       <ul className="mt-2 space-y-2">
         {ordered.map((listing) => {

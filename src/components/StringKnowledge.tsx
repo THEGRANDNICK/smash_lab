@@ -4,6 +4,7 @@ import Contact from './Contact'
 import { cutEllipse, cutPolygon } from '../logic/scissors'
 import { DEFAULT_RACKET_MAX_KG, LEVEL_BASE_RANGES } from '../config/tensionRules'
 import { formatKg } from '../logic/units'
+import Icon from './Icon'
 
 /**
  * "Knowledge": what actually matters when choosing a string and a tension, in five cut-paper
@@ -103,8 +104,8 @@ function KnowledgeCard({ title, art, children, index, wide = false, source }: { 
         {children}
         {source && (
           <p className="text-xs">
-            <a href={source.href} target="_blank" rel="noopener noreferrer" className="btn-text underline underline-offset-2 text-ink-700/70 dark:text-shuttle-100/70 hover:text-ink-900 dark:hover:text-shuttle-50">
-              ▶ In the video at {source.at}
+            <a href={source.href} target="_blank" rel="noopener noreferrer" className="btn-text gap-1.5 underline underline-offset-2 text-ink-700/70 dark:text-shuttle-100/70 hover:text-ink-900 dark:hover:text-shuttle-50">
+              <Icon name="play" size={16} /> In the video at {source.at}
             </a>
           </p>
         )}

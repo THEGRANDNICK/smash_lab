@@ -14,6 +14,7 @@ import { AXIS_EXPLANATION, PERFORMANCE_AXES, PERFORMANCE_MAX, getPerformanceValu
 import ImageSwiper from './ImageSwiper'
 import SpecialistPanel from './SpecialistPanel'
 import StringBasics from './StringBasics'
+import Icon from './Icon'
 
 interface StringDetailProps {
   stringId: string
@@ -135,9 +136,9 @@ export default function StringDetail({ stringId, strings, specialistProfiles, on
             {PERFORMANCE_AXES.map((a) => {
               const v = maker[a.key]
               return (
-                <li key={a.key} className="grid grid-cols-[7.5rem_1fr_1.5rem] items-center gap-2 text-sm" title={AXIS_EXPLANATION[a.key]}>
-                  <span className="text-ink-700/90 dark:text-shuttle-100/90">
-                    <span aria-hidden="true">{a.emoji}</span> {a.key === 'repulsion' ? 'Power' : a.label}
+                <li key={a.key} className="grid grid-cols-[9rem_1fr_1.5rem] items-center gap-2 text-sm" title={AXIS_EXPLANATION[a.key]}>
+                  <span className="flex items-center gap-1.5 text-ink-700/90 dark:text-shuttle-100/90">
+                    <Icon name={a.icon} /> {a.label}
                   </span>
                   <span className="h-2 rounded-full bg-court-900/10 dark:bg-white/10 overflow-hidden">
                     <span className="block h-full rounded-full bg-shuttle-500" style={{ width: `${v == null ? 0 : (v / PERFORMANCE_MAX) * 100}%` }} />
@@ -161,7 +162,7 @@ export default function StringDetail({ stringId, strings, specialistProfiles, on
               {HANDS_ON.map(({ key, label }) => {
                 const v = profile?.dimensions[key]
                 return (
-                  <li key={key} className="grid grid-cols-[7.5rem_1fr_1.5rem] items-center gap-2 text-sm">
+                  <li key={key} className="grid grid-cols-[9rem_1fr_1.5rem] items-center gap-2 text-sm">
                     <span className="text-ink-700/90 dark:text-shuttle-100/90">{label}</span>
                     <span className="h-2 rounded-full bg-court-900/10 dark:bg-white/10 overflow-hidden">
                       {v != null && <span className="block h-full rounded-full bg-court-600 dark:bg-shuttle-400" style={{ width: `${(v / 5) * 100}%` }} />}
@@ -180,8 +181,8 @@ export default function StringDetail({ stringId, strings, specialistProfiles, on
         <h2 id="which-tension" className="font-display font-bold text-ink-900 dark:text-shuttle-50">Which tension for {item.name}?</h2>
         <ul className="mt-3 grid grid-cols-3 gap-2 text-center">
           {tensions.map((t) => (
-            <li key={t.id} className="rounded-xl border-2 border-court-900/10 dark:border-white/15 p-3">
-              <span className="block text-xs text-ink-700/70 dark:text-shuttle-100/70">{t.label}</span>
+            <li key={t.id} className="rounded-xl border-2 border-court-900/10 dark:border-white/15 px-1 py-3 sm:px-3">
+              <span className="block text-[11px] sm:text-xs text-ink-700/70 dark:text-shuttle-100/70">{t.label}</span>
               <span className="block font-display text-xl font-bold text-ink-900 dark:text-shuttle-50">{formatKg(t.kg)}</span>
               <span className="block text-[11px] text-ink-700/70 dark:text-shuttle-100/70">≈ {formatLbs(t.kg)}</span>
             </li>
@@ -211,7 +212,7 @@ export default function StringDetail({ stringId, strings, specialistProfiles, on
       <div className="mt-6 flex flex-wrap gap-3 justify-center">
         {whatsAppUrl && (
           <a href={whatsAppUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline press focus-ring">
-            💬 Ask {CONTACT.name} · WhatsApp
+            <Icon name="chat" /> Ask {CONTACT.name} · WhatsApp
           </a>
         )}
         <button type="button" onClick={copyLink} aria-live="polite" className="btn btn-outline press focus-ring">

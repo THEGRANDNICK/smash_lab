@@ -11,6 +11,7 @@ import { readWorkshopPreset } from '../logic/workshopPreset'
 import WorkshopRacket from './WorkshopRacket'
 import WheelPicker from './WheelPicker'
 import RacketMaxInput from './RacketMaxInput'
+import Icon from './Icon'
 
 const BALANCES: { id: RacketBalance; label: string; hint: string }[] = [
   { id: 'headHeavy', label: 'Head-heavy', hint: 'more power, slower handling' },
@@ -327,7 +328,7 @@ export default function Workshop({ pool, specialistProfiles }: WorkshopProps) {
               data-sound="pluck"
               className="btn btn-primary press focus-ring w-full"
             >
-              💬 Ask {CONTACT.name} about this setup · WhatsApp
+              <Icon name="chat" /> Ask {CONTACT.name} about this setup · WhatsApp
             </a>
           )}
         </div>
