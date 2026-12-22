@@ -61,11 +61,10 @@ function getPageTitle(hash: string): string {
     const item = strings.find((s) => s.id === route.id)
     return item ? buildStringPageMeta(item, undefined).title : 'String not found — Smash Lab'
   }
-  if (clean === 'finder') return 'Find my string — Smash Lab'
+  if (clean === 'finder' || clean === 'finder-detailed') return 'Find my string — Smash Lab'
   if (clean === 'compare') return 'Compare Strings — Smash Lab'
   if (clean === 'knowledge' || clean === 'knowledge-contact') return 'String knowledge — Smash Lab'
   if (clean === 'workshop' || clean === 'tension') return 'Setup workshop — Smash Lab'
-  if (clean === 'finder-detailed') return 'Detailed string quiz — Smash Lab'
   if (clean === 'faq') return 'FAQ — Smash Lab'
   if (clean === 'contact') return 'Contact — Smash Lab'
   if (clean === 'impressum') return 'Impressum — Smash Lab'
@@ -98,7 +97,7 @@ function viewFromHash(): View {
   if (route.kind === 'notFound') return 'notFound'
   if (route.kind === 'string' && !hash) return 'string'
   if (route.kind === 'stringsIndex' && !hash) return 'compare'
-  // #finder-detailed opens the same quiz view in detailed mode (8 rounds instead of 4)
+  // #finder-detailed: old links to the detailed quiz, which is paused — they open the simple one
   if (hash === 'finder-detailed') return 'finder'
   // the Tension Picker became part of the Setup Workshop — old links keep working
   if (hash === 'tension') return 'workshop'
@@ -174,8 +173,6 @@ function App() {
     return () => document.removeEventListener('click', onClick, true)
   }, [])
 
-  const detailedQuiz = typeof window !== 'undefined' && window.location.hash === '#finder-detailed'
-
   function goTo(next: View) {
     // On a static string page, other views live on the root page: navigate there.
     if (routeFromPath(window.location.pathname, BASE).kind !== 'root') {
@@ -221,8 +218,8 @@ function App() {
         {view === 'home' && (
           <>
             <SavedSetupBanner />
-            <Hero onOpenFinder={() => goTo('finder')} onOpenCompare={() => goTo('compare')} onOpenDetailed={() => (window.location.hash = 'finder-detailed')} />
-            <HomeBasics strings={liveStrings} onQuiz={() => goTo('finder')} onDetailedQuiz={() => (window.location.hash = 'finder-detailed')} />
+            <Hero onOpenFinder={() => goTo('finder')} onOpenCompare={() => goTo('compare')} />
+            <HomeBasics strings={liveStrings} onQuiz={() => goTo('finder')} />
             <StringComparison strings={liveStrings} specialistProfiles={specialistProfiles} />
           </>
         )}
@@ -233,14 +230,7 @@ function App() {
 
         {view === 'finder' && (
           <div className="py-10 sm:py-16">
-            <StringFinder
-              key={detailedQuiz ? 'detailed' : 'quick'}
-              initialMode={detailedQuiz ? 'detailed' : 'quick'}
-              onExit={() => goTo('home')}
-              onCompare={() => goTo('compare')}
-              pool={liveStrings}
-              specialistProfiles={specialistProfiles}
-            />
+            <StringFinder onExit={() => goTo('home')} onCompare={() => goTo('compare')} pool={liveStrings} />
           </div>
         )}
 
@@ -267,11 +257,9 @@ function App() {
                 <RecommendationResult
                   initialFeaturedId={decoded.featuredId}
                   answers={decoded.answers}
-                  dataSource={decoded.dataSource}
                   onRetake={() => goTo('finder')}
                   onCompare={() => goTo('compare')}
                   pool={liveStrings}
-                  specialistProfiles={specialistProfiles}
                 />
               )
             })()}

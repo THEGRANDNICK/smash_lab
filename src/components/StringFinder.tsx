@@ -1,17 +1,12 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { getQuestion } from '../data/quizQuestions'
 import type { QuizAnswers } from '../logic/types'
 import type { StringItem } from '../data/strings'
-import type { StringSpecialistProfile } from '../data/stringSpecialistProfiles'
-import type { RetailerListing } from '../services/retailerPriceService'
-import { type DataSource, DEFAULT_DATA_SOURCE, resolveSpecialistProfiles } from '../logic/dataSourcePreference'
+import { FINDER_STEPS, finderQuestion } from '../logic/makerFinder'
 import QuizQuestion from './QuizQuestion'
 import ProgressBar from './ProgressBar'
 import CalculatingAnimation from './CalculatingAnimation'
 import RecommendationResult from './RecommendationResult'
-import QuizFeelMap from './QuizFeelMap'
-import { TensionFields } from './TensionTuner'
 import { type QuizHistoryState, clearStoredQuiz, loadStoredQuiz, newRunId, readHistoryState, safeSessionStorage, saveStoredQuiz } from '../logic/quizSession'
 
 type Phase = 'quiz' | 'calculating' | 'result'
@@ -19,8 +14,7 @@ type Phase = 'quiz' | 'calculating' | 'result'
 // Product feedback: players should eventually be able to edit a single
 // quiz answer without restarting entirely. Not built this phase (too
 // risky to rush), but the existing shape already makes it a small,
-// additive change later: `steps` is recomputed from `answers` on every
-// render (not a fixed list), and `stepIndex`/`goToIndex()` already jump
+// additive change later: `stepIndex`/`goToIndex()` already jump
 // to an arbitrary index. A future "Edit an answer" entry point from the
 // result page would just need to call goToIndex() with the target
 // step's position in `steps` and set phase back to 'quiz' — no restructuring
@@ -28,54 +22,19 @@ type Phase = 'quiz' | 'calculating' | 'result'
 
 
 interface StringFinderProps {
-  /** Which quiz to start with when there's nothing to restore (#finder = quick, #finder-detailed = detailed). */
-  initialMode?: QuizMode
   onExit: () => void
   onCompare: () => void
   /** Defaults to the full static catalog when omitted — pass the array from useStringPool() to reflect current stock. */
   pool?: StringItem[]
-  /** Defaults to the local stringSpecialistProfiles.ts lookup when omitted — pass the map from useSpecialistProfiles(). */
-  specialistProfiles?: Record<string, StringSpecialistProfile>
-  /** Purchase options, keyed by string id, from useRetailerPrices(). Omitted or empty renders no purchase options. */
-  retailerListingsByStringId?: Record<string, RetailerListing[]>
 }
-
-/** True while the media query matches (re-renders on change). */
-function useMediaQuery(query: string): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const mq = window.matchMedia(query)
-      mq.addEventListener('change', onChange)
-      return () => mq.removeEventListener('change', onChange)
-    },
-    () => window.matchMedia(query).matches,
-    () => false,
-  )
-}
-
-export type QuizMode = 'quick' | 'detailed'
 
 /**
- * Quick quiz (the default): four rounds — level, playing style, priorities, feel. Measured over all
- * 118,800 answer combinations, these four alone give the same best string as the full quiz 80% of
- * the time, a top-3 pick 98% of the time, and a tension within 0.5 kg 99% of the time.
- * Detailed quiz: the same four FIRST, then own power, how often you play, why you restring (only
- * if durability matters to you) and the tension details — so "be more precise" on the result can
- * simply continue at question 5 without repeating anything. Every question can be skipped.
+ * Two questions, both answerable from manufacturer ratings. Racket and tension details are optional
+ * and live on the result page.
  */
-const QUICK_STEPS = ['level', 'playStyles', 'priorities', 'hittingFeel']
-const TENSION_STEP = 'tension'
+const STEPS: string[] = [...FINDER_STEPS]
 
-function buildSteps(_answers: QuizAnswers, mode: QuizMode): string[] {
-  if (mode === 'quick') return QUICK_STEPS
-  const steps = [...QUICK_STEPS, 'powerGeneration', 'frequency']
-  // always asked in the detailed quiz: mishit breakage lowers the tension, not only a durability matter
-  steps.push('restringReason')
-  steps.push(TENSION_STEP)
-  return steps
-}
-
-export default function StringFinder({ onExit, onCompare, pool, specialistProfiles, retailerListingsByStringId, initialMode = 'quick' }: StringFinderProps) {
+export default function StringFinder({ onExit, onCompare, pool }: StringFinderProps) {
   // Restore only when this history entry is one of ours (reload, or Back-then-Forward into the quiz).
   // A fresh visit from the home page carries no marker and always starts clean.
   const [initial] = useState(() => {
@@ -83,23 +42,15 @@ export default function StringFinder({ onExit, onCompare, pool, specialistProfil
     const stored = entry ? loadStoredQuiz(safeSessionStorage()) : undefined
     if (!entry || !stored || stored.runId !== entry.runId) {
       clearStoredQuiz(safeSessionStorage())
-      return { runId: newRunId(), answers: {} as QuizAnswers, stepIndex: 0, phase: 'quiz' as Phase, dataSource: DEFAULT_DATA_SOURCE, mode: initialMode }
+      return { runId: newRunId(), answers: {} as QuizAnswers, stepIndex: 0, phase: 'quiz' as Phase }
     }
-    return { runId: stored.runId, answers: stored.answers, stepIndex: entry.stepIndex, phase: entry.phase as Phase, dataSource: stored.dataSource ?? DEFAULT_DATA_SOURCE, mode: stored.mode ?? initialMode }
+    return { runId: stored.runId, answers: stored.answers, stepIndex: entry.stepIndex, phase: entry.phase as Phase }
   })
   const [runId, setRunId] = useState(initial.runId)
   const [answers, setAnswers] = useState<QuizAnswers>(initial.answers)
   const [stepIndex, setStepIndex] = useState(initial.stepIndex)
   const [phase, setPhase] = useState<Phase>(initial.phase)
   const [direction, setDirection] = useState(1)
-  const isWide = useMediaQuery('(min-width: 1024px)')
-  // A setting, not a scored quiz answer — its only effect is which
-  // specialist-profile map the recommendation receives (the real one, or {}
-  // for a manufacturer-only run). Switched on the results page.
-  // v2: always calibrated (manufacturer data + Smash Lab specialist profiles); no switch on the site.
-  const [dataSource] = useState<DataSource>(initial.dataSource)
-  const [mode, setMode] = useState<QuizMode>(initial.mode)
-  const resolvedSpecialistProfiles = resolveSpecialistProfiles(dataSource, specialistProfiles)
 
   // Mark the entry we were opened on as ours, so a reload restores it.
   useEffect(() => {
@@ -108,8 +59,8 @@ export default function StringFinder({ onExit, onCompare, pool, specialistProfil
   }, [initial])
 
   useEffect(() => {
-    saveStoredQuiz(safeSessionStorage(), { runId, answers, dataSource, mode })
-  }, [runId, answers, dataSource, mode])
+    saveStoredQuiz(safeSessionStorage(), { runId, answers })
+  }, [runId, answers])
 
   // Browser Back / Forward (incl. the Android back gesture) move between questions.
   useEffect(() => {
@@ -132,20 +83,16 @@ export default function StringFinder({ onExit, onCompare, pool, specialistProfil
     return () => window.removeEventListener('popstate', onPopState)
   }, [stepIndex, runId])
 
-  const steps = useMemo(() => buildSteps(answers, mode), [answers, mode])
-  // For the progress bar only: count the conditional follow-up as long as it's still possible,
-  // so the total can only shrink ("7" -> "6") instead of growing mid-quiz.
-  const displayTotal = useMemo(() => buildSteps({ ...answers, priorities: answers.priorities ?? ['durability'] }, mode).length, [answers, mode])
-  const currentStepId = steps[Math.min(stepIndex, steps.length - 1)]
+  const currentStepId = STEPS[Math.min(stepIndex, STEPS.length - 1)]
 
   function pushEntry(next: Omit<QuizHistoryState['smashQuiz'], 'runId'>, forRun: string = runId) {
     const state: QuizHistoryState = { smashQuiz: { ...next, runId: forRun } }
     window.history.pushState(state, '', window.location.href)
   }
 
-  function advance(fromIndex: number, stepsForAnswers: string[]) {
+  function advance(fromIndex: number) {
     setDirection(1)
-    if (fromIndex + 1 >= stepsForAnswers.length) {
+    if (fromIndex + 1 >= STEPS.length) {
       pushEntry({ stepIndex: fromIndex, phase: 'result' })
       setPhase('calculating')
     } else {
@@ -156,16 +103,15 @@ export default function StringFinder({ onExit, onCompare, pool, specialistProfil
 
   /** Single-select: replace the answer and auto-advance. Multi-select: toggle within the array and wait for an explicit Continue. */
   function handleToggle(questionId: string, optionId: string) {
-    const question = getQuestion(questionId)
+    const question = finderQuestion(questionId)
     const maxSelect = question?.maxSelect
 
     if (maxSelect == null) {
       const nextAnswers: QuizAnswers = { ...answers, [questionId]: optionId }
       setAnswers(nextAnswers)
-      const nextSteps = buildSteps(nextAnswers, mode)
       const from = stepIndex
       // just long enough to see your choice light up — controls stay crisp (stop-motion is for the playful bits only)
-      window.setTimeout(() => advance(from, nextSteps), 110)
+      window.setTimeout(() => advance(from), 110)
       return
     }
 
@@ -187,21 +133,11 @@ export default function StringFinder({ onExit, onCompare, pool, specialistProfil
   function handleSkip(questionId: string) {
     const next: QuizAnswers = { ...answers, [questionId]: undefined }
     setAnswers(next)
-    advance(stepIndex, buildSteps(next, mode))
-  }
-
-  /** From a quick result: switch to the detailed quiz and continue right after the four quick questions. */
-  function goDetailed() {
-    setMode('detailed')
-    setDirection(1)
-    pushEntry({ stepIndex: QUICK_STEPS.length, phase: 'quiz' })
-    setStepIndex(QUICK_STEPS.length)
-    setPhase('quiz')
-    window.scrollTo({ top: 0 })
+    advance(stepIndex)
   }
 
   function handleContinue() {
-    advance(stepIndex, steps)
+    advance(stepIndex)
   }
 
   /** The on-screen Back button uses the same history as the browser's, so both always agree. */
@@ -237,23 +173,18 @@ export default function StringFinder({ onExit, onCompare, pool, specialistProfil
     return (
       <div className="px-4">
         <RecommendationResult
-          onGoDetailed={mode === 'quick' ? goDetailed : undefined}
           answers={answers}
           onChangeAnswers={setAnswers}
           onRetake={restart}
           onCompare={onCompare}
-          dataSource={dataSource}
           pool={pool}
-          specialistProfiles={resolvedSpecialistProfiles}
-          retailerListingsByStringId={retailerListingsByStringId}
         />
       </div>
     )
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10">
-      <div className="min-w-0">
+    <div className="max-w-2xl mx-auto px-4">
       <div className="flex items-center justify-between mb-6">
         <button
           type="button"
@@ -272,23 +203,7 @@ export default function StringFinder({ onExit, onCompare, pool, specialistProfil
         </button>
       </div>
 
-      <ProgressBar step={stepIndex} total={displayTotal} />
-      {mode === 'quick' && (
-        <button
-          type="button"
-          onClick={() => setMode('detailed')}
-          className="focus-ring mt-2 text-xs font-semibold text-court-800 dark:text-shuttle-400 underline underline-offset-4 cursor-pointer"
-        >
-          Want it more precise? Switch to the detailed quiz (8 questions) — your answers stay
-        </button>
-      )}
-
-      {/* phones: a compact strip of the live feel map above the question */}
-      {!isWide && (
-        <div className="mt-4">
-          <QuizFeelMap answers={answers} pool={pool} specialistProfiles={specialistProfiles} compact />
-        </div>
-      )}
+      <ProgressBar step={stepIndex} total={STEPS.length} />
 
       <div className="mt-8 min-h-[420px]">
         <AnimatePresence mode="wait" custom={direction}>
@@ -300,20 +215,10 @@ export default function StringFinder({ onExit, onCompare, pool, specialistProfil
             exit={{ opacity: 0, x: direction * -24, transition: { duration: 0.09, ease: 'easeIn' } }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
           >
-            <StepContent stepId={currentStepId} answers={answers} onToggle={handleToggle} onContinue={handleContinue} onPatch={setAnswers} />
+            <StepContent stepId={currentStepId} answers={answers} onToggle={handleToggle} onContinue={handleContinue} />
           </motion.div>
         </AnimatePresence>
       </div>
-      </div>
-
-      {/* desktop: the full live feel map beside the quiz */}
-      {isWide && (
-        <aside>
-          <div className="sticky top-24">
-            <QuizFeelMap answers={answers} pool={pool} specialistProfiles={specialistProfiles} />
-          </div>
-        </aside>
-      )}
     </div>
   )
 }
@@ -323,22 +228,10 @@ interface StepContentProps {
   answers: QuizAnswers
   onToggle: (questionId: string, optionId: string) => void
   onContinue: () => void
-  onPatch: (next: QuizAnswers) => void
 }
 
-function StepContent({ stepId, answers, onToggle, onContinue, onPatch }: StepContentProps) {
-  if (stepId === TENSION_STEP) {
-    const hasInput = answers.racketGoal != null || answers.currentTensionValue != null || answers.maxTensionValue != null
-    return (
-      <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-semibold text-ink-900 dark:text-shuttle-50 mb-1">Let's dial in your tension</h1>
-        <p className="text-ink-700/70 dark:text-shuttle-100/70">Optional. Don't know these? Skip — you'll still get a solid starting tension.</p>
-        <TensionFields answers={answers} onChange={onPatch} className="mt-6" />
-        <ContinueButton onClick={onContinue} label={hasInput ? 'See my result' : 'Skip — see my result'} />
-      </div>
-    )
-  }
-  const question = getQuestion(stepId)
+function StepContent({ stepId, answers, onToggle, onContinue }: StepContentProps) {
+  const question = finderQuestion(stepId)
   if (!question) return null
 
   const raw = (answers as Record<string, unknown>)[stepId]

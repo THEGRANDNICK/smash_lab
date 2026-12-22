@@ -12,7 +12,7 @@ export default function SoundToggle() {
       type="button"
       onClick={() => setSoundEnabled(!on)}
       aria-pressed={on}
-      aria-label={on ? 'Sounds on — turn off' : 'Sounds off — turn on'}
+      aria-label={on ? 'Sound on — turn off' : 'Sound off — turn on'}
       title={on ? 'Turn sounds off' : 'Turn sounds on'}
       data-sound="none"
       className="focus-ring shrink-0 inline-flex items-center gap-1.5 rounded-full border-2 border-court-900/15 dark:border-white/20 p-2 lg:px-3 text-ink-700/80 dark:text-shuttle-100/80 hover:text-ink-900 dark:hover:text-shuttle-50 cursor-pointer"

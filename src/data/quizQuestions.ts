@@ -61,6 +61,7 @@ export const quizQuestions: QuizQuestionDef[] = [
     maxSelect: 3,
     options: [
       { id: 'easyPower', label: 'Easy power / repulsion', emoji: '🚀' },
+      { id: 'control', label: 'Control / precision', emoji: '🎯' },
       { id: 'hardAttack', label: 'Hard-hitting attack', emoji: '💥' },
       { id: 'fastDrives', label: 'Fast drives / doubles', emoji: '⚡' },
       { id: 'directPrecision', label: 'Direct precision', emoji: '🎯' },

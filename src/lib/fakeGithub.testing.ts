@@ -43,14 +43,14 @@ export class FakeGithub {
     if (token !== `Bearer ${this.token}`) return fail(401, 'Bad credentials')
 
     if (path === '') return answer(200, { permissions: { push: true } })
-    const branch = path.match(/^\/git\/refs?\/heads\/(.+)$/)?.[1]
+    const prefix = path.match(/^\/git\/matching-refs\/heads\/(.+)$/)?.[1]
+    if (prefix) return answer(200, Object.entries(this.refs).filter(([name]) => name.startsWith(prefix)).map(([name, sha]) => ({ ref: `refs/heads/${name}`, object: { sha } })))
+    const branch = path.match(/^\/git\/refs\/heads\/(.+)$/)?.[1]
     if (branch) {
-      if (method !== 'GET') {
-        this.beforeRefUpdate?.()
-        this.beforeRefUpdate = null
-      }
-      if (!(branch in this.refs)) return fail(method === 'GET' ? 404 : 422, 'Reference does not exist')
-      if (branch === 'main' && method !== 'GET') return fail(422, 'Changes must be made through a pull request.')
+      this.beforeRefUpdate?.()
+      this.beforeRefUpdate = null
+      if (!(branch in this.refs)) return fail(422, 'Reference does not exist')
+      if (branch === 'main') return fail(422, 'Changes must be made through a pull request.')
       if (method === 'DELETE') {
         delete this.refs[branch]
         return answer(204)

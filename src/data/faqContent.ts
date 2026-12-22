@@ -24,7 +24,7 @@ export const FAQS: FaqItem[] = [
   {
     group: 'recommendations',
     q: 'How does the recommendation work?',
-    a: "Your quiz answers build a weighted priority profile across five rated dimensions (repulsion, control, durability, comfort, and hitting sound), plus hands-on specialist notes where available. It's a personalised starting point, not a single \"correct\" answer — you're always free to browse the full lineup directly instead.",
+    a: "You choose what matters most: power, control, durability, comfort or sound. The quiz ranks Yonex strings by Yonex's own published ratings for those points, and gives beginners only strings of 0.68 mm or thicker. Other brands aren't ranked yet, because their makers don't rate on the same scale. It's a personalised starting point, not a single \"correct\" answer — you're always free to browse the full lineup directly instead.",
   },
   {
     group: 'recommendations',

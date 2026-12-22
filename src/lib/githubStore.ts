@@ -89,12 +89,9 @@ const isStatus = (err: unknown, ...statuses: number[]) => err instanceof GithubE
 
 /** The newest commit of a branch, or null if the branch doesn't exist. */
 async function headOf(branch: string): Promise<string | null> {
-  try {
-    return (await request<{ object: { sha: string } }>('GET', `/git/ref/heads/${branch}`)).object.sha
-  } catch (err) {
-    if (isStatus(err, 404)) return null
-    throw err
-  }
+  // Lists every branch starting with this name, so a missing one is an empty list and not a 404.
+  const refs = await request<{ ref: string; object: { sha: string } }[]>('GET', `/git/matching-refs/heads/${branch}`)
+  return refs.find((r) => r.ref === `refs/heads/${branch}`)?.object.sha ?? null
 }
 
 async function mainHead(): Promise<string> {
@@ -204,7 +201,7 @@ export async function publish(): Promise<void> {
         await wait(1500)
         continue
       }
-      if (isStatus(err, 405, 409)) throw new Error(`GitHub couldn't merge the edits. Your edits are safe; open https://github.com/${REPO}/pull/${pull.number} to see why.`)
+      if (isStatus(err, 405, 409)) throw new Error(`GitHub didn't publish yet. Your edits are safe. If checks are still running, press Publish again in a few minutes. Details: https://github.com/${REPO}/pull/${pull.number}`)
       throw err
     }
   }

@@ -1,0 +1,22 @@
+name: Wrong or missing string
+description: A rating, gauge or whole string is wrong or missing
+labels: ["type:bug"]
+body:
+  - type: input
+    id: string
+    attributes:
+      label: Which string?
+      placeholder: Yonex BG80
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What should it say?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: A link to the manufacturer or packaging, or "played with it"
