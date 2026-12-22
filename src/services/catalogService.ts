@@ -1,89 +1,29 @@
-// Phase 4: the ONLY place that queries Supabase for catalog (public.strings)
-// data. Components never call Supabase directly — they consume the plain
-// StringItem[] this module (via hooks/useStringPool.ts) produces.
-//
-// Architecture: catalog fetching is deliberately decoupled from inventory
-// fetching (see services/inventoryService.ts). This module's job stops at
-// "a validated, ordered StringItem[] with a placeholder stock value" — it
-// never reads or writes public.inventory. The orchestrating hook merges the
-// two afterward.
-//
-// Source-of-truth rule: either the ENTIRE live catalog is accepted, or the
-// ENTIRE local fallback (src/data/strings.ts) is used instead. A partial
-// live catalog (missing known strings, or containing invalid rows) is never
-// merged with the local fallback to "fill the gaps" — that would risk a
-// silent, non-deterministic mix. See isLiveCatalogComplete() below.
+// Turns catalog rows (content.json, table "strings") into the StringItem model the site and the
+// recommendation engine use, and rejects anything invalid. Stock comes from inventoryService.ts.
 
-import { strings as localCatalog, type StringItem, type StringCategory, type StringTensionMeta, type HybridStringMeta } from '../data/strings.js'
-import { getSupabaseClient, isSupabaseConfigured } from '../lib/supabase.js'
-import type { Database } from '../types/database.js'
-
-type StringsRow = Database['public']['Tables']['strings']['Row']
-
-export type CatalogSource = 'live' | 'fallback'
-
-export interface CatalogFetchStatus {
-  at: string
-  source: CatalogSource
-  acceptedCount: number
-  rejectedCount: number
-  rejectedReasons: string[]
-  /** Only set when source === 'fallback' and Supabase was actually reachable but rejected for a structural reason (missing config/network failure has its own message instead). */
-  fallbackReason?: string
-}
-
-export interface CatalogResult {
-  items: StringItem[]
-  status: CatalogFetchStatus
-}
-
-let lastFetchStatus: CatalogFetchStatus | null = null
-
-/** For the /debug/supabase page — reports the outcome of the most recent fetchCatalogFromSupabase() call, if any has run yet this session. */
-export function getLastCatalogFetchStatus(): CatalogFetchStatus | null {
-  return lastFetchStatus
-}
-
-/**
- * The complete local catalog, in its own authored order — used both as the
- * fallback dataset and as the canonical ordering reference for the live
- * catalog (see sortByCanonicalOrder). Never mutated.
- */
-export function getLocalFallbackCatalog(): StringItem[] {
-  return localCatalog
-}
-
-const LOCAL_ORDER_INDEX: ReadonlyMap<string, number> = new Map(localCatalog.map((item, i) => [item.id, i]))
-
-/**
- * Preserves strings.ts's own hand-curated display order for every string
- * already known locally (grouped by brand/category, not derivable from
- * popularity_rank alone — most strings have no rank at all). Any string
- * that only exists live (e.g. added directly in Supabase ahead of a future
- * catalog admin UI) sorts deterministically after all known strings, by
- * popularity rank then brand/name/id.
- */
-export function sortByCanonicalOrder(items: StringItem[]): StringItem[] {
-  return [...items].sort((a, b) => {
-    const ai = LOCAL_ORDER_INDEX.get(a.id) ?? Number.MAX_SAFE_INTEGER
-    const bi = LOCAL_ORDER_INDEX.get(b.id) ?? Number.MAX_SAFE_INTEGER
-    if (ai !== bi) return ai - bi
-    const ap = a.popularityRank ?? Number.MAX_SAFE_INTEGER
-    const bp = b.popularityRank ?? Number.MAX_SAFE_INTEGER
-    if (ap !== bp) return ap - bp
-    return a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id)
-  })
-}
+import type { StringItem, StringCategory, StringTensionMeta, HybridStringMeta } from '../data/strings.js'
+import type { StringRow } from '../types/content.js'
 
 // Exported so services/catalogAdminService.ts (Phase 5's create/edit form
 // validation) enforces exactly the same rules as this read-path validator —
-// one source of truth for what counts as a valid catalog row, whether it
-// came from a live fetch or an admin form submission.
+// one source of truth for what counts as a valid catalog row.
 export const VALID_CATEGORIES: readonly StringCategory[] = ['repulsion', 'control', 'durability']
 export const RATING_MIN = 0
 export const RATING_MAX = 11
 /** Only http(s) accepted — rejects javascript:/data: schemes so a malformed row can never become a clickable script link. */
 export const SAFE_URL_PATTERN = /^https?:\/\//i
+
+/** Pictures stored with the site (public/string-images/, written by the admin image importer). */
+export const LOCAL_IMAGE_PATTERN = /^string-images\/[a-z0-9-]+\/(front|back)-[0-9a-f]+\.(webp|jpg)$/
+
+export function isImageAddress(v: unknown): v is string {
+  return typeof v === 'string' && (SAFE_URL_PATTERN.test(v) || LOCAL_IMAGE_PATTERN.test(v))
+}
+
+/** The address the browser loads: local pictures sit under the site's base path. */
+export function resolveImageUrl(address: string): string {
+  return LOCAL_IMAGE_PATTERN.test(address) ? `${import.meta.env?.BASE_URL ?? '/'}${address}` : address
+}
 
 export function isFiniteNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v)
@@ -93,7 +33,7 @@ export function inRange(v: number, min: number, max: number): boolean {
   return v >= min && v <= max
 }
 
-/** True if `v` has at most `maxDecimals` decimal places (e.g. 9.5 passes at maxDecimals=1, 9.55 does not) — rejects over-precise input rather than silently rounding it, matching the database's own `= round(x, 1)` CHECK constraint on ratings. */
+/** True if `v` has at most `maxDecimals` decimal places (e.g. 9.5 passes at maxDecimals=1, 9.55 does not) — rejects over-precise input rather than silently rounding it, so ratings keep one decimal place. */
 export function hasDecimalPrecision(v: number, maxDecimals: number): boolean {
   return Math.round(v * 10 ** maxDecimals) / 10 ** maxDecimals === v
 }
@@ -126,7 +66,7 @@ function validateHybridSide(meta: unknown, side: 'main' | 'cross', id: string): 
 export type CatalogRowValidation = { ok: true; item: StringItem } | { ok: false; reason: string }
 
 /**
- * Maps + validates a single public.strings row into the application's
+ * Maps + validates a single catalog row into the application's
  * StringItem model. Never throws — returns a typed failure instead. Numeric
  * fields are range-checked (not just type-checked) so a corrupt row (e.g. a
  * rating of 50) is rejected rather than silently reaching the recommendation
@@ -134,13 +74,13 @@ export type CatalogRowValidation = { ok: true; item: StringItem } | { ok: false;
  * optional/nullable fields explicitly — a null is never turned into 0 or any
  * other default that could pass as a real rating.
  *
- * `stock`/`setsAvailable` are intentionally NOT set from real data here —
- * public.strings has no stock column. Callers must merge inventory
+ * `stock` is intentionally NOT set from real data here: the catalog has no
+ * stock field. Callers must merge inventory
  * afterward; the placeholder 'unavailable' here is only ever visible for a
  * catalog row with no matching inventory row at all, and is deliberately
  * the most conservative default (never overstates availability).
  */
-export function mapCatalogRow(row: StringsRow): CatalogRowValidation {
+export function mapCatalogRow(row: StringRow): CatalogRowValidation {
   const id = row.id?.trim()
   if (!id) return { ok: false, reason: 'empty or missing id' }
 
@@ -222,13 +162,13 @@ export function mapCatalogRow(row: StringsRow): CatalogRowValidation {
 
   let imageUrl: string | undefined
   if (row.image_url != null) {
-    if (typeof row.image_url !== 'string' || row.image_url.trim() === '' || !SAFE_URL_PATTERN.test(row.image_url)) {
-      return { ok: false, reason: `${id}: image_url must be a non-empty http(s) URL` }
+    if (!isImageAddress(row.image_url)) {
+      return { ok: false, reason: `${id}: image_url must be an http(s) URL or a picture in string-images/` }
     }
-    imageUrl = row.image_url
+    imageUrl = resolveImageUrl(row.image_url)
   }
   // The back image is optional and purely visual: an invalid value is ignored rather than dropping the whole string.
-  const imageBackUrl = typeof row.image_back_url === 'string' && SAFE_URL_PATTERN.test(row.image_back_url) ? row.image_back_url : undefined
+  const imageBackUrl = isImageAddress(row.image_back_url) ? resolveImageUrl(row.image_back_url) : undefined
 
   let tension: StringTensionMeta | undefined
   const meta = row.tension_meta
@@ -284,8 +224,7 @@ export function mapCatalogRow(row: StringsRow): CatalogRowValidation {
     shockAbsorption,
     control: row.control,
     // Placeholder only — overwritten by the inventory merge step for every
-    // string that has an inventory row (which migrateInventory.ts guarantees
-    // for all catalog rows it seeds). See the doc comment above.
+    // string that has an inventory row. See the doc comment above.
     stock: 'unavailable',
     stringCost,
     ...(colors ? { colors } : {}),
@@ -317,106 +256,17 @@ export function detectDuplicateIds(rows: { id: string }[]): string[] {
   return duplicates
 }
 
-/**
- * The live catalog is only ever trusted whole. It's "complete" when every
- * string the local fallback knows about was actually accepted — extra,
- * not-yet-locally-known strings are fine (more strings will be added over
- * time), but a MISSING known string means something is structurally wrong
- * (a bad row, a partial fetch, a botched migration) and the whole live
- * result is discarded in favor of the local fallback rather than risking a
- * half-broken catalog.
- */
-export function isLiveCatalogComplete(localIds: ReadonlySet<string>, acceptedIds: ReadonlySet<string>): boolean {
-  for (const id of localIds) {
-    if (!acceptedIds.has(id)) return false
-  }
-  return true
-}
-
-function fallbackResult(reason: string | undefined, rejectedCount = 0, rejectedReasons: string[] = []): CatalogResult {
-  const status: CatalogFetchStatus = {
-    at: new Date().toISOString(),
-    source: 'fallback',
-    acceptedCount: 0,
-    rejectedCount,
-    rejectedReasons,
-    fallbackReason: reason,
-  }
-  lastFetchStatus = status
-  return { items: getLocalFallbackCatalog(), status }
-}
-
-/**
- * Fetches and validates the live catalog from Supabase. Never throws and
- * never surfaces a user-facing error — any structural problem (unreachable,
- * misconfigured, empty, incomplete, or containing invalid rows) results in
- * the complete local fallback catalog being returned instead, with the
- * reason recorded in getLastCatalogFetchStatus() for the dev debug page.
- * A console warning is logged in every fallback case so the condition is
- * still visible during development.
- */
-export async function fetchCatalogFromSupabase(): Promise<CatalogResult> {
-  if (!isSupabaseConfigured) {
-    return fallbackResult('Supabase is not configured (missing VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY).')
-  }
-
-  let rows: StringsRow[]
-  try {
-    const { data, error } = await getSupabaseClient().from('strings').select('*')
-    if (error) {
-      console.warn('[catalogService] Supabase catalog fetch failed, using local fallback:', error.message)
-      return fallbackResult(error.message)
-    }
-    rows = data ?? []
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    console.warn('[catalogService] Supabase catalog fetch threw, using local fallback:', message)
-    return fallbackResult(message)
-  }
-
-  if (rows.length === 0) {
-    console.warn('[catalogService] Supabase catalog returned zero rows, using local fallback.')
-    return fallbackResult('Live catalog returned zero rows.')
-  }
-
-  const duplicates = detectDuplicateIds(rows)
-  const rejectedReasons: string[] = duplicates.map((id) => `duplicate id "${id}" (kept first occurrence, rejected the rest)`)
+/** All valid rows as StringItem[], in file order (that is the display order), plus what was wrong with the rest. */
+export function mapCatalogRows(rows: StringRow[]): { items: StringItem[]; problems: string[] } {
+  const problems = detectDuplicateIds(rows).map((id) => `duplicate id "${id}"`)
+  const items: StringItem[] = []
   const seen = new Set<string>()
-  const accepted: StringItem[] = []
-
   for (const row of rows) {
-    if (seen.has(row.id)) continue // duplicate — already recorded above, skip silently past the first
+    if (seen.has(row.id)) continue
     seen.add(row.id)
-
     const result = mapCatalogRow(row)
-    if (result.ok) {
-      accepted.push(result.item)
-    } else {
-      rejectedReasons.push(result.reason)
-    }
+    if (result.ok) items.push(result.item)
+    else problems.push(result.reason)
   }
-
-  const localIds = new Set(getLocalFallbackCatalog().map((i) => i.id))
-  const acceptedIds = new Set(accepted.map((i) => i.id))
-
-  if (!isLiveCatalogComplete(localIds, acceptedIds)) {
-    const missing = [...localIds].filter((id) => !acceptedIds.has(id))
-    const reason = `Live catalog is missing ${missing.length} known string(s): ${missing.join(', ')}`
-    console.warn(`[catalogService] ${reason} — using complete local fallback instead.`)
-    return fallbackResult(reason, rejectedReasons.length, rejectedReasons)
-  }
-
-  if (rejectedReasons.length > 0) {
-    console.warn(`[catalogService] ${rejectedReasons.length} live catalog row(s) rejected:`, rejectedReasons)
-  }
-
-  const status: CatalogFetchStatus = {
-    at: new Date().toISOString(),
-    source: 'live',
-    acceptedCount: accepted.length,
-    rejectedCount: rejectedReasons.length,
-    rejectedReasons,
-  }
-  lastFetchStatus = status
-  return { items: sortByCanonicalOrder(accepted), status }
+  return { items, problems }
 }

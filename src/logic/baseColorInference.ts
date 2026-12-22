@@ -60,7 +60,7 @@ const BASE_COLOR_DEFINITIONS: Record<string, BaseColorDefinition> = {
  * what's here and why). Maps directly to a BASE_COLOR_DEFINITIONS key.
  */
 const ALIASES: Record<string, string> = {
-  turquois: 'turquoise', // real Supabase data has this misspelling
+  turquois: 'turquoise', // the real data has this misspelling
   grey: 'gray', // canonicalize the alternate spelling so both dedupe to one swatch/label
 }
 

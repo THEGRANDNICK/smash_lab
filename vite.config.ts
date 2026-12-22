@@ -23,9 +23,8 @@ import {
  * per string (dist/strings/<id>/index.html), an overview page
  * (dist/strings/index.html), a sitemap listing all of them, and a 404.html
  * so unknown paths on GitHub Pages still load the app. The page content comes
- * from the string data in this repo (src/data/strings.ts and the specialist
- * profiles) — a string added only in the admin shows up in the app as usual,
- * but only gets its own indexable page once it's also in strings.ts.
+ * from src/data/content.json, so a string published in the admin area gets
+ * its own page with the build that publishing starts.
  */
 function stringPagesPlugin(): Plugin {
   let config: ResolvedConfig
@@ -46,8 +45,8 @@ function stringPagesPlugin(): Plugin {
       }
 
       for (const item of strings) {
-        // No hands-on notes in the prebuilt pages: they come only LIVE from the database (rendered by
-        // the app), so deleting them there removes them everywhere — Google's copy included.
+        // No hands-on notes in the prebuilt pages: the app shows them, but they stay out of
+        // Google's copy, so removing one from the site really removes it.
         const profile = undefined
         const html = applyPageToTemplate(template, buildStringPageMeta(item, profile), renderStringPageBody(item, profile, strings, base))
         write(join(stringPagePath(item.id), 'index.html'), html)
@@ -76,8 +75,7 @@ function stringPagesPlugin(): Plugin {
 // Phase 9: package.json's own "version" field is the single source of
 // truth for the admin footer's version display (see src/logic/version.ts)
 // — read once here at build time and injected as a statically-replaced
-// import.meta.env value, exactly the way VITE_SUPABASE_URL/ANON_KEY
-// already work (see src/lib/supabase.ts). Never a secret: this is the
+// import.meta.env value, nothing more. Never a secret: this is the
 // same public version string already committed in package.json, nothing
 // from the environment or a deployment secret.
 const pkg = JSON.parse(readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf-8')) as { version: string }

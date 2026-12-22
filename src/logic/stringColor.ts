@@ -11,9 +11,9 @@
 // normalized color model.
 //
 // What remains here, and why: logic/colorDiagnostics.ts's admin-only
-// `/debug/supabase` diagnostics still use this module to explain what a
+// diagnostics still use this module to explain what a
 // raw color name *would* resolve to, so a stringer can review and
-// progressively clean up real Supabase color data (aliases, unresolved
+// progressively clean up the color data (aliases, unresolved
 // names, hybrid pairing) ahead of a future normalized implementation —
 // without that requiring any public rendering or a database migration.
 // Nothing in src/components/ (other than admin) reads from this module

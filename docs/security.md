@@ -44,47 +44,28 @@ loading) to all three.
 | `smashlab:comparisonView` | session | `'radar' \| 'table' \| 'map'` | `logic/comparisonViewPreference.ts` |
 | `smashlab:pendingComparisonSelection` | session | array of string ids, consumed once | `logic/pendingComparisonSelection.ts` |
 | `smashlab:savedSetup` | local | recommended string/tension/match%/racket model | `logic/savedSetup.ts` |
-| Supabase Auth session | local (managed by `@supabase/supabase-js`) | admin login session, `/admin` only | `lib/supabase.ts` |
+| `smashlab:githubToken` | local | admin GitHub token, `#admin` only | `lib/githubStore.ts` |
 
 Nothing here is personally identifying beyond what the visitor themselves
 typed into the optional "Racket model" field, and none of it is ever sent
-to a server — see `Datenschutz.tsx` section 6, kept in sync with this
+to a server (the token goes to GitHub only) — see `Datenschutz.tsx` section 6, kept in sync with this
 table. Every read/write helper follows the same never-throws contract
 (privacy modes that block storage access degrade to "nothing saved," not
 a crash).
 
-## Audit: Supabase key exposure
+## The admin token
 
-`src/lib/supabase.ts` reads only `VITE_SUPABASE_URL` /
-`VITE_SUPABASE_ANON_KEY` — the anon key is meant to be public (baked into
-the browser bundle by design; Row Level Security decides what it can
-actually do). Repo-wide search for `service_role`/`SERVICE_ROLE` found it
-only in two Node-only migration scripts (`scripts/migrateInventory.ts`,
-`scripts/migrateSpecialists.ts`), reading `process.env.SUPABASE_SERVICE_ROLE_KEY`
-— **not** `VITE_`-prefixed, so Vite never bundles it into client code —
-and in `.env.example`, commented out. No service-role key exists anywhere
-reachable from the browser.
-
-## Audit: database security (Supabase/Postgres)
-
-Verified directly against `supabase/migrations/20260727123901_initial_schema.sql`:
-
-- `public.is_admin()` is `security definer` with `set search_path = ''`
-  (the empty/pinned search path recommended by Postgres/Supabase security
-  guidance — prevents a search-path hijack from redirecting the function's
-  unqualified table references).
-- `public.admin_users` has `enable row level security` with **zero**
-  policies defined — Postgres denies all access to `anon`/`authenticated`
-  by default in that state, so the table is not publicly readable even
-  though RLS is "enabled" rather than "restrictive-by-policy." Documented
-  in the migration's own comment as intentional.
-- Every other public table (`strings`, `inventory`, `specialist_profiles`,
-  `retailer_prices`) has RLS enabled with an explicit public-read /
-  admin-only-write policy pair.
-
-All of the above was already correct on production `main` before this
-phase — nothing here needed changing, per the brief's "do not rewrite
-correct security code unnecessarily."
+- There is no key in the code or the build. The admin area asks for a
+  fine-grained GitHub token, keeps it in that browser's `localStorage`
+  and sends it only to `api.github.com`.
+- The token should cover this repository only, with Contents and Pull
+  requests (see `docs/deployment.md`). It can't change `main` directly:
+  the ruleset on `main` only accepts pull requests.
+- `localStorage` is shared by every page on the same origin, so any other
+  site published under `thegrandnick.github.io` could read the token.
+  Publish only your own code there, and log out on shared devices.
+- GitHub checks every write. Hiding the login page is not what protects
+  the data.
 
 ## Content-Security-Policy
 
@@ -110,7 +91,7 @@ computed at render time, which can never be pre-hashed; CSS-injection-only
 risk without script execution is materially lower than `script-src`'s),
 `img-src 'self' https:` (retailer logos come from admin-configured URLs
 whose exact domains aren't known ahead of time), `font-src 'self'` (every
-font is self-hosted), `connect-src 'self' https://*.supabase.co`,
+font is self-hosted), `connect-src 'self' https://api.github.com` (admin area only),
 `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`,
 `frame-src 'none'` (no `<iframe>`/`<object>`/`<embed>` exists anywhere in
 this app).

@@ -46,10 +46,10 @@ numbering):
 3. Fonts — self-hosted, no external font requests
 4. Cookies, analytics, advertising, profiling — explicitly none of any of these
 5. Quiz answers — processed client-side only, never sent to a server
-6. `localStorage`/`sessionStorage` — comparison-view preference, optional "My setup", and (admin-only) the Supabase Auth session
+6. `localStorage`/`sessionStorage` — comparison-view preference, optional "My setup", and (admin-only) the GitHub token
 7. WhatsApp/email enquiry links — user-initiated, goes directly to WhatsApp/the user's mail client, not through a Smash Lab server
 8. Shared result links — non-personal quiz-preference state only, recomputed client-side
-9. Supabase — public read-only catalog/inventory/price data; Supabase Auth for the admin login only
+9. Catalog/inventory/price data — part of the site itself; only the admin area talks to the GitHub API
 10. External retailer links/images — third-party, their own privacy policy applies
 11. Data-subject rights — scoped to what's actually stored (local device data only)
 
@@ -57,7 +57,7 @@ numbering):
 
 - A named **Datenschutzbeauftragter** (data protection officer) contact, if legally required for this scale of operation — likely not required for a small individual service, but not assessed here.
 - A formal legal review by a qualified professional before relying on these pages for compliance, especially if the business scope changes (e.g. adding e-commerce checkout, adding real analytics, adding a booking system that stores customer data server-side).
-- If real analytics/tracking or Supabase-side enquiry storage is added later, the Datenschutzerklärung's sections 4/5/7 must be updated to match — they're written to describe the current, tracking-free, client-side-only design and will become inaccurate if that changes.
+- If real analytics/tracking or server-side enquiry storage is added later, the Datenschutzerklärung's sections 4/5/7 must be updated to match — they're written to describe the current, tracking-free, client-side-only design and will become inaccurate if that changes.
 
 ## Confirmation
 

@@ -29,7 +29,7 @@ interface RecommendationResultProps {
   initialFeaturedId?: string
   onRetake: () => void
   onCompare: () => void
-  /** The live catalog; the built-in one when omitted. */
+  /** The catalog with current stock; the built-in one when omitted. */
   pool?: StringItem[]
 }
 

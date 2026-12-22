@@ -1,0 +1,399 @@
+[
+ {
+  "id": "yonex-aerosonic",
+  "brand": "Yonex",
+  "name": "Aerosonic",
+  "category": "repulsion",
+  "repulsion": 11,
+  "durability": 5,
+  "hittingSound": 11,
+  "shockAbsorption": 7,
+  "control": 9,
+  "stock": "unavailable",
+  "stringCost": null,
+  "notes": "One of Yonex's thinnest, most explosive repulsion strings — extremely crisp and lively, but fragile. Best suited to players chasing maximum feel over lifespan, not durability.",
+  "tension": {
+   "gauge": 0.61,
+   "tensionAdjustment": 0.5,
+   "tensionNotes": "Very thin & lively — feels tight even at moderate tension."
+  },
+  "productUrl": "https://www.yonex.com/badminton/strings/bgas"
+ },
+ {
+  "id": "yonex-bg66-force",
+  "brand": "Yonex",
+  "name": "BG66 Force",
+  "category": "repulsion",
+  "repulsion": 10,
+  "durability": 6,
+  "hittingSound": 9,
+  "shockAbsorption": 9,
+  "control": 10,
+  "stock": "low-stock",
+  "stringCost": 7.9,
+  "notes": "Yonex positions this as a thin, repulsion-focused string with unusually good control for its category — built for heavy, attacking smashes without giving up much precision.",
+  "tension": {
+   "gauge": 0.65,
+   "tensionAdjustment": 0.25
+  },
+  "productUrl": "https://www.yonex.com/badminton/strings/bg66f"
+ },
+ {
+  "id": "yonex-bg66-ultimax",
+  "brand": "Yonex",
+  "name": "BG66 Ultimax",
+  "category": "repulsion",
+  "repulsion": 10,
+  "durability": 6,
+  "hittingSound": 10,
+  "shockAbsorption": 8,
+  "control": 10,
+  "stock": "in-stock",
+  "stringCost": 6,
+  "notes": "Yonex's ultra-thin, all-round repulsion string — a clear, crisp hitting sound with a lively, connected feel that still holds up reasonably well for how thin it is.",
+  "tension": {
+   "gauge": 0.65,
+   "tensionAdjustment": 0.25,
+   "tensionNotes": "Crisp hitting sound with a lively, all-round response."
+  },
+  "productUrl": "https://www.yonex.com/badminton/strings/bg66um"
+ },
+ {
+  "id": "yonex-nanogy-98",
+  "tension": {
+   "gauge": 0.66
+  },
+  "brand": "Yonex",
+  "name": "Nanogy 98",
+  "category": "repulsion",
+  "repulsion": 10,
+  "durability": 7,
+  "hittingSound": 8,
+  "shockAbsorption": 8,
+  "control": 8,
+  "stock": "unavailable",
+  "stringCost": null,
+  "notes": "An older Yonex repulsion string with a balanced mix of power and durability — largely superseded in the current lineup by the Exbolt series."
+ },
+ {
+  "id": "yonex-bg80-power",
+  "brand": "Yonex",
+  "name": "BG80 Power",
+  "category": "repulsion",
+  "repulsion": 9,
+  "durability": 7,
+  "hittingSound": 7,
+  "shockAbsorption": 6,
+  "control": 6,
+  "stock": "unavailable",
+  "stringCost": null,
+  "notes": "A power-oriented sibling to BG80 with a similarly crisp, direct feel — like BG80, it suits players who generate their own pace rather than relying on the string for easy power.",
+  "tension": {
+   "gauge": 0.68
+  },
+  "productUrl": "https://www.yonex.com/badminton/strings/bg80p"
+ },
+ {
+  "id": "yonex-bg80",
+  "brand": "Yonex",
+  "name": "BG80",
+  "category": "repulsion",
+  "repulsion": 8,
+  "durability": 6,
+  "hittingSound": 7,
+  "shockAbsorption": 6,
+  "control": 6,
+  "stock": "in-stock",
+  "stringCost": 5.75,
+  "popularityRank": 1,
+  "notes": "One of Yonex's longest-standing performance strings — a 0.68mm Vectran-braided construction that Yonex positions around quick repulsion, a crisp hitting sound, and strong tension retention. Its five-axis ratings look modest next to newer, thinner Exbolt-series strings, but on court it's one of the best all-round upgrades from intermediate club level up: more power than a durability string, lots of control and shuttle grip, and durability that holds up well for a performance string. The feel is hard and direct, so it suits players with a reasonably clean swing rather than complete beginners.",
+  "tension": {
+   "gauge": 0.68
+  },
+  "productUrl": "https://www.yonex.com/badminton/strings/bg80"
+ },
+ {
+  "id": "yonex-exbolt-65",
+  "brand": "Yonex",
+  "name": "Exbolt 65",
+  "category": "repulsion",
+  "repulsion": 10,
+  "durability": 8,
+  "hittingSound": 9,
+  "shockAbsorption": 8,
+  "control": 10,
+  "stock": "in-stock",
+  "stringCost": 6,
+  "notes": "A well-rounded performance string: fast, controlled, and holds up better than most thin repulsion strings. Yonex adds an extra outer layer over the Exbolt 63's core construction specifically for more shuttle hold and control.",
+  "tension": {
+   "gauge": 0.65,
+   "tensionAdjustment": 0.25,
+   "recommendedMin": 9,
+   "recommendedMax": 12
+  },
+  "productUrl": "https://www.yonex.com/badminton/strings/bgxb65"
+ },
+ {
+  "id": "yonex-exbolt-63",
+  "brand": "Yonex",
+  "name": "Exbolt 63",
+  "category": "repulsion",
+  "repulsion": 11,
+  "durability": 7,
+  "hittingSound": 10,
+  "shockAbsorption": 7,
+  "control": 10,
+  "stock": "in-stock",
+  "stringCost": 6,
+  "notes": "Thinner gauge than Exbolt 65 for even more explosive repulsion and crisper feedback, at some cost to durability — Yonex's liveliest string in the Exbolt lineup.",
+  "tension": {
+   "gauge": 0.63,
+   "tensionAdjustment": 0.5,
+   "recommendedMin": 9,
+   "recommendedMax": 12
+  },
+  "productUrl": "https://www.yonex.com/badminton/strings/bgxb63"
+ },
+ {
+  "id": "yonex-aerobite",
+  "brand": "Yonex",
+  "name": "AeroBite",
+  "category": "control",
+  "repulsion": 10,
+  "durability": 6,
+  "hittingSound": 9,
+  "shockAbsorption": 8,
+  "control": 10,
+  "stock": "in-stock",
+  "stringCost": 6.5,
+  "popularityRank": 2,
+  "notes": "Yonex's hybrid string — thinner cross strings tuned for spin and shuttle grip on net play and flat exchanges, paired with a slightly thicker main string for power and durability.",
+  "isHybrid": true,
+  "mainString": {
+   "gauge": 0.67
+  },
+  "crossString": {
+   "gauge": 0.61
+  },
+  "productUrl": "https://www.yonex.com/badminton/strings/bgab"
+ },
+ {
+  "id": "yonex-aerobite-boost",
+  "brand": "Yonex",
+  "name": "AeroBite Boost",
+  "category": "control",
+  "repulsion": 8,
+  "durability": 7,
+  "hittingSound": 7,
+  "shockAbsorption": 6,
+  "control": 10,
+  "stock": "low-stock",
+  "stringCost": 10.9,
+  "notes": "A control-leaning variant of AeroBite's hybrid concept — the same spin-friendly thinner cross strings, tuned further toward control over outright repulsion.",
+  "isHybrid": true,
+  "productUrl": "https://www.yonex.com/badminton/strings/bgabbt"
+ },
+ {
+  "id": "yonex-skyarc",
+  "brand": "Yonex",
+  "name": "SkyArc",
+  "category": "control",
+  "repulsion": 8,
+  "durability": 7,
+  "hittingSound": 6,
+  "shockAbsorption": 11,
+  "control": 10,
+  "stock": "low-stock",
+  "stringCost": 10.9,
+  "notes": "The most arm-friendly string in the lineup — exceptional shock absorption without sacrificing control.",
+  "tension": {
+   "gauge": 0.69,
+   "tensionAdjustment": -0.25,
+   "tensionNotes": "Soft, cushioned feel — often paired with slightly lower tension for maximum comfort."
+  },
+  "productUrl": "https://www.yonex.com/badminton/strings/bgsky"
+ },
+ {
+  "id": "yonex-nanogy-99",
+  "brand": "Yonex",
+  "name": "Nanogy 99",
+  "category": "control",
+  "repulsion": 9,
+  "durability": 7,
+  "hittingSound": 8,
+  "shockAbsorption": 8,
+  "control": 10,
+  "stock": "in-stock",
+  "stringCost": 5.75,
+  "notes": "A control-first classic with a soft, dependable feel. Its slightly textured coating helps grip the shuttle for precise net play, slices and deceptive drops, at some cost to outright repulsion. And quite durable due to it's thickness.",
+  "tension": {
+   "gauge": 0.69
+  },
+  "popularityRank": 3
+ },
+ {
+  "id": "yonex-exbolt-68",
+  "brand": "Yonex",
+  "name": "Exbolt 68",
+  "category": "durability",
+  "repulsion": 9,
+  "durability": 11,
+  "hittingSound": 8,
+  "shockAbsorption": 6,
+  "control": 10,
+  "stock": "in-stock",
+  "stringCost": 6,
+  "notes": "Yonex's most durable Exbolt, built for hard hitters and high-tension setups without losing the performance-string feel — strong repulsion and control alongside long-term durability. In practice, that's wear durability: like other thin, high-performance strings it can still snap suddenly from a severe off-centre mishit, which is a different thing from how well it holds up over normal play.",
+  "tension": {
+   "gauge": 0.68,
+   "tensionAdjustment": -0.25,
+   "recommendedMin": 9,
+   "recommendedMax": 12
+  }
+ },
+ {
+  "id": "yonex-nanogy-95",
+  "tension": {
+   "gauge": 0.69
+  },
+  "brand": "Yonex",
+  "name": "Nanogy 95",
+  "category": "durability",
+  "repulsion": 8,
+  "durability": 10,
+  "hittingSound": 7,
+  "shockAbsorption": 6,
+  "control": 6,
+  "stock": "unavailable",
+  "stringCost": null,
+  "notes": "An older durability-focused Nanogy — tougher and more forgiving of mishits than the control-oriented Nanogy 99, at the cost of some control and repulsion."
+ },
+ {
+  "id": "yonex-bg65-titanium",
+  "brand": "Yonex",
+  "name": "BG65 Titanium",
+  "category": "durability",
+  "repulsion": 7,
+  "durability": 7,
+  "hittingSound": 7,
+  "shockAbsorption": 6,
+  "control": 6,
+  "stock": "unavailable",
+  "stringCost": null,
+  "notes": "A titanium-coated variant of BG65 aimed at extra durability and a slightly firmer feel — largely phased out of the current lineup.",
+  "tension": {
+   "gauge": 0.7
+  },
+  "productUrl": "https://www.yonex.com/badminton/strings/bg65ti"
+ },
+ {
+  "id": "yonex-bg65",
+  "brand": "Yonex",
+  "name": "BG65",
+  "category": "durability",
+  "repulsion": 7,
+  "durability": 10,
+  "hittingSound": 6,
+  "shockAbsorption": 6,
+  "control": 6,
+  "stock": "unavailable",
+  "stringCost": 5.9,
+  "notes": "A tough, no-frills workhorse string built to survive frequent play.",
+  "tension": {
+   "gauge": 0.7,
+   "tensionAdjustment": -0.25
+  },
+  "popularityRank": 4,
+  "productUrl": "https://www.yonex.com/badminton/strings/bg65"
+ },
+ {
+  "id": "lining-no1",
+  "brand": "Li-Ning",
+  "name": "No.1",
+  "category": "repulsion",
+  "repulsion": 10,
+  "durability": 7,
+  "hittingSound": 9,
+  "shockAbsorption": 7,
+  "control": 8,
+  "stock": "in-stock",
+  "stringCost": 5,
+  "notes": "Excellent performance-per-euro — strong repulsion and a crisp sound at a very friendly price. Li-Ning's braided construction gives it a bit more durability than its gauge alone would suggest.",
+  "tension": {
+   "gauge": 0.65
+  },
+  "productUrl": "https://li-ning-europe.eu/products/badmintonsaite-no-1-im-10m-set-verschiedene-farben-axjj018"
+ },
+ {
+  "id": "lining-no1-boost",
+  "tension": {
+   "gauge": 0.66
+  },
+  "brand": "Li-Ning",
+  "name": "No.1 Boost",
+  "category": "repulsion",
+  "repulsion": 10,
+  "durability": 8,
+  "hittingSound": 10,
+  "shockAbsorption": 8,
+  "control": 8,
+  "stock": "unavailable",
+  "stringCost": null,
+  "notes": "A higher-performance sibling to Li-Ning's No.1, with a livelier repulsion and hitting sound — currently out of stock.",
+  "productUrl": "https://li-ning-europe.eu/products/badmintonsaite-no-5-10m-set-verschiedene-farben-axjj006"
+ },
+ {
+  "id": "lining-no5",
+  "brand": "Li-Ning",
+  "name": "No.5",
+  "category": "durability",
+  "repulsion": 8,
+  "durability": 8,
+  "hittingSound": 7,
+  "shockAbsorption": 7,
+  "control": 8,
+  "stock": "unavailable",
+  "stringCost": null,
+  "notes": "This all-round string with a titanium hybrid casing impresses with its excellent durability and rebound.",
+  "tension": {
+   "gauge": 0.69
+  },
+  "productUrl": "https://li-ning-europe.eu/products/badmintonsaite-no-5-10m-set-verschiedene-farben-axjj006"
+ },
+ {
+  "id": "lining-no7",
+  "brand": "Li-Ning",
+  "name": "No.7",
+  "category": "durability",
+  "repulsion": 8,
+  "durability": 10,
+  "hittingSound": 7,
+  "shockAbsorption": 8,
+  "control": 8,
+  "stock": "unavailable",
+  "stringCost": null,
+  "notes": "The most durable string in the Li-Ning range.",
+  "tension": {
+   "gauge": 0.7
+  },
+  "productUrl": "https://li-ning-europe.eu/products/badmintonsaite-no-7-10m-set-verschiedene-farben-axjj014"
+ },
+ {
+  "id": "victor-vbs66-nano",
+  "brand": "Victor",
+  "name": "VBS-66 Nano",
+  "category": "repulsion",
+  "repulsion": 9,
+  "durability": 8,
+  "hittingSound": 7,
+  "shockAbsorption": null,
+  "control": 7,
+  "stock": "low-stock",
+  "notes": "Victor's nanotechnology-core string — a lively, medium-feel all-rounder with solid repulsion and durability for its gauge.",
+  "tension": {
+   "gauge": 0.66
+  },
+  "stringCost": 7.9,
+  "productUrl": "https://www.victor-europe.eu/en/product-page/victor-vbs-66n"
+ }
+]

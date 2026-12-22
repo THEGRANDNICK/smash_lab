@@ -7,7 +7,7 @@
 // createRetailerListing() — the exact same functions the manual "+ New
 // listing" admin form already uses today. This module only builds that
 // function's input SHAPE; it never imports or calls either of those
-// functions itself, never touches Supabase, and is not wired into any UI
+// functions itself, never saves anything, and is not wired into any UI
 // in this phase. There is no approval flow here — see Part 13.
 //
 // Reuses the EXISTING RetailerListingFormInput type (not a second,

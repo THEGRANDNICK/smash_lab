@@ -2,9 +2,8 @@
 // validation and mapping). Plain assertions via node:assert/strict, run
 // directly with tsx — matching scripts/testCatalog.ts's style. No network
 // calls: these test the pure validation/mapping logic only. The actual
-// Supabase CRUD calls (createString/updateString/deleteString) require a
-// real or local Postgres+PostgREST instance and were verified separately
-// through manual/integration testing — see the Phase 5 report.
+// saving calls (createString/updateString/deleteString) are tested in
+// src/lib/githubStore.test.ts.
 //
 // Run: npm run test:catalog-admin
 

@@ -39,7 +39,7 @@ const SEVERITY_CLASS: Record<IssueSeverity, string> = {
  * Phase 11 — read-only operational overview. Every number here comes from
  * a single fetchDashboardData() cycle (five existing admin services
  * fetched in parallel, reshaped client-side) — this component owns no
- * Supabase query of its own and never mutates anything; "Refresh" just
+ * request of its own and never mutates anything; "Refresh" just
  * re-runs that same read. A source that fails to load doesn't blank the
  * whole page: the affected summary card/section shows "Unavailable" while
  * everything else still renders from what did load (see `failedSources`).
@@ -287,7 +287,7 @@ function InventoryAttentionSection({
                   </p>
                   <p className="text-xs text-ink-700/70 dark:text-shuttle-100/50">
                     {item.priority === 'data-issue' ? `${PRIORITY_LABEL[item.priority]} — ` : ''}
-                    qty {item.quantity ?? '—'} · {item.packageType} · updated {formatRelativeTime(item.updatedAt)}
+                    {item.packageType} · updated {formatRelativeTime(item.updatedAt)}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">

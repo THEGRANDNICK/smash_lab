@@ -5,7 +5,7 @@
 // result page: no name, email, racket model, free-text note, admin data,
 // or access token ever passes through here (compare to
 // StringingEnquiry.tsx, which keeps those fields in local component state
-// and never puts them in a URL). A shared link never writes to Supabase —
+// and never puts them in a URL). A shared link never saves anything —
 // decoding just re-runs the same pure recommendation the quiz itself runs.
 //
 // Format: "v1:" + '|'-joined fields in a fixed order, each either empty or

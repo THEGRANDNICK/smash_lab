@@ -23,11 +23,6 @@ npm run verify     # test + lint + build + browser tests
 
 The browser tests need a browser once: `npx playwright install chromium`.
 
-Excluded from `npm test` on purpose: `verify:supabase` and
-`verify:catalog` are diagnostics against a **real** Supabase project —
-they need live credentials and can't run in a fresh checkout or CI
-without secrets, so they stay separate, manually-run commands.
-
 ## Browser tests (`e2e/`, Playwright)
 
 They open the production build like a visitor, on a desktop and a phone
@@ -37,14 +32,15 @@ screen, and fail on any error in the browser console.
 |---|---|
 | `site.spec.ts` | Every public page opens, fits the screen and has no serious accessibility problem in light and dark; list, brand filter, Back, unknown address |
 | `quiz.spec.ts` | Both quizzes always reach a result with a tension; Back, reload, same answers give the same result, broken share link |
+| `admin.spec.ts` | Logging in with a token, saving, publishing and discarding |
 | `google.spec.ts` | Every sitemap address is a real page with its own title; string pages show content without JavaScript |
 
 They check what a visitor can do, not how it is built. The quiz tests read
 the questions off the screen and never name a recommended string, so the
 recommendation logic, the questions and the data source can all change
 without touching them. Which string is *right* for which player belongs in
-the recommendation suites below. They run without Supabase, on the local
-data, so the admin area and live data are not covered.
+the recommendation suites below. The admin tests use an
+in-memory GitHub (`src/lib/fakeGithub.testing.ts`), so nothing real is saved.
 
 ## Suite inventory
 
@@ -55,6 +51,8 @@ below for why.
 
 | Suite | Covers |
 |---|---|
+| `src/lib/content.test.ts` | The real `content.json`: valid, complete, pictures exist, works in the finder and comparison |
+| `src/lib/githubStore.test.ts` | Saving, publishing and discarding against an in-memory GitHub (`fakeGithub.testing.ts`) |
 | `src/data/faqContent.test.ts` | FAQ content — required questions, length/tone rules, structure |
 
 ### Legacy plain-`assert` scripts (`scripts/testX.ts`, run via `npm run test:x`)
@@ -65,7 +63,7 @@ runnable individually (`npm run test:catalog`) or as part of `npm test`.
 
 | npm script | File | Covers |
 |---|---|---|
-| `test:catalog` | `testCatalog.ts` | Catalog data integrity, recommendation-engine isolation from Supabase-shaped rows |
+| `test:catalog` | `testCatalog.ts` | Catalog data integrity, recommendation-engine results from mapped rows |
 | `test:catalog-admin` | `testCatalogAdmin.ts` | Admin catalog CRUD validation (hybrid strings, gauge, color fields) |
 | `test:specialist-admin` | `testSpecialistAdmin.ts` | Admin specialist-profile CRUD validation |
 | `test:retailers` | `testRetailers.ts` | Retailer/retailer-listing validation, recommendation isolation from retailer modules |
@@ -81,6 +79,10 @@ runnable individually (`npm run test:catalog`) or as part of `npm test`.
 | `test:price-per-metre` | `testPricePerMetre.ts` | Price-per-metre calculation and retailer-listing ordering |
 | `test:retail-sync-foundation` | `testRetailSyncFoundation.ts` | Retail-import module regression (Phase 1-12 behavior unaffected) |
 | `test:conversion` | `testConversionFeatures.ts` | This phase's new logic: podium `topThree`, data-source toggle, String Map derivation, match labels, saved-setup storage, enquiry message format, shareable result-state encode/decode |
+
+Tests that pin exact results use `scripts/fixtures/catalog.json`, a frozen
+copy of the catalog, so an edit in the admin area can't fail them. Don't
+update it when the real data changes.
 
 ## Migration status (Part 9)
 

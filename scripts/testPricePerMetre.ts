@@ -16,8 +16,8 @@ import {
   type RetailerListing,
 } from '../src/services/retailerPriceService.js'
 import { sortStrings } from '../src/logic/sortStrings.js'
-import { strings as localCatalog } from '../src/data/strings.js'
-import type { Database } from '../src/types/database.js'
+import { strings as localCatalog } from './fixtures/catalog.js'
+import type { RetailerPriceRow as Row } from '../src/types/content.js'
 
 let passed = 0
 let failed = 0
@@ -56,7 +56,6 @@ function listing(overrides: Partial<RetailerListing> = {}): RetailerListing {
   }
 }
 
-type Row = Database['public']['Tables']['retailer_prices']['Row']
 
 function row(overrides: Partial<Row> = {}): Row {
   return {
