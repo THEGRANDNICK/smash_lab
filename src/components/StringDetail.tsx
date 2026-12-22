@@ -121,7 +121,7 @@ export default function StringDetail({ stringId, strings, specialistProfiles, on
               Try in Workshop
             </button>
             <button type="button" onClick={onQuiz} className="press focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 font-semibold px-5 py-2.5 text-ink-900 dark:text-shuttle-50 cursor-pointer">
-              Does it suit me?
+              Find my string
             </button>
           </div>
         </div>

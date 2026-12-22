@@ -62,7 +62,7 @@ function getPageTitle(hash: string): string {
     const item = strings.find((s) => s.id === route.id)
     return item ? buildStringPageMeta(item, undefined).title : 'String not found — Smash Lab'
   }
-  if (clean === 'finder' || clean === 'finder-detailed') return 'Find Your String — Smash Lab'
+  if (clean === 'finder' || clean === 'finder-detailed') return 'Find my string — Smash Lab'
   if (clean === 'compare') return 'Compare Strings — Smash Lab'
   if (clean === 'knowledge' || clean === 'knowledge-contact') return 'String knowledge — Smash Lab'
   if (clean === 'workshop' || clean === 'tension') return 'Setup workshop — Smash Lab'
@@ -217,7 +217,7 @@ function App() {
   return (
     <div className="min-h-screen flex flex-col">
       <OfflineBanner />
-      <Nav onOpenFinder={() => goTo('finder')} onOpenCompare={() => goTo('compare')} onHome={() => goTo('home')} />
+      <Nav current={view === 'string' ? 'compare' : view} onOpenFinder={() => goTo('finder')} onOpenCompare={() => goTo('compare')} onHome={() => goTo('home')} />
 
       <main className="flex-1">
         <Suspense fallback={<p className="p-10 text-center text-sm text-ink-700/70 dark:text-shuttle-100/70">Loading…</p>}>
@@ -254,7 +254,7 @@ function App() {
                       onClick={() => goTo('finder')}
                       className="focus-ring mt-6 rounded-full bg-shuttle-500 hover:bg-shuttle-600 text-court-900 font-bold px-6 py-3 transition-colors cursor-pointer"
                     >
-                      Take the quiz
+                      Find my string
                     </button>
                   </div>
                 )
@@ -278,7 +278,7 @@ function App() {
             <p className="mt-2 text-ink-700/70 dark:text-shuttle-100/70">The link may be mistyped or outdated. Find your string with the quiz, or browse the full lineup.</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button type="button" onClick={() => goTo('finder')} className="focus-ring rounded-full bg-shuttle-500 hover:bg-shuttle-600 text-court-900 font-bold px-6 py-3 cursor-pointer">
-                Take the quiz
+                Find my string
               </button>
               <button type="button" onClick={() => goTo('compare')} className="focus-ring rounded-full border-2 border-court-900/15 dark:border-white/20 font-semibold px-6 py-3 text-ink-900 dark:text-shuttle-50 cursor-pointer">
                 Browse strings
@@ -309,7 +309,7 @@ function App() {
                 onClick={() => goTo('finder')}
                 className="focus-ring rounded-full bg-shuttle-500 hover:bg-shuttle-600 text-court-900 font-bold px-6 py-3 transition-colors cursor-pointer"
               >
-                🏸 Not sure? Take the quiz
+                Find my string
               </button>
             </div>
           </div>
